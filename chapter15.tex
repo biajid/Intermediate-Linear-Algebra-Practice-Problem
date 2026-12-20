@@ -1,0 +1,554 @@
+% !TeX root = main.tex
+\chapter{Problem Set 15}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Consider the real linear system
+\[
+\begin{cases}
+3x_1+2x_2-x_3=6,\\
+x_1+ax_2+2x_3=9,\\
+2x_1-x_2+3x_3=3.
+\end{cases}
+\]
+For which values of the real parameter $a$ does the system have a unique solution?
+\end{problem}
+\begin{solution}
+A square linear system has a unique solution if and only if its coefficient matrix is invertible. Expanding the determinant along the first row,
+\begin{align*}
+\det\begin{pmatrix}3&2&-1\\1&a&2\\2&-1&3\end{pmatrix}
+&=3(3a+2)-2(3-4)-(-1-2a)\\
+&=11a+9.
+\end{align*}
+Thus the coefficient matrix is invertible precisely when
+\[
+\boxed{a\ne-\frac9{11}}.
+\]
+At the excluded value the coefficient matrix is singular, so the system cannot have a unique solution.
+
+\emph{Editorial note.} The source incorrectly gives $a\ne-11/9$. Its determinant expression simplifies to $11a+9$, so the correct excluded value is $-9/11$.
+\end{solution}
+
+\begin{problem}
+Given
+\[
+A=\begin{pmatrix}1&2&3\\2&4&6\\3&6&9\end{pmatrix},
+\]
+compute $A^3$.
+\end{problem}
+\begin{solution}
+Observe that $A=uu^T$, where $u=(1,2,3)^T$. Since $u^Tu=1+4+9=14$,
+\[
+A^2=uu^Tuu^T=(u^Tu)uu^T=14A.
+\]
+Consequently,
+\[
+A^3=14A^2=196A
+=\boxed{\begin{pmatrix}
+196&392&588\\392&784&1176\\588&1176&1764
+\end{pmatrix}}.
+\]
+More generally, for every positive integer $k$, $A^k=14^{k-1}A$. The matrix $A/14$ is the orthogonal projector onto $\operatorname{span}\{u\}$, which is another way to understand the power formula.
+\end{solution}
+
+\begin{problem}
+Let $\alpha_1,\alpha_2,\alpha_3\in\R^4$ be linearly independent. Determine the dimension of
+\[
+V=\operatorname{span}\{\alpha_1+\alpha_2+\alpha_3,\ 
+\alpha_1+2\alpha_2+3\alpha_3,\ 
+2\alpha_1+3\alpha_2+4\alpha_3\}.
+\]
+\end{problem}
+\begin{solution}
+Denote the three generating vectors by $v_1,v_2,v_3$, respectively. Clearly $v_3=v_1+v_2$, so $\dim V\le2$.
+
+If $cv_1+dv_2=0$, then
+\[
+(c+d)\alpha_1+(c+2d)\alpha_2+(c+3d)\alpha_3=0.
+\]
+Independence of $\alpha_1,\alpha_2,\alpha_3$ implies $c+d=c+2d=c+3d=0$, and hence $c=d=0$. Thus $v_1$ and $v_2$ are independent and span $V$. Therefore
+\[
+\boxed{\dim V=2}.
+\]
+
+Equivalently, the coefficient matrix
+\[
+C=\begin{pmatrix}1&1&2\\1&2&3\\1&3&4\end{pmatrix}
+\]
+has rank two. The map sending coefficients to linear combinations of the independent $\alpha_i$ is injective, so it preserves the dimension of the column space of $C$.
+\end{solution}
+
+\begin{problem}
+A linear transformation has the representing matrix
+\[
+A=\begin{pmatrix}1&0&0\\0&0&1\\0&1&x\end{pmatrix}
+\]
+in one ordered basis and
+\[
+B=\begin{pmatrix}y&0&0\\0&-1&0\\0&0&1\end{pmatrix}
+\]
+in another ordered basis. Find $x$ and $y$.
+\end{problem}
+\begin{solution}
+The matrices $A$ and $B$ represent the same linear transformation, so they are similar. In particular, their traces and determinants agree:
+\[
+1+x=y,qquad -1=-y.
+\]
+Hence $y=1$ and $x=0$. Therefore
+\[
+\boxed{x=0,\qquad y=1}.
+\]
+These values are consistent with the assumed similarity: for $x=0$, the lower $2\times2$ block of $A$ has eigenvalues $1,-1$. Both matrices are real symmetric and have the same eigenvalues, including multiplicities, so they are indeed orthogonally similar.
+\end{solution}
+
+\begin{problem}
+The Gram matrix of the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$ in $\R^3$ is
+\[
+G=\begin{pmatrix}1&0&1\\0&2&0\\1&0&2\end{pmatrix}.
+\]
+Apply the Gram--Schmidt procedure in the given order to obtain an orthonormal basis.
+\end{problem}
+\begin{solution}
+From the Gram matrix we have
+\[
+\|\alpha_1\|^2=1,\quad \|\alpha_2\|^2=2,\quad
+\|\alpha_3\|^2=2,
+\]
+and
+\[
+\langle\alpha_1,\alpha_2\rangle=0,\quad
+\langle\alpha_1,\alpha_3\rangle=1,\quad
+\langle\alpha_2,\alpha_3\rangle=0.
+\]
+The first two basis vectors are already orthogonal, giving
+\[
+e_1=\alpha_1,\qquad e_2=\frac{\alpha_2}{\sqrt2}.
+\]
+Subtract the components of $\alpha_3$ along $e_1$ and $e_2$:
+\[
+u_3=\alpha_3-\langle\alpha_3,e_1\rangle e_1
+-\langle\alpha_3,e_2\rangle e_2
+=\alpha_3-\alpha_1.
+\]
+Its squared norm is $2-2(1)+1=1$, so no further normalization is needed. The orthonormal basis is
+\[
+\boxed{\left(\alpha_1,\ \frac{\alpha_2}{\sqrt2},\ \alpha_3-\alpha_1\right)}.
+\]
+
+\emph{Editorial note.} The source correctly derives $u_3=\alpha_3-\alpha_1$ but then incorrectly changes the sign in its final answer to $\alpha_1+\alpha_3$. The latter vector is not orthogonal to $\alpha_1$.
+\end{solution}
+
+\begin{problem}
+For which real values of $t$ is the quadratic form
+\[
+Q(x)=x_1^2+2x_2^2+6x_3^2+2x_1x_2+2x_1x_3+2tx_2x_3
+\]
+positive definite?
+\end{problem}
+\begin{solution}
+The symmetric matrix representing the quadratic form is
+\[
+A=\begin{pmatrix}1&1&1\\1&2&t\\1&t&6\end{pmatrix}.
+\]
+Sylvester's criterion requires all three leading principal minors to be strictly positive. The first two are
+\[
+\Delta_1=1,\qquad \Delta_2=\begin{vmatrix}1&1\\1&2\end{vmatrix}=1.
+\]
+Subtracting the first row of $A$ from each of its second and third rows, we obtain
+\[
+\det A=\begin{vmatrix}1&1&1\\0&1&t-1\\0&t-1&5\end{vmatrix}
+=5-(t-1)^2.
+\]
+Thus the only remaining condition is $5-(t-1)^2>0$. Hence
+\[
+\boxed{1-\sqrt5<t<1+\sqrt5}.
+\]
+
+\medskip\noindent\textbf{Alternative argument by completing squares.} Directly,
+\begin{align*}
+Q(x)&=(x_1+x_2+x_3)^2+x_2^2+2(t-1)x_2x_3+5x_3^2\\
+&=(x_1+x_2+x_3)^2+(x_2+(t-1)x_3)^2
++\bigl(5-(t-1)^2\bigr)x_3^2.
+\end{align*}
+The change of variables in these three squared expressions is invertible, so the resulting diagonal quadratic form is positive definite exactly when its third coefficient is positive. This recovers the same interval.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Suppose the vectors $\alpha_1,\ldots,\alpha_r$ are linearly independent and each can be written as a linear combination of $\beta_1,\ldots,\beta_r$. Then $\beta_1,\ldots,\beta_r$ are linearly independent.
+\end{problem}
+\begin{solution}
+\textbf{True.} By the hypothesis,
+\[
+\operatorname{span}\{\alpha_1,\ldots,\alpha_r\}
+\subseteq\operatorname{span}\{\beta_1,\ldots,\beta_r\}.
+\]
+The left-hand side has dimension $r$, so the right-hand side must have dimension at least $r$. But the right-hand side is spanned by exactly $r$ vectors and hence has dimension at most $r$. Therefore its dimension is $r$, which means that the $r$ vectors $\beta_1,\ldots,\beta_r$ are linearly independent.
+
+In fact, both spans have the same dimension and one contains the other, so they are equal.
+\end{solution}
+
+\begin{problem}
+For every $a\in\R$, the matrices
+\[
+A=\begin{pmatrix}1&a\\0&1\end{pmatrix}
+\qquad\text{and}\qquad I_2
+\]
+are similar.
+\end{problem}
+\begin{solution}
+\textbf{False.} Any invertible matrix $P$ satisfies $P^{-1}I_2P=I_2$, so the only matrix similar to $I_2$ is $I_2$ itself. Thus the two matrices in the statement are similar if and only if $a=0$.
+
+For $a\ne0$, the matrix $A$ has characteristic polynomial $(\lambda-1)^2$ but
+\[
+\rank(A-I_2)=1,\qquad \dim\ker(A-I_2)=1.
+\]
+Hence it is defective and is not diagonalizable. This illustrates why equality of characteristic polynomials does not, in general, imply similarity.
+\end{solution}
+
+\begin{problem}
+Both the row vectors and the column vectors of a real orthogonal $n\times n$ matrix form orthonormal bases of $\R^n$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Suppose $Q$ is orthogonal, so $Q^TQ=I_n$. If $q_i$ denotes the $i$th column, then
+\[
+q_i^Tq_j=(Q^TQ)_{ij}=\delta_{ij}.
+\]
+Thus the $n$ columns are orthonormal and consequently form a basis of $\R^n$.
+
+As $Q^{-1}=Q^T$, also $QQ^T=I_n$. If $r_i$ denotes the $i$th row, then
+\[
+r_ir_j^T=(QQ^T)_{ij}=\delta_{ij}.
+\]
+Thus the $n$ rows are also an orthonormal basis.
+\end{solution}
+
+\begin{problem}
+Let $V=\R^{3\times3}$ be the nine-dimensional real vector space of all real $3\times3$ matrices. The set of all symmetric matrices in $V$ forms a six-dimensional subspace of $V$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let
+\[
+W=\{A\in\R^{3\times3}:A^T=A\}.
+\]
+The zero matrix is symmetric, and for symmetric matrices $A,B$ and scalars $c,d\in\R$,
+\[
+(cA+dB)^T=cA^T+dB^T=cA+dB.
+\]
+Thus $W$ is a subspace.
+
+An arbitrary symmetric $3\times3$ matrix has the form
+\[
+\begin{pmatrix}a&b&c\\b&d&e\\c&e&f\end{pmatrix},
+\]
+with six independent parameters. An explicit basis is
+\[
+\{E_{11},E_{22},E_{33},E_{12}+E_{21},
+E_{13}+E_{31},E_{23}+E_{32}\}.
+\]
+These matrices span $W$, and comparison of the independent upper-triangular entries shows that they are linearly independent. Therefore $\boxed{\dim W=6}$.
+
+In general, the space of real symmetric $n\times n$ matrices has dimension $n(n+1)/2$.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3; 12 points]
+A linear system in four unknowns has coefficient matrix $A$ with $\rank A=3$. Let $\alpha_1,\alpha_2,\alpha_3$ be three solutions of this system, where
+\[
+\alpha_1=\begin{pmatrix}1\\-2\\-3\\4\end{pmatrix},
+\qquad
+5\alpha_2-2\alpha_3=\begin{pmatrix}2\\0\\2\\0\end{pmatrix}.
+\]
+\begin{enumerate}
+\item Prove that the system is nonhomogeneous.
+\item Find its general solution.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Write the system as $Ax=b$.
+
+\medskip\noindent\textbf{(1) Nonhomogeneity.} Suppose that $b=0$. By rank--nullity and the hypothesis that there are four unknowns,
+\[
+\dim\ker A=4-\rank A=1.
+\]
+The nonzero vector $\alpha_1$ would then be a basis of this one-dimensional solution space. Since $\ker A$ is a vector subspace, $5\alpha_2-2\alpha_3$ would also belong to $\ker A$ and would therefore be a scalar multiple of $\alpha_1$.
+
+But the vectors $(1,-2,-3,4)^T$ and $(2,0,2,0)^T$ are not proportional, as is clear from their first two coordinates. This contradiction shows that $b\ne0$. Thus the system is nonhomogeneous.
+
+\medskip\noindent\textbf{(2) General solution.} Although the system is nonhomogeneous, the difference of any two solutions belongs to its homogeneous solution space. More generally, any linear combination of the given solutions whose coefficients sum to zero belongs to $\ker A$.
+
+In particular, define
+\[
+v=3\alpha_1-5\alpha_2+2\alpha_3.
+\]
+Since $3-5+2=0$,
+\[
+Av=3b-5b+2b=0.
+\]
+Using the given information,
+\[
+v=3\begin{pmatrix}1\\-2\\-3\\4\end{pmatrix}
+-\begin{pmatrix}2\\0\\2\\0\end{pmatrix}
+=\begin{pmatrix}1\\-6\\-11\\12\end{pmatrix}.
+\]
+This vector is nonzero; because $\dim\ker A=1$, it spans the kernel. Taking $\alpha_1$ as a particular solution, the general solution is
+\[
+\boxed{x=\begin{pmatrix}1\\-2\\-3\\4\end{pmatrix}
++t\begin{pmatrix}1\\-6\\-11\\12\end{pmatrix},\qquad t\in\R}.
+\]
+Thus the solution set is an affine line in $\R^4$, parallel to $\ker A$. It does not pass through the origin, as proved in part (1).
+\end{solution}
+
+\begin{problem}[Original Question 4; 14 points]
+Using elementary transformations, compute the determinant and the inverse of the $n\times n$ matrix
+\[
+A=\begin{pmatrix}
+1&2&3&\cdots&n-1&n\\
+-1&0&3&\cdots&n-1&n\\
+-1&-2&0&\cdots&n-1&n\\
+\vdots&\vdots&\vdots&\ddots&\vdots&\vdots\\
+-1&-2&-3&\cdots&0&n\\
+-1&-2&-3&\cdots&-(n-1)&0
+\end{pmatrix}.
+\]
+Here the first row is $(1,2,\ldots,n)$; in every row $i\ge2$, the entry in column $j$ is $-j$ if $j<i$, zero if $j=i$, and $j$ if $j>i$.
+\end{problem}
+\begin{solution}
+\textbf{(1) Determinant.} For $i=2,\ldots,n$, apply the elementary row operation $R_i\leftarrow R_i+R_1$. These operations do not change the determinant. The resulting matrix is
+\[
+U=\begin{pmatrix}
+1&2&3&\cdots&n\\
+0&2&6&\cdots&2n\\
+0&0&3&\cdots&2n\\
+\vdots&\vdots&\vdots&\ddots&\vdots\\
+0&0&0&\cdots&n
+\end{pmatrix}.
+\]
+More precisely, $U_{1j}=j$, $U_{ii}=i$, and $U_{ij}=2j$ when $2\le i<j$. Every entry below the diagonal vanishes. Its determinant is therefore the product of the diagonal entries:
+\[
+\boxed{\det A=1\cdot2\cdot3\cdots n=n!}.
+\]
+In particular, $A$ is invertible for every positive integer $n$.
+
+\medskip\noindent\textbf{(2) Inverse by elementary elimination.} Let $L$ be the elementary elimination matrix adding the first row to all remaining rows:
+\[
+L=\begin{pmatrix}
+1&0&0&\cdots&0\\
+1&1&0&\cdots&0\\
+1&0&1&\cdots&0\\
+\vdots&\vdots&\vdots&\ddots&\vdots\\
+1&0&0&\cdots&1
+\end{pmatrix}.
+\]
+Then $LA=U$. Thus applying the same row operations to the augmented matrix $[A\mid I_n]$ produces $[U\mid L]$.
+
+Factor $U=TD$, where $D=\operatorname{diag}(1,2,\ldots,n)$ and $T$ is unit upper triangular:
+\[
+T=\begin{pmatrix}
+1&1&1&\cdots&1\\
+0&1&2&\cdots&2\\
+0&0&1&\cdots&2\\
+\vdots&\vdots&\vdots&\ddots&\vdots\\
+0&0&0&\cdots&1
+\end{pmatrix}.
+\]
+To finish the elimination, consider $Ax=b$ for arbitrary $b=(b_1,\ldots,b_n)^T$. Let $z=Dx$ and $c=Lb$, so that
+\[
+c_1=b_1,\qquad c_i=b_1+b_i\quad(i\ge2).
+\]
+The reduced system is $Tz=c$. Solving it by backward substitution,
+\[
+z_n=c_n,\qquad z_i=c_i-2\sum_{j=i+1}^n z_j\quad(2\le i<n),
+\]
+and
+\[
+z_1=c_1-\sum_{j=2}^n z_j.
+\]
+For $i\ge2$, define the suffix sums $s_i=\sum_{j=i}^n z_j$ and $s_{n+1}=0$. The backward-substitution equations become
+\[
+s_i=c_i-s_{i+1}.
+\]
+Repeated substitution gives
+\[
+s_i=\sum_{j=i}^n(-1)^{j-i}c_j.
+\]
+Since $z_i=s_i-s_{i+1}$, it follows that
+\[
+z_i=c_i+2\sum_{j=i+1}^n(-1)^{j-i}c_j\qquad(2\le i\le n).
+\]
+For the first row,
+\[
+z_1=c_1-s_2=c_1+\sum_{j=2}^n(-1)^{j-1}c_j.
+\]
+These formulas express the remaining elementary elimination steps explicitly. In particular, $T^{-1}$ is the upper triangular matrix with entries
+\[
+(T^{-1})_{ij}=
+\begin{cases}
+1,&i=j,\\
+(-1)^{j-1},&i=1,\ j>1,\\
+2(-1)^{j-i},&2\le i<j,\\
+0,&i>j.
+\end{cases}
+\]
+Since $x=D^{-1}z=D^{-1}T^{-1}Lb$ for every $b$, this already determines the inverse:
+\[
+\boxed{A^{-1}=D^{-1}T^{-1}L}.
+\]
+
+\medskip\noindent\textbf{Explicit entries.} Multiplication by $L$ on the right changes the first column of $T^{-1}$ to the sum of all its columns and leaves the other columns unchanged. Multiplication by $D^{-1}$ on the left divides row $i$ by $i$.
+
+For the first column, we obtain
+\[
+(A^{-1})_{11}=\sum_{j=1}^n(-1)^{j-1}
+=\frac{1+(-1)^{n-1}}2,
+\]
+and, for $i\ge2$,
+\[
+(A^{-1})_{i1}
+=\frac1i\left(1+2\sum_{j=i+1}^n(-1)^{j-i}\right)
+=\frac{(-1)^{n-i}}i.
+\]
+Combining these expressions with the remaining columns, the complete answer is
+\[
+\boxed{
+(A^{-1})_{ij}=
+\begin{cases}
+\dfrac{1+(-1)^{n-1}}2,&i=j=1,\\[5pt]
+(-1)^{j-1},&i=1,\ j\ge2,\\[3pt]
+\dfrac{(-1)^{n-i}}i,&i\ge2,\ j=1,\\[6pt]
+\dfrac1i,&i=j\ge2,\\[6pt]
+\dfrac{2(-1)^{j-i}}i,&2\le i<j,\\[6pt]
+0,&2\le j<i.
+\end{cases}}
+\]
+When $n=1$, this formula gives $A^{-1}=(1)$, as it should.
+
+For example, when $n=3$,
+\[
+A=\begin{pmatrix}1&2&3\\-1&0&3\\-1&-2&0\end{pmatrix},
+\qquad
+A^{-1}=\begin{pmatrix}
+1&-1&1\\-1/2&1/2&-1\\1/3&0&1/3
+\end{pmatrix},
+\]
+and direct multiplication confirms that $AA^{-1}=I_3$.
+
+\emph{Editorial note.} The source derives $\det A=n!$ but omits the requested inverse. The complete inverse has been derived above by the same elementary row-elimination strategy followed by backward substitution.
+\end{solution}
+
+\begin{problem}[Original Question 5; 14 points]
+The linear transformation $\mathcal A:\R^3\to\R^3$ maps
+\[
+\alpha_1=\begin{pmatrix}2\\3\\5\end{pmatrix},\quad
+\alpha_2=\begin{pmatrix}0\\1\\2\end{pmatrix},\quad
+\alpha_3=\begin{pmatrix}1\\0\\0\end{pmatrix}
+\]
+to
+\[
+\beta_1=\begin{pmatrix}1\\2\\0\end{pmatrix},\quad
+\beta_2=\begin{pmatrix}2\\4\\-1\end{pmatrix},\quad
+\beta_3=\begin{pmatrix}3\\0\\5\end{pmatrix},
+\]
+respectively.
+\begin{enumerate}
+\item Find the matrix $A$ representing $\mathcal A$ in the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$.
+\item Find its matrix $B$ in the standard basis.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Set
+\[
+S=(\alpha_1\ \alpha_2\ \alpha_3)
+=\begin{pmatrix}2&0&1\\3&1&0\\5&2&0\end{pmatrix},
+\quad
+T=(\beta_1\ \beta_2\ \beta_3)
+=\begin{pmatrix}1&2&3\\2&4&0\\0&-1&5\end{pmatrix}.
+\]
+Since $\det S=1$, the input vectors form a basis. Moreover,
+\[
+S^{-1}=\begin{pmatrix}0&2&-1\\0&-5&3\\1&-4&2\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{(1) Matrix in the $\alpha$-basis.} Its $j$th column is the coordinate vector of $\mathcal A(\alpha_j)=\beta_j$ with respect to the $\alpha$-basis. Thus $SA=T$, implying
+\[
+A=S^{-1}T
+=\boxed{\begin{pmatrix}4&9&-5\\-10&-23&15\\-7&-16&13\end{pmatrix}}.
+\]
+
+\medskip\noindent\textbf{(2) Matrix in the standard basis.} In standard coordinates, the prescribed images satisfy $BS=T$. Therefore
+\[
+B=TS^{-1}
+=\boxed{\begin{pmatrix}3&-20&11\\0&-16&10\\5&-15&7\end{pmatrix}}.
+\]
+As a consistency check, the two matrices satisfy $A=S^{-1}BS$.
+
+\medskip\noindent\textbf{Observation.} This transformation is the same one considered in Chapter 14, Original Question 3, where the matrix in the $\beta$-basis was requested instead. Since $T$ is also invertible, the representation in that basis is $T^{-1}BT=S^{-1}T=A$. This equality is not accidental: $\mathcal A$ is invertible here, and it takes every vector of the first basis to the corresponding vector of the second basis. If $\mathcal A(\alpha_j)=\sum_i a_{ij}\alpha_i$, applying $\mathcal A$ gives $\mathcal A(\beta_j)=\sum_i a_{ij}\beta_i$, with exactly the same coefficients.
+\end{solution}
+
+\begin{problem}[Original Question 6; 16 points]
+Consider the real quadratic form
+\[
+Q(x_1,x_2,x_3)=x_1^2+4x_2^2+x_3^2-4x_1x_2-8x_1x_3-4x_2x_3.
+\]
+\begin{enumerate}
+\item Use an orthogonal transformation to reduce $Q$ to standard form, and give the corresponding transformation matrix.
+\item Determine the type of quadric surface represented by $Q(x_1,x_2,x_3)=1$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Orthogonal reduction.} The symmetric matrix of $Q$ is
+\[
+A=\begin{pmatrix}1&-2&-4\\-2&4&-2\\-4&-2&1\end{pmatrix}.
+\]
+Observe the convenient rank-one representation
+\[
+A=5I_3-ww^T,\qquad w=(2,1,2)^T.
+\]
+Since $w^Tw=9$, the eigenvalue corresponding to $w$ equals $5-9=-4$. For every $v\in w^\perp$ we have $Av=5v$. Thus the eigenvalue $5$ has multiplicity two, and the eigenvalue $-4$ has multiplicity one.
+
+To diagonalize $A$ orthogonally, choose an orthonormal basis of $w^\perp$. For instance, let
+\[
+v_1=(-1,0,1)^T,\qquad v_2=(-1,2,0)^T.
+\]
+Both are perpendicular to $w$, but $v_1^Tv_2=1$, so they are not mutually orthogonal. Applying Gram--Schmidt,
+\[
+u_1=\frac1{\sqrt2}\begin{pmatrix}-1\\0\\1\end{pmatrix},
+\]
+and
+\[
+v_2-(u_1^Tv_2)u_1
+=\frac12\begin{pmatrix}-1\\4\\-1\end{pmatrix}.
+\]
+Normalizing gives
+\[
+u_2=\frac1{3\sqrt2}\begin{pmatrix}-1\\4\\-1\end{pmatrix}.
+\]
+For the remaining eigenspace, take $u_3=w/3$. We thus obtain the orthogonal matrix
+\[
+\boxed{P=\begin{pmatrix}
+-1/\sqrt2&-1/(3\sqrt2)&2/3\\
+0&4/(3\sqrt2)&1/3\\
+1/\sqrt2&-1/(3\sqrt2)&2/3
+\end{pmatrix}}.
+\]
+It satisfies
+\[
+P^TP=I_3,\qquad P^TAP=\operatorname{diag}(5,5,-4).
+\]
+Under the transformation $x=Py$, equivalently $y=P^Tx$, the quadratic form becomes
+\[
+\boxed{Q(Py)=5y_1^2+5y_2^2-4y_3^2}.
+\]
+
+\medskip\noindent\textbf{(2) Classification.} In the new coordinates, the equation of the surface is
+\[
+5y_1^2+5y_2^2-4y_3^2=1,
+\]
+or
+\[
+\boxed{\frac{y_1^2}{1/5}+\frac{y_2^2}{1/5}-\frac{y_3^2}{1/4}=1}.
+\]
+This is a \emph{one-sheeted hyperboloid}, with its axis parallel to $w=(2,1,2)^T$ in the original coordinates.
+
+\end{solution}

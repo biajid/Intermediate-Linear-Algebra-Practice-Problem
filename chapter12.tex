@@ -1,0 +1,591 @@
+% !TeX root = main.tex
+\chapter{Problem Set 12}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+In the vector space $\R_3[x]$ of real polynomials of degree at most three, find the coordinate vector of $p(x)=1+x+x^2+x^3$ with respect to the ordered basis
+\[
+\mathcal B=(1,x-1,(x-1)^2,(x-1)^3).
+\]
+\end{problem}
+\begin{solution}
+Set $u=x-1$, so $x=u+1$. Expanding in powers of $u$ gives
+\begin{align*}
+p(x)&=1+(u+1)+(u+1)^2+(u+1)^3\\
+&=4+6u+4u^2+u^3.
+\end{align*}
+Thus
+\[
+p(x)=4+6(x-1)+4(x-1)^2+(x-1)^3,
+\qquad
+\boxed{[p]_{\mathcal B}=\begin{pmatrix}4\\6\\4\\1\end{pmatrix}}.
+\]
+Equivalently, the coefficients are obtained from the exact Taylor expansion about $x=1$: $p^{(j)}(1)/j!$ for $j=0,1,2,3$.
+\end{solution}
+
+\begin{problem}
+The characteristic polynomial of a square matrix $A$ is
+\[
+p_A(\lambda)=(\lambda-2)(\lambda^2+9).
+\]
+Find $\det(I-A)$.
+\end{problem}
+\begin{solution}
+Using the characteristic polynomial convention $p_A(\lambda)=\det(\lambda I-A)$, simply evaluate at $\lambda=1$:
+\[
+\boxed{\det(I-A)=p_A(1)=(1-2)(1+9)=-10}.
+\]
+Alternatively, the eigenvalues of $A$ are $2,3i,-3i$, and those of $I-A$ are $-1,1-3i,1+3i$. Their product is $-10$, as expected.
+\end{solution}
+
+\begin{problem}
+Compute
+\[
+\begin{pmatrix}-1&1\\-4&3\end{pmatrix}^{2024}.
+\]
+\end{problem}
+\begin{solution}
+Write
+\[
+A=\begin{pmatrix}-1&1\\-4&3\end{pmatrix}=I_2+N,
+\qquad N=\begin{pmatrix}-2&1\\-4&2\end{pmatrix}.
+\]
+Direct multiplication shows $N^2=0$. Since $I_2$ and $N$ commute, the binomial theorem gives, for every positive integer $m$,
+\[
+A^m=(I_2+N)^m=I_2+mN
+=\begin{pmatrix}1-2m&m\\-4m&1+2m\end{pmatrix}.
+\]
+Taking $m=2024$,
+\[
+\boxed{A^{2024}=\begin{pmatrix}-4047&2024\\-8096&4049\end{pmatrix}}.
+\]
+The matrix $A$ is not diagonalizable: its only eigenvalue is $1$ with algebraic multiplicity two, but $A-I_2=N$ has rank one and hence nullity one. The nilpotent decomposition avoids the need for diagonalization.
+\end{solution}
+
+\begin{problem}
+Suppose the real quadratic form
+\[
+q(x)=x_1^2+2x_2^2+2x_3^2-tx_1x_2+2x_1x_3+2x_2x_3
+\]
+is positive definite. Find the range of the real parameter $t$.
+\end{problem}
+\begin{solution}
+The corresponding real symmetric matrix is
+\[
+A=\begin{pmatrix}
+1&-t/2&1\\
+-t/2&2&1\\
+1&1&2
+\end{pmatrix}.
+\]
+By Sylvester's criterion, $A$ is positive definite if and only if its leading principal minors are all positive:
+\[
+\Delta_1=1,\qquad \Delta_2=2-\frac{t^2}{4},\qquad
+\Delta_3=1-t-\frac{t^2}{2}.
+\]
+The condition $\Delta_3>0$ is equivalent to
+\[
+t^2+2t-2<0
+\quad\Longleftrightarrow\quad
+(t+1)^2<3.
+\]
+Hence $-1-\sqrt3<t<-1+\sqrt3$. This interval lies inside $(-2\sqrt2,2\sqrt2)$, which is precisely the condition $\Delta_2>0$. Therefore
+\[
+\boxed{-1-\sqrt3<t<-1+\sqrt3}.
+\]
+
+\emph{Editorial note.} The source prints $3$ in the bottom-right entry of the symmetric matrix, although the coefficient of $x_3^2$ is $2$. The determinant calculation and final interval in the source correspond to the corrected matrix above.
+\end{solution}
+
+\begin{problem}
+Let $\mathcal A:V\to V$ be a linear transformation on a three-dimensional real vector space. Its matrix in the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$ is
+\[
+A=\begin{pmatrix}1&-1&2\\3&0&-2\\1&1&4\end{pmatrix}.
+\]
+Find its matrix in the ordered basis $(\alpha_2,\alpha_3,\alpha_1)$.
+\end{problem}
+\begin{solution}
+The change-of-basis matrix from the original ordered basis to the new one is
+\[
+P=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix}.
+\]
+It is a permutation matrix, so $P^{-1}=P^T$. The new matrix representative of the transformation is
+\[
+\boxed{P^{-1}AP=P^TAP=
+\begin{pmatrix}0&-2&3\\1&4&1\\-1&2&1\end{pmatrix}}.
+\]
+In general, reordering an ordered basis induces the same reordering of both the rows and columns of the representing matrix.
+\end{solution}
+
+\begin{problem}
+The linear transformation $\mathcal B:\R^2\to\R^2$ defined by
+\[
+\mathcal B\begin{pmatrix}x\\y\end{pmatrix}
+=\begin{pmatrix}x+y\\y\end{pmatrix}
+\]
+maps the unit circle onto an ellipse. Find the length of its major semiaxis.
+\end{problem}
+\begin{solution}
+Let $B=\begin{pmatrix}1&1\\0&1\end{pmatrix}$. The major semiaxis is the maximum distance of an image point from the origin:
+\[
+a=\max_{\|v\|_2=1}\|Bv\|_2.
+\]
+Since $\|Bv\|_2^2=v^TB^TBv$, the Rayleigh quotient characterization for symmetric matrices gives
+\[
+a^2=\lambda_{\max}(B^TB).
+\]
+Now
+\[
+B^TB=\begin{pmatrix}1&1\\1&2\end{pmatrix},
+\qquad
+\det(\lambda I_2-B^TB)=\lambda^2-3\lambda+1.
+\]
+Its eigenvalues are $(3\pm\sqrt5)/2$. Hence
+\[
+\boxed{a=\sqrt{\frac{3+\sqrt5}{2}}=\frac{1+\sqrt5}{2}}.
+\]
+This is the largest singular value of $B$ (its spectral norm), rather than the largest absolute eigenvalue of $B$ itself.
+
+\medskip\noindent\textbf{Alternative trigonometric solution.} Parameterize the unit circle by $v=(\cos\theta,\sin\theta)^T$. Then
+\begin{align*}
+\|Bv\|^2
+&=(\cos\theta+\sin\theta)^2+\sin^2\theta\\
+&=\frac32+\sin(2\theta)-\frac12\cos(2\theta).
+\end{align*}
+The maximum of the last two terms is $\sqrt{1+1/4}=\sqrt5/2$, as follows from Cauchy--Schwarz, with equality for a suitable $\theta$. This yields the same answer.
+
+\emph{Editorial note.} The source correctly warns against using the eigenvalues of $B$, but diagonalizability alone does not make that method valid. Singular values describe Euclidean stretching for every matrix; even a diagonalizable nonsymmetric matrix can have a largest singular value different from its spectral radius.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Let $A$ be a real upper triangular $n\times n$ matrix. If $A$ is orthogonal, then $A$ must be diagonal.
+\end{problem}
+\begin{solution}
+\textbf{True.} Since $A$ is orthogonal, $A^{-1}=A^T$. The inverse of an invertible upper triangular matrix is upper triangular, whereas $A^T$ is lower triangular. A matrix that is both upper and lower triangular is diagonal. Thus $A^T$, and consequently $A$, is diagonal.
+
+Furthermore, $A^TA=I_n$ forces each diagonal entry of $A$ to equal $1$ or $-1$.
+\end{solution}
+
+\begin{problem}
+If a complex matrix $A$ satisfies $AA^T=0$, then $A=0$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider the nonzero complex matrix
+\[
+A=\begin{pmatrix}1&i\\i&-1\end{pmatrix}.
+\]
+Because $A^T=A$ and $i^2=-1$,
+\[
+AA^T=A^2=\begin{pmatrix}1+i^2&i-i\\i-i&i^2+1\end{pmatrix}=0.
+\]
+Over the real numbers, $AA^T=0$ would imply $A=0$, since the diagonal entries of $AA^T$ are the squared row norms.
+
+Over the complex numbers, the corresponding result uses the conjugate transpose $A^H=\overline A^T$. Indeed, $AA^H=0$ implies
+\[
+(AA^H)_{ii}=\sum_j|a_{ij}|^2=0
+\]
+for every row $i$, which forces $A=0$.
+\end{solution}
+
+\begin{problem}
+Suppose $A$ and $B$ are real symmetric $n\times n$ matrices and $A$ is positive definite. Then there exists a positive real number $c$ such that $cA+B$ is positive definite.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let $\lambda_{\min}(A)>0$ and let $\|B\|_2$ denote the spectral norm of $B$. For every $x\in\R^n$,
+\[
+x^TAx\ge\lambda_{\min}(A)\|x\|_2^2,
+\qquad x^TBx\ge-\|B\|_2\|x\|_2^2.
+\]
+Consequently,
+\[
+x^T(cA+B)x
+\ge(c\lambda_{\min}(A)-\|B\|_2)\|x\|_2^2.
+\]
+Choose, for example,
+\[
+\boxed{c=1+\frac{\|B\|_2}{\lambda_{\min}(A)}}.
+\]
+Then the lower bound is strictly positive for all nonzero $x$, which proves the assertion.
+
+\medskip\noindent\textbf{Exact threshold.} Since $A$ is positive definite, $A^{-1/2}$ exists and
+\[
+A^{-1/2}(cA+B)A^{-1/2}=cI_n+A^{-1/2}BA^{-1/2}.
+\]
+Congruence preserves positive definiteness. Thus, for positive $c$, the exact condition is
+\[
+c>-\lambda_{\min}(A^{-1/2}BA^{-1/2}).
+\]
+This also proves the existence of a suitable $c$.
+\end{solution}
+
+\begin{problem}
+Let $X$ and $Y$ be vector subspaces of $\R^n$. If their union $X\cup Y$ is also a vector subspace, then either $X\subseteq Y$ or $Y\subseteq X$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Suppose neither inclusion holds. Then there exist $x\in X\setminus Y$ and $y\in Y\setminus X$. If $X\cup Y$ is a subspace, it is closed under addition, so $x+y\in X\cup Y$.
+
+If $x+y\in X$, then $y=(x+y)-x\in X$, a contradiction. If $x+y\in Y$, then $x=(x+y)-y\in Y$, also a contradiction. Thus at least one inclusion must hold.
+
+The converse is immediate: if $X\subseteq Y$, then $X\cup Y=Y$, and similarly if $Y\subseteq X$. Therefore
+\[
+\boxed{X\cup Y\text{ is a subspace}\iff
+X\subseteq Y\text{ or }Y\subseteq X}.
+\]
+In contrast, the sum $X+Y=\{x+y:x\in X,\ y\in Y\}$ is always a subspace.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Suppose the real quadratic form
+\[
+Q(x)=x_1^2-2x_2^2-2x_3^2-4x_1x_2+4x_1x_3+ax_2x_3
+\]
+is transformed by an orthogonal change of variables $X=PY$ into
+\[
+by_1^2+2y_2^2-7y_3^2.
+\]
+\begin{enumerate}
+\item Find $a$ and $b$.
+\item Find an orthogonal matrix $P$ producing the stated transformation.
+\item Identify the quadric surface $Q(x_1,x_2,x_3)=1$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Determination of the parameters.} The symmetric matrix of the original quadratic form is
+\[
+A=\begin{pmatrix}1&-2&2\\-2&-2&a/2\\2&a/2&-2\end{pmatrix}.
+\]
+Because $P$ is orthogonal, the transformed matrix satisfies
+\[
+P^TAP=P^{-1}AP=\operatorname{diag}(b,2,-7).
+\]
+Similar matrices have equal traces. Hence $1-2-2=b+2-7$, which gives $\boxed{b=2}$.
+
+Now the eigenvalue $2$ has multiplicity two, and the eigenvalue $-7$ has multiplicity one. The real symmetric matrix $A$ is diagonalizable, so $\dim\ker(A-2I_3)=2$, or equivalently $\rank(A-2I_3)=1$. But
+\[
+A-2I_3=\begin{pmatrix}-1&-2&2\\-2&-4&a/2\\2&a/2&-4\end{pmatrix}.
+\]
+Since the first row is nonzero, the second row must be twice the first. Comparing their third entries yields $a/2=4$. Thus $\boxed{a=8}$.
+
+\medskip\noindent\textbf{(2) Construction of the orthogonal matrix.} Substituting the parameter gives
+\[
+A=\begin{pmatrix}1&-2&2\\-2&-2&4\\2&4&-2\end{pmatrix}.
+\]
+For $\lambda=2$, solving $(A-2I_3)x=0$ reduces to $-x_1-2x_2+2x_3=0$. A basis is
+\[
+v_1=\begin{pmatrix}2\\0\\1\end{pmatrix},
+\qquad v_2=\begin{pmatrix}-2\\1\\0\end{pmatrix}.
+\]
+For $\lambda=-7$, solving $(A+7I_3)x=0$ gives the eigenvector
+\[
+v_3=\begin{pmatrix}-1\\-2\\2\end{pmatrix}.
+\]
+The first two eigenvectors belong to the same eigenspace, so they need not already be orthogonal. Applying Gram--Schmidt,
+\[
+u_1=\frac{v_1}{\|v_1\|}=\frac1{\sqrt5}\begin{pmatrix}2\\0\\1\end{pmatrix},
+\]
+and
+\[
+w_2=v_2-(u_1^Tv_2)u_1
+=\frac15\begin{pmatrix}-2\\5\\4\end{pmatrix}.
+\]
+Since $\|w_2\|=3/\sqrt5$, the second unit vector is
+\[
+u_2=\frac1{3\sqrt5}\begin{pmatrix}-2\\5\\4\end{pmatrix}.
+\]
+The third eigenvector is perpendicular to the first eigenspace by symmetry of $A$, so it only needs normalization:
+\[
+u_3=\frac13\begin{pmatrix}-1\\-2\\2\end{pmatrix}.
+\]
+Putting these vectors in the required eigenvalue order yields
+\[
+\boxed{P=\begin{pmatrix}
+2/\sqrt5&-2/(3\sqrt5)&-1/3\\
+0&5/(3\sqrt5)&-2/3\\
+1/\sqrt5&4/(3\sqrt5)&2/3
+\end{pmatrix}}.
+\]
+The columns are orthonormal eigenvectors, so $P^TP=I_3$ and
+\[
+P^TAP=\operatorname{diag}(2,2,-7).
+\]
+The choice of $P$ is not unique: one may choose any orthonormal basis of the two-dimensional eigenspace associated with $2$, and either sign for the unit eigenvector associated with $-7$.
+
+\medskip\noindent\textbf{(3) Classification of the surface.} In the transformed coordinates, the surface is
+\[
+2y_1^2+2y_2^2-7y_3^2=1,
+\]
+or
+\[
+\boxed{\frac{y_1^2}{1/2}+\frac{y_2^2}{1/2}
+-\frac{y_3^2}{1/7}=1}.
+\]
+This is a \emph{one-sheeted hyperboloid}. For every fixed value of $y_3$, the cross-section is the circle
+\[
+y_1^2+y_2^2=\frac{1+7y_3^2}{2}.
+\]
+Its smallest radius occurs at $y_3=0$, and all these circles belong to one connected surface.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $\R_3[x]$ be the real vector space of all polynomials of degree at most three. For $f,g\in\R_3[x]$, define
+\[
+\langle f,g\rangle=\frac12\int_{-1}^1 f(x)g(x)\,dx.
+\]
+\begin{enumerate}
+\item Prove that $\langle\cdot,\cdot\rangle$ is an inner product on $\R_3[x]$.
+\item Apply the Gram--Schmidt procedure to the ordered basis $(1,x,x^2,x^3)$ to obtain an orthonormal basis.
+\item Let $W=\operatorname{span}\{x,x^2\}$ and $h(x)=1+x^3$. Find the polynomial $k(x)\in W$ that minimizes $\|h-k\|$, where the norm is induced by the given inner product.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Inner product axioms.} Linearity of the integral gives bilinearity. For example, for real scalars $a,b$,
+\[
+\langle af+bg,h\rangle
+=a\langle f,h\rangle+b\langle g,h\rangle.
+\]
+Symmetry follows from $f(x)g(x)=g(x)f(x)$:
+\[
+\langle f,g\rangle=\langle g,f\rangle.
+\]
+Finally,
+\[
+\langle f,f\rangle=\frac12\int_{-1}^1 f(x)^2\,dx\ge0.
+\]
+If $f$ is a nonzero polynomial, it cannot vanish at every point of $[-1,1]$. At some interior point its squared value is positive, and continuity guarantees a subinterval on which it is bounded below by a positive constant. Therefore the integral is strictly positive. It follows that $\langle f,f\rangle=0$ if and only if $f=0$. All the inner product axioms are satisfied.
+
+\medskip\noindent\textbf{(2) Gram--Schmidt orthonormalization.} The moment formula
+\[
+\frac12\int_{-1}^1x^m\,dx
+=\begin{cases}
+0,&m\text{ odd},\\
+\dfrac1{m+1},&m\text{ even}
+\end{cases}
+\]
+will be useful throughout the calculation.
+
+\medskip\noindent\textit{First polynomial.} Because $\langle1,1\rangle=1$, we have $e_1(x)=1$.
+
+\medskip\noindent\textit{Second polynomial.} The polynomial $x$ is odd and hence orthogonal to $1$. Its squared norm is $1/3$, yielding
+\[
+e_2(x)=\sqrt3\,x.
+\]
+
+\medskip\noindent\textit{Third polynomial.} Subtracting the projections onto $e_1$ and $e_2$ gives
+\[
+u_3(x)=x^2-\langle x^2,e_1\rangle e_1
+-\langle x^2,e_2\rangle e_2=x^2-\frac13.
+\]
+Its squared norm is
+\[
+\|u_3\|^2=\frac15-\frac29+\frac19=\frac4{45}.
+\]
+Therefore
+\[
+e_3(x)=\frac{3\sqrt5}{2}\left(x^2-\frac13\right)
+=\frac{\sqrt5}{2}(3x^2-1).
+\]
+
+\medskip\noindent\textit{Fourth polynomial.} By parity, $x^3$ is orthogonal to both $e_1$ and $e_3$. Its remaining projection coefficient is
+\[
+\langle x^3,e_2\rangle=\frac{\sqrt3}{5}.
+\]
+Thus
+\[
+u_4(x)=x^3-\langle x^3,e_2\rangle e_2=x^3-\frac35x.
+\]
+The squared norm is
+\[
+\|u_4\|^2=\frac17-\frac6{25}+\frac3{25}=\frac4{175}.
+\]
+After normalization,
+\[
+e_4(x)=\frac{5\sqrt7}{2}\left(x^3-\frac35x\right)
+=\frac{\sqrt7}{2}(5x^3-3x).
+\]
+Hence the requested orthonormal basis is
+\[
+\boxed{\left(
+1,\ \sqrt3\,x,\ \frac{\sqrt5}{2}(3x^2-1),\
+\frac{\sqrt7}{2}(5x^3-3x)
+\right)}.
+\]
+These are the first four normalized Legendre polynomials for the inner product with weight $1/2$ on $[-1,1]$. In general, if $P_m(x)$ is the standard Legendre polynomial with $P_m(1)=1$, then $\sqrt{2m+1}\,P_m(x)$ has unit norm in this inner product.
+
+\medskip\noindent\textbf{(3) Best approximation by a polynomial in $W$.} By the orthogonal projection theorem, the unique closest element $k$ of $W$ to $h$ satisfies
+\[
+h-k\perp W.
+\]
+Write $k(x)=cx+dx^2$. This condition is equivalent to the two normal equations
+\[
+\langle h-k,x\rangle=0,\qquad
+\langle h-k,x^2\rangle=0.
+\]
+Since $x$ and $x^2$ are orthogonal by parity, the equations decouple:
+\begin{align*}
+\langle h,x\rangle&=\langle c x,x\rangle,
+&\frac15&=\frac{c}{3},\\
+\langle h,x^2\rangle&=\langle d x^2,x^2\rangle,
+&\frac13&=\frac{d}{5}.
+\end{align*}
+It follows that $c=3/5$ and $d=5/3$. The desired polynomial is
+\[
+\boxed{k(x)=\frac35x+\frac53x^2}.
+\]
+
+To verify optimality directly, take any $g\in W$. Then
+\[
+h-g=(h-k)+(k-g).
+\]
+The first summand is orthogonal to $W$ and the second belongs to $W$. Pythagoras' identity therefore gives
+\[
+\|h-g\|^2=\|h-k\|^2+\|k-g\|^2\ge\|h-k\|^2,
+\]
+with equality only for $g=k$. The minimum squared error can also be found by orthogonality:
+\[
+\|h-k\|^2=\|h\|^2-\|k\|^2
+=\frac87-\frac3{25}-\frac59=\frac{736}{1575}.
+\]
+
+\emph{Editorial note.} The source incorrectly gives $3/5$ as the coefficient of $x^2$. The correct coefficient is $5/3$, since $\langle h,x^2\rangle=1/3$ while $\langle x^2,x^2\rangle=1/5$. With the source's coefficient the residual is not orthogonal to $W$.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Consider the real vector space $\R^{2\times2}$ of all real $2\times2$ matrices. Let
+\[
+M=\begin{pmatrix}7&1\\2&7\end{pmatrix}
+\]
+and define the linear transformation $\mathcal A:\R^{2\times2}\to\R^{2\times2}$ by
+\[
+\mathcal A(X)=MX-XM.
+\]
+\begin{enumerate}
+\item Find the matrix of $\mathcal A$ with respect to the ordered basis $(E_{11},E_{12},E_{21},E_{22})$, where $E_{ij}$ is the elementary matrix with a single $1$ in position $(i,j)$.
+\item Determine all eigenvalues and their corresponding eigenvectors.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Matrix representation.} Matrix multiplication gives
+\begin{align*}
+\mathcal A(E_{11})&=\begin{pmatrix}0&-1\\2&0\end{pmatrix}=-E_{12}+2E_{21},\\
+\mathcal A(E_{12})&=\begin{pmatrix}-2&0\\0&2\end{pmatrix}=-2E_{11}+2E_{22},\\
+\mathcal A(E_{21})&=\begin{pmatrix}1&0\\0&-1\end{pmatrix}=E_{11}-E_{22},\\
+\mathcal A(E_{22})&=\begin{pmatrix}0&1\\-2&0\end{pmatrix}=E_{12}-2E_{21}.
+\end{align*}
+Arranging the coordinate vectors of these images as columns gives
+\[
+\boxed{A=\begin{pmatrix}
+0&-2&1&0\\
+-1&0&0&1\\
+2&0&0&-2\\
+0&2&-1&0
+\end{pmatrix}}.
+\]
+
+\medskip\noindent\textbf{(2) Eigenvalues and eigenspaces.} The characteristic polynomial is
+\[
+\det(\lambda I_4-A)=\lambda^2(\lambda^2-8),
+\]
+so the eigenvalues are
+\[
+0,\quad 0,\quad 2\sqrt2,\quad -2\sqrt2.
+\]
+The eigenvectors of $\mathcal A$ are matrices, rather than ordinary four-dimensional columns. Solving the matrix eigenvalue equations in coordinates and then reshaping the columns into $2\times2$ matrices gives
+\begin{align*}
+\lambda=0:\quad
+&X_1=\begin{pmatrix}1&0\\0&1\end{pmatrix},\qquad
+X_2=\begin{pmatrix}0&1\\2&0\end{pmatrix},\\
+\lambda=2\sqrt2:\quad
+&X_3=\begin{pmatrix}\sqrt2&-1\\2&-\sqrt2\end{pmatrix},\\
+\lambda=-2\sqrt2:\quad
+&X_4=\begin{pmatrix}\sqrt2&1\\-2&-\sqrt2\end{pmatrix}.
+\end{align*}
+The corresponding eigenspaces are
+\[
+\boxed{\begin{aligned}
+\ker\mathcal A&=\operatorname{span}\{X_1,X_2\},\\
+\ker(\mathcal A-2\sqrt2\mathcal I)&=\operatorname{span}\{X_3\},\\
+\ker(\mathcal A+2\sqrt2\mathcal I)&=\operatorname{span}\{X_4\}.
+\end{aligned}}
+\]
+Any nonzero member of the appropriate eigenspace is an eigenvector. The four displayed matrices form an eigenbasis of the four-dimensional space, so $\mathcal A$ is diagonalizable.
+
+\medskip\noindent\textbf{Structural explanation.} The operator $\mathcal A$ is called the commutator with $M$. The eigenvalues of $M$ are $\mu_1=7+\sqrt2$ and $\mu_2=7-\sqrt2$, with right eigenvectors $(1,\sqrt2)^T$ and $(1,-\sqrt2)^T$, respectively. Thus there exists an invertible $S$ such that $S^{-1}MS=D=\operatorname{diag}(\mu_1,\mu_2)$.
+
+For $X=SYS^{-1}$,
+\[
+MX-XM=S(DY-YD)S^{-1}.
+\]
+For $Y=E_{ij}$, we have $DE_{ij}-E_{ij}D=(\mu_i-\mu_j)E_{ij}$. Consequently, $SE_{ij}S^{-1}$ is an eigenvector of the commutator with eigenvalue $\mu_i-\mu_j$. The four eigenvalues are thus the pairwise differences
+\[
+\mu_1-\mu_1=0,\quad \mu_2-\mu_2=0,\quad
+\mu_1-\mu_2=2\sqrt2,\quad \mu_2-\mu_1=-2\sqrt2.
+\]
+This gives the spectrum without computing a fourth-degree determinant and explains the dimension of the zero eigenspace.
+
+\emph{Editorial note.} In the source, the two nonzero eigenvectors are listed in the reverse eigenvalue order. Direct substitution into $MX-XM=\lambda X$ gives the corrected pairing above.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A$ and $B$ be real symmetric $n\times n$ matrices satisfying $AB=BA$, where $n\ge1$.
+\begin{enumerate}
+\item Prove that there is a nonzero vector $v\in\R^n$ that is an eigenvector of both $A$ and $B$.
+\item Prove that there exists an orthogonal matrix $P$ such that both $P^{-1}AP$ and $P^{-1}BP$ are diagonal.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Existence of a common eigenvector.} Since $A$ is real symmetric, it has at least one real eigenvalue $\lambda$, with a nonzero eigenspace
+\[
+V_\lambda=\ker(A-\lambda I_n).
+\]
+Take any $x\in V_\lambda$. Commutativity implies
+\[
+A(Bx)=B(Ax)=B(\lambda x)=\lambda Bx.
+\]
+Thus $Bx\in V_\lambda$. In other words, $V_\lambda$ is invariant under $B$.
+
+Consider the restriction of $B$ to this nonzero invariant subspace. It is self-adjoint with respect to the inherited Euclidean inner product because $B$ is symmetric:
+\[
+\langle Bx,y\rangle=\langle x,By\rangle,
+\qquad x,y\in V_\lambda.
+\]
+The spectral theorem applied to this restriction yields a nonzero $v\in V_\lambda$ and a real scalar $\mu$ such that $Bv=\mu v$. Since $v\in V_\lambda$, also $Av=\lambda v$. Therefore $v$ is a common eigenvector.
+
+\medskip\noindent\textbf{(2) Simultaneous orthogonal diagonalization.} By the spectral theorem, there exists an orthogonal matrix $P_1$ such that
+\[
+D=P_1^TAP_1=\operatorname{diag}(\lambda_1I_{r_1},\ldots,\lambda_sI_{r_s}),
+\]
+where $\lambda_1,\ldots,\lambda_s$ are the distinct eigenvalues of $A$, and $r_i$ is the dimension of the corresponding eigenspace. Set $\widetilde B=P_1^TBP_1$. This matrix remains symmetric, and commutativity gives
+\[
+D\widetilde B=P_1^TABP_1=P_1^TBAP_1=\widetilde BD.
+\]
+Partition $\widetilde B$ into blocks $B_{ij}$ with the same block sizes as $D$. Comparing the $(i,j)$ blocks of the last identity gives
+\[
+\lambda_iB_{ij}=\lambda_jB_{ij}.
+\]
+Whenever $i\ne j$, the eigenvalues are distinct, so $B_{ij}=0$. Therefore
+\[
+\widetilde B=\operatorname{diag}(B_{11},B_{22},\ldots,B_{ss}).
+\]
+
+Each diagonal block $B_{ii}$ is symmetric. Applying the spectral theorem within each block yields an orthogonal $r_i\times r_i$ matrix $Q_i$ such that $Q_i^TB_{ii}Q_i$ is diagonal. Define
+\[
+Q=\operatorname{diag}(Q_1,\ldots,Q_s),\qquad P=P_1Q.
+\]
+Both $Q$ and $P$ are orthogonal. Furthermore,
+\begin{align*}
+P^TAP&=Q^TDQ=D,\\
+P^TBP&=Q^T\widetilde BQ\\
+&=\operatorname{diag}(Q_1^TB_{11}Q_1,\ldots,Q_s^TB_{ss}Q_s).
+\end{align*}
+Both matrices are diagonal, as required.
+
+\medskip\noindent\textbf{Interpretation.} Diagonalizing $A$ first decomposes the space into mutually orthogonal eigenspaces. Commutativity guarantees that $B$ acts separately within each of those spaces. We may therefore diagonalize $B$ inside them without disturbing the diagonal representation of $A$.
+
+Conversely, if two matrices are simultaneously diagonalizable, their diagonal representatives commute, so the original matrices commute. In particular, for real symmetric matrices,
+\[
+\boxed{AB=BA\iff A,B\text{ are simultaneously orthogonally diagonalizable}.}
+\]
+\end{solution}

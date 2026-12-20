@@ -1,0 +1,488 @@
+% !TeX root = main.tex
+\chapter{Problem Set 13}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+The coordinate vector of $\alpha$ in the standard basis of $\R^3$ is $(1,2,3)^T$. Find its coordinate vector in the ordered basis
+\[
+\alpha_1=(1,0,0)^T,\quad
+\alpha_2=(1,1,0)^T,\quad
+\alpha_3=(1,1,2)^T.
+\]
+\end{problem}
+\begin{solution}
+Write $\alpha=c_1\alpha_1+c_2\alpha_2+c_3\alpha_3$. Equating standard coordinates gives the triangular system
+\[
+\begin{pmatrix}
+1&1&1\\0&1&1\\0&0&2
+\end{pmatrix}
+\begin{pmatrix}c_1\\c_2\\c_3\end{pmatrix}
+=\begin{pmatrix}1\\2\\3\end{pmatrix}.
+\]
+By back substitution, $c_3=3/2$, $c_2=2-3/2=1/2$, and $c_1=1-1/2-3/2=-1$. Therefore
+\[
+\boxed{[\alpha]_{(\alpha_1,\alpha_2,\alpha_3)}
+=\begin{pmatrix}-1\\1/2\\3/2\end{pmatrix}}.
+\]
+\end{solution}
+
+\begin{problem}
+Suppose a $3\times3$ matrix $A$ has eigenvalues $2,4,6$. Compute $\det(I_3+A)$.
+\end{problem}
+\begin{solution}
+If $Av=\lambda v$, then $(I_3+A)v=(1+\lambda)v$. Thus $I_3+A$ has eigenvalues $3,5,7$. Taking their product yields
+\[
+\boxed{\det(I_3+A)=3\cdot5\cdot7=105}.
+\]
+\end{solution}
+
+\begin{problem}
+A linear transformation $\mathcal A:\R^3\to\R^3$ has matrix $\operatorname{diag}(1,2,3)$ in the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$. Find its matrix in the ordered basis $(\alpha_1,\alpha_2-\alpha_3,\alpha_3)$.
+\end{problem}
+\begin{solution}
+Let $\beta_1=\alpha_1$, $\beta_2=\alpha_2-\alpha_3$, and $\beta_3=\alpha_3$. This is a basis because it is obtained from the original one by an invertible elementary change of basis. The action on the new basis vectors is
+\begin{align*}
+\mathcal A(\beta_1)&=\alpha_1=\beta_1,\\
+\mathcal A(\beta_2)&=2\alpha_2-3\alpha_3
+=2\beta_2-\beta_3,\\
+\mathcal A(\beta_3)&=3\alpha_3=3\beta_3.
+\end{align*}
+Their new coordinate vectors form the columns of the representing matrix:
+\[
+\boxed{\begin{pmatrix}1&0&0\\0&2&0\\0&-1&3\end{pmatrix}}.
+\]
+Equivalently, the change-of-basis matrix is
+\[
+S=\begin{pmatrix}1&0&0\\0&1&0\\0&-1&1\end{pmatrix},
+\]
+and the new representation is $S^{-1}\operatorname{diag}(1,2,3)S$.
+\end{solution}
+
+\begin{problem}
+Suppose the Gram matrix of the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$ in $\R^3$ is
+\[
+G=\begin{pmatrix}2&0&2\\0&3&0\\2&0&3\end{pmatrix}.
+\]
+Apply the Gram--Schmidt process in the given order to obtain an orthonormal basis.
+\end{problem}
+\begin{solution}
+The entries of $G$ are the inner products $G_{ij}=\langle\alpha_i,\alpha_j\rangle$. Thus $\|\alpha_1\|^2=2$, and the first unit vector is
+\[
+e_1=\frac{\alpha_1}{\sqrt2}.
+\]
+Since $\langle\alpha_2,\alpha_1\rangle=0$ and $\|\alpha_2\|^2=3$, the second unit vector is
+\[
+e_2=\frac{\alpha_2}{\sqrt3}.
+\]
+For the third vector, the projection coefficients are
+\[
+\langle\alpha_3,e_1\rangle=\sqrt2,\qquad
+\langle\alpha_3,e_2\rangle=0.
+\]
+Subtract the first two projections:
+\[
+u_3=\alpha_3-\langle\alpha_3,e_1\rangle e_1
+-\langle\alpha_3,e_2\rangle e_2=\alpha_3-\alpha_1.
+\]
+Moreover,
+\[
+\|u_3\|^2=3-2(2)+2=1.
+\]
+Hence the required orthonormal basis is
+\[
+\boxed{\left(\frac{\alpha_1}{\sqrt2},
+\frac{\alpha_2}{\sqrt3},\alpha_3-\alpha_1\right)}.
+\]
+
+\medskip\noindent\textbf{Matrix interpretation.} With
+\[
+T=\begin{pmatrix}1/\sqrt2&0&-1\\0&1/\sqrt3&0\\0&0&1\end{pmatrix},
+\]
+the columns of $T$ are the old coordinates of the new orthonormal basis. In particular, $T^TGT=I_3$. This expresses Gram--Schmidt as a congruence transformation of the Gram matrix.
+\end{solution}
+
+\begin{problem}
+Suppose the matrices
+\[
+A=\begin{pmatrix}3&0&0\\0&0&1\\0&1&x\end{pmatrix},
+\qquad B=\begin{pmatrix}-1&0&0\\0&y&0\\0&0&1\end{pmatrix}
+\]
+are similar. Find $x$ and $y$.
+\end{problem}
+\begin{solution}
+The number $3$ is an eigenvalue of $A$, with eigenvector $(1,0,0)^T$. Since similar matrices have the same eigenvalues, $3$ must also be an eigenvalue of the diagonal matrix $B$. Thus $y=3$. Equality of traces gives
+\[
+\operatorname{tr}(A)=3+x=\operatorname{tr}(B)=-1+y+1=3,
+\]
+so $x=0$. Therefore $\boxed{x=0,\quad y=3}$.
+
+These values do indeed produce similar matrices: for $x=0$, the lower $2\times2$ block of $A$ is $\begin{pmatrix}0&1\\1&0\end{pmatrix}$, whose eigenvalues are $1,-1$. Both real symmetric matrices are consequently orthogonally diagonalizable to the same diagonal matrix, with suitable ordering of the eigenvectors.
+\end{solution}
+
+\begin{problem}
+Suppose every entry of a real orthogonal square matrix $A$ is either $1/(2n)$ or $-1/(2n)$, where $n$ is a positive integer. Determine the order of $A$.
+\end{problem}
+\begin{solution}
+Let $A$ be of order $m$. Each row of an orthogonal matrix has Euclidean norm one. As each of its $m$ entries has squared magnitude $1/(4n^2)$,
+\[
+\frac{m}{4n^2}=1.
+\]
+Therefore $\boxed{m=4n^2}$.
+
+This is a necessary order for such a matrix. The scaled matrix $H=2nA$ then has entries in $\{1,-1\}$ and satisfies $HH^T=mI_m$; such a matrix is called a Hadamard matrix. The question assumes existence, so it is not necessary to construct one.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Let $A_1,A_2,B_1,B_2$ be $n\times n$ matrices. If $A_1$ is similar to $B_1$ and $A_2$ is similar to $B_2$, then $A_1+A_2$ is similar to $B_1+B_2$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A_1=A_2=B_1=\begin{pmatrix}1&0\\0&0\end{pmatrix},
+\qquad B_2=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+\]
+Clearly $A_1=B_1$, and $A_2$ is similar to $B_2$ by interchanging the two basis vectors. However,
+\[
+A_1+A_2=\begin{pmatrix}2&0\\0&0\end{pmatrix},
+\qquad B_1+B_2=I_2.
+\]
+The first matrix has eigenvalues $2,0$, whereas the second has eigenvalues $1,1$. Hence they are not similar.
+
+The statement would hold if the \emph{same} invertible matrix $P$ implemented both similarities, since then
+\[
+P^{-1}(A_1+A_2)P=P^{-1}A_1P+P^{-1}A_2P=B_1+B_2.
+\]
+Separate similarities do not in general provide a common change of basis.
+\end{solution}
+
+\begin{problem}
+Two real symmetric matrices of the same order that have the same characteristic polynomial must be similar.
+\end{problem}
+\begin{solution}
+\textbf{True.} Equal characteristic polynomials imply equal eigenvalues, including algebraic multiplicities. By the spectral theorem, each real symmetric matrix is orthogonally diagonalizable.
+
+Arrange the eigenvalues in the same order in a diagonal matrix $D$. There exist orthogonal matrices $U,V$ such that
+\[
+A=UDU^T,\qquad B=VDV^T.
+\]
+Putting $P=UV^T$, we obtain
+\[
+P^TAP=VDV^T=B.
+\]
+Thus $A$ and $B$ are not merely similar; they are orthogonally similar.
+
+Without the symmetry assumption the conclusion fails. For example, $I_2$ and $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ have the same characteristic polynomial but are not similar, since the latter is not diagonalizable.
+\end{solution}
+
+\begin{problem}
+The function
+\[
+\langle A,B\rangle=\operatorname{tr}(A^TB)
+\]
+defines an inner product on the vector space $\R^{m\times n}$.
+\end{problem}
+\begin{solution}
+\textbf{True.} This is the Frobenius inner product. Expanding the trace,
+\[
+\operatorname{tr}(A^TB)
+=\sum_{j=1}^n\sum_{i=1}^m a_{ij}b_{ij}.
+\]
+The formula immediately gives bilinearity and symmetry. For example, for real scalars $c,d$,
+\[
+\langle cA+dB,C\rangle
+=c\langle A,C\rangle+d\langle B,C\rangle.
+\]
+It also gives
+\[
+\langle A,A\rangle=\sum_{i=1}^m\sum_{j=1}^n a_{ij}^2\ge0,
+\]
+with equality if and only if all the entries of $A$ vanish. Therefore all the real inner product axioms are satisfied.
+
+The induced norm is the Frobenius norm
+\[
+\boxed{\|A\|_F=\sqrt{\operatorname{tr}(A^TA)}
+=\left(\sum_{i=1}^m\sum_{j=1}^n a_{ij}^2\right)^{1/2}}.
+\]
+In fact, this is simply the ordinary Euclidean inner product after identifying a matrix with its $mn$ entries.
+\end{solution}
+
+\begin{problem}
+The real symmetric matrix
+\[
+J=\begin{pmatrix}
+0&0&0&1\\
+0&0&1&0\\
+0&1&0&0\\
+1&0&0&0
+\end{pmatrix}
+\]
+is congruent to $I_4$.
+\end{problem}
+\begin{solution}
+\textbf{False.} If $J$ were congruent to $I_4$, there would be an invertible matrix $P$ such that $P^TJP=I_4$. Then for every nonzero vector $x$, setting $y=P^{-1}x$ would give
+\[
+x^TJx=y^TP^TJP y=\|y\|_2^2>0.
+\]
+Thus $J$ would be positive definite. But for $x=(1,0,0,0)^T$, we have $x^TJx=0$ although $x\ne0$, a contradiction.
+
+\medskip\noindent\textbf{Inertia interpretation.} The matrix $J$ reverses the order of the four coordinates and satisfies $J^2=I_4$. Its eigenvalues thus belong to $\{1,-1\}$. Since $\operatorname{tr}J=0$, both eigenvalues have multiplicity two. Its inertia, in the order (positive, negative, zero), is $(2,2,0)$, while the inertia of $I_4$ is $(4,0,0)$. Sylvester's law of inertia gives another proof that they are not congruent.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Consider the real quadratic form on $\R^3$
+\[
+Q(x)=x_1^2+4x_2^2+x_3^2-4x_1x_2-8x_1x_3-4x_2x_3.
+\]
+\begin{enumerate}
+\item Use an orthogonal transformation to reduce this quadratic form to its diagonal standard form, and specify the transformation.
+\item Identify the surface $Q(x)=1$ in three-dimensional Euclidean space.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Orthogonal diagonalization.} The corresponding symmetric matrix is
+\[
+A=\begin{pmatrix}1&-2&-4\\-2&4&-2\\-4&-2&1\end{pmatrix},
+\qquad Q(x)=x^TAx.
+\]
+An economical way to compute the spectrum is to recognize the rank-one structure
+\[
+A=5I_3-ww^T,\qquad w=\begin{pmatrix}2\\1\\2\end{pmatrix}.
+\]
+Because $w^Tw=9$,
+\[
+Aw=(5-9)w=-4w.
+\]
+For every vector $v\perp w$, we have $Av=5v$. Hence the eigenvalues are $5$ with multiplicity two and $-4$ with multiplicity one. In particular,
+\[
+\det(\lambda I_3-A)=(\lambda-5)^2(\lambda+4).
+\]
+
+To obtain an orthonormal basis for the eigenspace $w^\perp$, choose independent vectors
+\[
+v_1=\begin{pmatrix}-1\\0\\1\end{pmatrix},
+\qquad
+v_2=\begin{pmatrix}-1\\2\\0\end{pmatrix}.
+\]
+Normalize $v_1$ to get $e_1=v_1/\sqrt2$. Remove the component of $v_2$ in the direction $e_1$:
+\[
+u_2=v_2-(e_1^Tv_2)e_1
+=\frac12\begin{pmatrix}-1\\4\\-1\end{pmatrix}.
+\]
+As $\|u_2\|=3/\sqrt2$, normalization gives
+\[
+e_2=\frac1{3\sqrt2}\begin{pmatrix}-1\\4\\-1\end{pmatrix}.
+\]
+Finally,
+\[
+e_3=\frac{w}{\|w\|}=\frac13\begin{pmatrix}2\\1\\2\end{pmatrix}.
+\]
+These three vectors constitute an orthonormal eigenbasis. Thus the orthogonal matrix
+\[
+\boxed{P=\begin{pmatrix}
+-1/\sqrt2&-1/(3\sqrt2)&2/3\\
+0&4/(3\sqrt2)&1/3\\
+1/\sqrt2&-1/(3\sqrt2)&2/3
+\end{pmatrix}}
+\]
+satisfies
+\[
+P^TAP=\begin{pmatrix}5&0&0\\0&5&0\\0&0&-4\end{pmatrix}.
+\]
+Under the orthogonal substitution $x=Py$, or $y=P^Tx$, the quadratic form becomes
+\[
+\boxed{Q(Py)=5y_1^2+5y_2^2-4y_3^2}.
+\]
+
+\medskip\noindent\textbf{(2) Classification of the surface.} In these coordinates, $Q(x)=1$ becomes
+\[
+\boxed{\frac{y_1^2}{1/5}+\frac{y_2^2}{1/5}-\frac{y_3^2}{1/4}=1}.
+\]
+There are two positive squared terms and one negative squared term on the left, with a positive constant on the right. Thus the surface is a \emph{one-sheeted hyperboloid}.
+
+Its cross-sections perpendicular to the $y_3$-axis are circles of radius $\sqrt{(1+4y_3^2)/5}$. In the original coordinates the direction of its axis is $e_3=(2,1,2)^T/3$.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $\R_3[x]$ be the real vector space of polynomials of degree at most three, with inner product
+\[
+\langle f,g\rangle=\int_{-1}^1f(x)g(x)\,dx.
+\]
+\begin{enumerate}
+\item Apply Gram--Schmidt orthonormalization to the ordered system $(1,x,x^2)$.
+\item Let $W=\operatorname{span}\{1,x,x^2\}$. Find the polynomial $p(x)\in W$ for which $\|x^3-p(x)\|$ is minimized.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Gram--Schmidt orthonormalization.} Notice that, unlike the corresponding polynomial problem in Chapter 12, the inner product here does \emph{not} include the factor $1/2$. Consequently, the normalization constants are different.
+
+For the first polynomial,
+\[
+\|1\|^2=\int_{-1}^1 1\,dx=2,
+\qquad e_1(x)=\frac1{\sqrt2}.
+\]
+The polynomial $x$ is orthogonal to $1$, because the integrand is odd. As $\|x\|^2=2/3$, we obtain
+\[
+e_2(x)=\sqrt{\frac32}\,x.
+\]
+For the third polynomial,
+\begin{align*}
+u_3(x)&=x^2-\langle x^2,e_1\rangle e_1
+-\langle x^2,e_2\rangle e_2\\
+&=x^2-\frac13.
+\end{align*}
+Its norm satisfies
+\begin{align*}
+\|u_3\|^2
+&=\int_{-1}^1\left(x^2-\frac13\right)^2dx\\
+&=\frac25-\frac49+\frac29=\frac8{45}.
+\end{align*}
+Therefore
+\[
+e_3(x)=\frac{3\sqrt{10}}4\left(x^2-\frac13\right)
+=\frac{\sqrt{10}}4(3x^2-1).
+\]
+The requested ordered orthonormal system is
+\[
+\boxed{\left(\frac1{\sqrt2},\ \sqrt{\frac32}\,x,\
+\ \sqrt{\frac58}(3x^2-1)\right)}.
+\]
+
+\medskip\noindent\textbf{(2) Orthogonal projection.} The unique polynomial minimizing the error is the orthogonal projection of $x^3$ onto $W$. Using the orthonormal basis from part (1),
+\[
+p(x)=\sum_{j=1}^3\langle x^3,e_j\rangle e_j(x).
+\]
+Because $x^3$ is odd and $e_1,e_3$ are even,
+\[
+\langle x^3,e_1\rangle=\langle x^3,e_3\rangle=0.
+\]
+The only nonzero coefficient is
+\[
+\langle x^3,e_2\rangle=
+\sqrt{\frac32}\int_{-1}^1x^4\,dx
+=\frac25\sqrt{\frac32}.
+\]
+It follows that
+\[
+\boxed{p(x)=\frac35x}.
+\]
+Indeed, the residual
+\[
+r(x)=x^3-\frac35x
+\]
+is orthogonal to $1,x,x^2$. Orthogonality to $1$ and $x^2$ follows from parity, and
+\[
+\langle r,x\rangle=\frac25-\frac35\cdot\frac23=0.
+\]
+For any $g\in W$, Pythagoras' identity gives
+\[
+\|x^3-g\|^2=\|r\|^2+\|p-g\|^2\ge\|r\|^2,
+\]
+with equality only if $g=p$. The minimum squared error is
+\[
+\|r\|^2=\frac27-\frac6{25}=\frac8{175},
+\qquad
+\boxed{\min_{g\in W}\|x^3-g\|=\sqrt{\frac8{175}}}.
+\]
+
+\medskip\noindent\textbf{Connection with Legendre polynomials.} The residual is
+\[
+r(x)=\frac25\left(\frac{5x^3-3x}{2}\right).
+\]
+The polynomial in parentheses is the third Legendre polynomial, which is orthogonal to every polynomial of degree at most two on $[-1,1]$. Thus the least-squares error is precisely the component in the next orthogonal polynomial direction.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Let $A$ be a real symmetric positive-definite $n\times n$ matrix. Prove that
+\[
+\det A\le\left(\frac{\operatorname{tr}A}{n}\right)^n.
+\]
+\end{problem}
+\begin{solution}
+Since $A$ is real symmetric positive definite, the spectral theorem yields
+\[
+A=U\operatorname{diag}(\lambda_1,\ldots,\lambda_n)U^T,
+\]
+where $U$ is orthogonal and every $\lambda_i>0$. The matrix invariants in the question are
+\[
+\det A=\prod_{i=1}^n\lambda_i,
+\qquad \operatorname{tr}A=\sum_{i=1}^n\lambda_i.
+\]
+By the arithmetic mean--geometric mean inequality,
+\[
+\left(\prod_{i=1}^n\lambda_i\right)^{1/n}
+\le\frac1n\sum_{i=1}^n\lambda_i.
+\]
+Raising both sides to the $n$th power gives
+\[
+\boxed{\det A\le\left(\frac{\operatorname{tr}A}{n}\right)^n}.
+\]
+
+\medskip\noindent\textbf{Equality condition.} Equality in the arithmetic mean--geometric mean inequality occurs precisely when
+\[
+\lambda_1=\cdots=\lambda_n=c>0.
+\]
+Since $A$ is orthogonally diagonalizable, this is equivalent to $A=cI_n$. Thus equality holds if and only if
+\[
+\boxed{A=\frac{\operatorname{tr}A}{n}I_n}.
+\]
+
+\medskip\noindent\textbf{Interpretation.} Among all real symmetric positive-definite matrices with a given trace, the determinant is largest when all eigenvalues are equal. In geometric terms, the linear transformation then scales all directions equally, rather than concentrating its stretching into particular directions.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Prove that every complex square matrix is similar to an upper triangular matrix.
+\end{problem}
+\begin{solution}
+We prove the result by induction on the matrix order.
+
+\medskip\noindent\textbf{Base case.} Every $1\times1$ matrix is already upper triangular.
+
+\medskip\noindent\textbf{Inductive hypothesis.} Suppose every complex $(n-1)\times(n-1)$ matrix is similar to an upper triangular matrix.
+
+\medskip\noindent\textbf{Inductive step.} Let $A\in\C^{n\times n}$. Its characteristic polynomial has degree $n$ and, by the fundamental theorem of algebra, has a complex root $\lambda_1$. Thus $A$ has a nonzero eigenvector $v_1$ satisfying
+\[
+Av_1=\lambda_1v_1.
+\]
+Extend $v_1$ to a basis $(v_1,v_2,\ldots,v_n)$ of $\C^n$ and form the invertible matrix $S=(v_1\ v_2\ \cdots\ v_n)$.
+
+Using $Av_1=\lambda_1v_1$, the first column of $S^{-1}AS$ is $\lambda_1(1,0,\ldots,0)^T$. Consequently,
+\[
+S^{-1}AS=\begin{pmatrix}
+\lambda_1&r\\
+0&A_1
+\end{pmatrix},
+\]
+where $r\in\C^{1\times(n-1)}$ and $A_1\in\C^{(n-1)\times(n-1)}$.
+
+By the inductive hypothesis, an invertible matrix $T$ exists such that $T^{-1}A_1T=U_1$, where $U_1$ is upper triangular. Introduce the block-diagonal matrix
+\[
+D=\begin{pmatrix}1&0\\0&T\end{pmatrix}.
+\]
+Then block multiplication gives
+\[
+D^{-1}(S^{-1}AS)D
+=\begin{pmatrix}
+\lambda_1&rT\\
+0&T^{-1}A_1T
+\end{pmatrix}
+=\begin{pmatrix}\lambda_1&rT\\0&U_1\end{pmatrix}.
+\]
+The last matrix is upper triangular. Setting $P=SD$, we conclude that $P$ is invertible and
+\[
+\boxed{P^{-1}AP\text{ is upper triangular}}.
+\]
+This completes the induction.
+
+\medskip\noindent\textbf{Stronger result: Schur triangularization.} At each induction step, one may normalize the eigenvector and extend it to an \emph{orthonormal} basis of the complex space. Then $S$ is unitary, and the induction can be carried out with a unitary matrix $T$ as well. Consequently, $P$ may be chosen unitary. In other words, every complex square matrix admits a Schur decomposition
+\[
+A=PUP^H,
+\]
+where $P^HP=I_n$, $P^H=\overline P^T$ is the conjugate transpose, and $U$ is upper triangular. Its diagonal entries are the eigenvalues of $A$, counted with algebraic multiplicity.
+
+Unlike a diagonalization, this triangularization exists even for defective matrices. The field is important: a real matrix need not admit an upper triangular representation over $\R$ if it has nonreal eigenvalues.
+
+
+\end{solution}

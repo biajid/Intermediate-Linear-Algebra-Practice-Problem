@@ -1,0 +1,1077 @@
+% !TeX root = main.tex
+\chapter{Problem Set 27}
+\label{chap:math214-w10-final}
+
+\noindent\textit{Source: Math 214 W10 --- Final Exam (Blue Version),
+by Michael Cap Khoury.\\
+Source file: \texttt{214W10-Final.pdf}. The original problems
+and point values are retained, with worked solutions for practice.}
+
+\section{Final Examination}
+
+The original examination allowed 110 minutes. Students
+were required to complete eight of the nine written problems,
+each worth 15 points, and ten true-or-false questions,
+each worth two points. We solve all nine written problems
+here for the benefit of the reader.
+
+\begin{problem}
+\textit{(15 points)} Consider the matrix
+\[
+A=\begin{pmatrix}
+1&1&2&1\\
+0&2&0&2\\
+0&0&3&2\\
+0&0&0&4
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Compute the characteristic polynomial of $A$.
+\item[(b)] Find the eigenvalues of $A$.
+\item[(c)] Find an invertible matrix $S$ and a diagonal
+matrix $D$ such that $S^{-1}AS=D$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} The matrix $A$ is upper triangular, so
+$\lambda I-A$ is also upper triangular. Its determinant
+is simply the product of its diagonal entries.
+Consequently,
+\begin{align*}
+p_A(\lambda)
+&=\det(\lambda I-A)\\
+&=\begin{vmatrix}
+\lambda-1&-1&-2&-1\\
+0&\lambda-2&0&-2\\
+0&0&\lambda-3&-2\\
+0&0&0&\lambda-4
+\end{vmatrix}\\
+&=(\lambda-1)(\lambda-2)(\lambda-3)(\lambda-4).
+\end{align*}
+Hence
+\[
+\boxed{p_A(\lambda)=(\lambda-1)(\lambda-2)
+(\lambda-3)(\lambda-4).}
+\]
+Its expanded form is $\lambda^4-10\lambda^3+35\lambda^2
+-50\lambda+24$.
+
+\textbf{(b)} The eigenvalues are the roots of the
+characteristic polynomial:
+\[
+\boxed{\lambda_1=1,\quad\lambda_2=2,\quad
+\lambda_3=3,\quad\lambda_4=4.}
+\]
+A $4\times4$ matrix with four distinct eigenvalues has
+four linearly independent eigenvectors, so $A$ is
+diagonalizable.
+
+\textbf{(c)} To diagonalize $A$, we find an eigenvector
+associated with each eigenvalue. Write an arbitrary
+eigenvector as $v=(x_1,x_2,x_3,x_4)^T$. The system
+$(A-\lambda I)v=0$ is
+\[
+\begin{aligned}
+(1-\lambda)x_1+x_2+2x_3+x_4&=0,\\
+(2-\lambda)x_2+2x_4&=0,\\
+(3-\lambda)x_3+2x_4&=0,\\
+(4-\lambda)x_4&=0.
+\end{aligned}
+\]
+Because the system is triangular, we work from the
+last equation upward.
+
+For $\lambda=1$, the last three equations give
+$x_4=x_3=x_2=0$, while $x_1$ is free. Taking $x_1=1$,
+we obtain
+\[
+v_1=\begin{pmatrix}1\\0\\0\\0\end{pmatrix}.
+\]
+
+For $\lambda=2$, the last and third equations give
+$x_4=x_3=0$. The first equation becomes
+$-x_1+x_2=0$. Taking $x_2=1$,
+\[
+v_2=\begin{pmatrix}1\\1\\0\\0\end{pmatrix}.
+\]
+
+For $\lambda=3$, we obtain $x_4=x_2=0$, and the
+first equation is $-2x_1+2x_3=0$. Taking $x_3=1$,
+\[
+v_3=\begin{pmatrix}1\\0\\1\\0\end{pmatrix}.
+\]
+
+For $\lambda=4$, the last equation imposes no restriction
+on $x_4$. The third equation gives $x_3=2x_4$ and
+the second gives $x_2=x_4$. Substituting these into
+the first equation,
+\[
+-3x_1+x_4+4x_4+x_4=0,
+\]
+so $x_1=2x_4$. Taking $x_4=1$,
+\[
+v_4=\begin{pmatrix}2\\1\\2\\1\end{pmatrix}.
+\]
+
+Put the eigenvectors into the columns of $S$ and the
+corresponding eigenvalues onto the diagonal of $D$:
+\[
+\boxed{
+S=\begin{pmatrix}
+1&1&1&2\\
+0&1&0&1\\
+0&0&1&2\\
+0&0&0&1
+\end{pmatrix},
+\qquad
+D=\begin{pmatrix}
+1&0&0&0\\
+0&2&0&0\\
+0&0&3&0\\
+0&0&0&4
+\end{pmatrix}.
+}
+\]
+The matrix $S$ is upper triangular with determinant one,
+so it is invertible. Furthermore, $Av_i=\lambda_i v_i$
+implies
+\[
+AS=\begin{pmatrix}Av_1&Av_2&Av_3&Av_4\end{pmatrix}=SD.
+\]
+Multiplying by $S^{-1}$ on the left yields
+$\boxed{S^{-1}AS=D}$, as required.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the plane $V$ in $\R^3$
+spanned by
+\[
+v_1=\begin{pmatrix}1\\1\\1\end{pmatrix},
+\qquad
+v_2=\begin{pmatrix}5\\-3\\1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find an orthonormal basis for $V$.
+\item[(b)] Find the matrix representation of orthogonal
+projection onto $V$, relative to the standard basis.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} We apply the Gram--Schmidt process.
+The norm of the first vector is
+\[
+\|v_1\|=\sqrt{1+1+1}=\sqrt3,
+\]
+so the first unit vector is
+\[
+q_1=\frac1{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+To find a second vector orthogonal to $v_1$, subtract
+the projection of $v_2$ onto $v_1$:
+\begin{align*}
+u_2
+&=v_2-\frac{v_1^Tv_2}{v_1^Tv_1}v_1\\
+&=\begin{pmatrix}5\\-3\\1\end{pmatrix}
+-\frac{5-3+1}{3}\begin{pmatrix}1\\1\\1\end{pmatrix}\\
+&=\begin{pmatrix}4\\-4\\0\end{pmatrix}.
+\end{align*}
+Since $\|u_2\|=4\sqrt2$, the second unit vector is
+\[
+q_2=\frac1{\sqrt2}\begin{pmatrix}1\\-1\\0\end{pmatrix}.
+\]
+Thus the required orthonormal basis is
+\[
+\boxed{
+\left\{
+\frac1{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix},
+\quad
+\frac1{\sqrt2}\begin{pmatrix}1\\-1\\0\end{pmatrix}
+\right\}.
+}
+\]
+
+\textbf{(b)} Suppose $U=\begin{pmatrix}q_1&q_2\end{pmatrix}$.
+Since the columns of $U$ form an orthonormal basis for $V$,
+the projection of any $x\in\R^3$ onto $V$ is
+\[
+\operatorname{proj}_V(x)
+=(q_1^Tx)q_1+(q_2^Tx)q_2
+=(q_1q_1^T+q_2q_2^T)x.
+\]
+Consequently, the projection matrix is
+\[
+P=UU^T=q_1q_1^T+q_2q_2^T.
+\]
+Substituting the vectors from part (a),
+\begin{align*}
+P
+&=\frac13\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}
++\frac12\begin{pmatrix}1&-1&0\\-1&1&0\\0&0&0\end{pmatrix}\\
+&=\boxed{\frac16\begin{pmatrix}5&-1&2\\-1&5&2\\2&2&2\end{pmatrix}}.
+\end{align*}
+Notice that $U^TU=I_2$, but $UU^T=P$ is a $3\times3$
+projection matrix rather than an identity matrix.
+
+\textbf{Alternative method.}
+We can also find a normal vector to $V$. For example,
+\[
+n=\begin{pmatrix}1\\1\\-2\end{pmatrix}
+\]
+satisfies $n^Tv_1=n^Tv_2=0$. Therefore
+$V^\perp=\operatorname{span}\{n\}$.
+Subtracting the projection onto this normal direction,
+\[
+P=I-\frac{nn^T}{n^Tn}
+=I-\frac16\begin{pmatrix}1&1&-2\\1&1&-2\\-2&-2&4\end{pmatrix}
+=\frac16\begin{pmatrix}5&-1&2\\-1&5&2\\2&2&2\end{pmatrix}.
+\]
+This confirms our answer.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Solve the linear system
+\[
+\begin{aligned}
+w+x+y&=8,\\
+w+x+z&=5,\\
+w+y+z&=19,\\
+x+y+z&=10.
+\end{aligned}
+\]
+\end{problem}
+\begin{solution}
+We could use Gaussian elimination, but there is a convenient
+shortcut in this particular system. Each variable occurs in
+exactly three of the four equations, all with coefficient one.
+
+Adding all four equations gives
+\[
+3w+3x+3y+3z=8+5+19+10=42.
+\]
+Dividing by three,
+\[
+w+x+y+z=14.
+\]
+Now compare this equation with each of the original four
+equations. Subtracting the first equation gives
+$z=14-8=6$. Subtracting the second gives $y=14-5=9$.
+Subtracting the third gives $x=14-19=-5$.
+Finally, subtracting the fourth equation gives $w=14-10=4$.
+
+Every solution must satisfy these four values, and direct
+substitution confirms that they satisfy all the original
+equations. Thus the unique solution is
+\[
+\boxed{w=4,\qquad x=-5,\qquad y=9,\qquad z=6.}
+\]
+When solving a system under time constraints, it is worth
+looking for such a pattern before beginning row reduction.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the matrix
+\[
+A=\begin{pmatrix}
+0&1&1\\
+1&0&1\\
+1&1&0
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find an orthogonal matrix $S$ such that
+$S^TAS$ is diagonal.
+\item[(b)] Determine whether the quadratic form
+\[
+Q(x,y,z)=2xy+2yz+2zx
+\]
+is definite, semidefinite, or indefinite.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} Since $A^T=A$, the spectral theorem tells
+us that $A$ has an orthonormal basis of eigenvectors.
+We must actually construct such a basis in this problem.
+
+Notice that $A=J-I_3$, where $J$ is the $3\times3$
+matrix whose entries are all one. Let
+\[
+e=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+Then $J=ee^T$, so
+\[
+Ae=(ee^T-I)e=3e-e=2e.
+\]
+Thus $e$ is an eigenvector with eigenvalue $2$. After
+normalizing it, we obtain
+\[
+q_1=\frac1{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+
+Now consider any vector $v$ orthogonal to $e$.
+Since $e^Tv=0$, we have
+\[
+Av=(ee^T-I)v=e(e^Tv)-v=-v.
+\]
+Hence every nonzero vector in the plane
+\[
+e^\perp=\{(x,y,z)^T:x+y+z=0\}
+\]
+is an eigenvector with eigenvalue $-1$.
+
+We need two orthogonal vectors in this plane. A convenient
+choice is
+\[
+u_2=\begin{pmatrix}1\\-1\\0\end{pmatrix},
+\qquad
+u_3=\begin{pmatrix}1\\1\\-2\end{pmatrix}.
+\]
+Both have entries summing to zero, and
+$u_2^Tu_3=1-1+0=0$. Their norms are $\sqrt2$ and
+$\sqrt6$, respectively. Therefore
+\[
+q_2=\frac1{\sqrt2}\begin{pmatrix}1\\-1\\0\end{pmatrix},
+\qquad
+q_3=\frac1{\sqrt6}\begin{pmatrix}1\\1\\-2\end{pmatrix}.
+\]
+All three vectors $q_1,q_2,q_3$ are orthonormal. Consequently,
+\[
+\boxed{
+S=\begin{pmatrix}
+1/\sqrt3&1/\sqrt2&1/\sqrt6\\
+1/\sqrt3&-1/\sqrt2&1/\sqrt6\\
+1/\sqrt3&0&-2/\sqrt6
+\end{pmatrix}
+}
+\]
+is an orthogonal matrix, and
+\[
+\boxed{S^TAS=\begin{pmatrix}2&0&0\\0&-1&0\\0&0&-1\end{pmatrix}.}
+\]
+
+Notice that the repeated eigenvalue $-1$ does not
+prevent diagonalization. Its eigenspace is two-dimensional,
+and we can choose two orthonormal eigenvectors from it.
+
+\textbf{(b)} Let $u=(x,y,z)^T$. The quadratic form is
+associated with the same symmetric matrix:
+\[
+Q(x,y,z)=u^TAu.
+\]
+Since the eigenvalues of $A$ are $2,-1,-1$, we have
+both positive and negative eigenvalues. In the
+orthonormal eigenbasis, writing $c=S^Tu$ gives
+\[
+Q(x,y,z)=c^T(S^TAS)c
+=2c_1^2-c_2^2-c_3^2.
+\]
+This clearly takes both positive and negative values.
+Therefore
+\[
+\boxed{Q\text{ is indefinite.}}
+\]
+Alternatively, we can demonstrate this directly using
+two nonzero vectors:
+\[
+Q(1,1,1)=6>0,
+\qquad
+Q(1,-1,0)=-2<0.
+\]
+A quadratic form taking both signs cannot be definite
+or semidefinite.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Find a real $2\times2$ matrix $A$
+such that
+\[
+A^3=\begin{pmatrix}-10&-18\\9&17\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Let
+\[
+B=\begin{pmatrix}-10&-18\\9&17\end{pmatrix},
+\]
+so that we seek a matrix cube root of $B$.
+
+It is tempting to take the cube root of each entry
+of $B$. However, matrix multiplication is not entrywise
+multiplication, so that approach is not valid.
+Instead, we use diagonalization.
+
+The characteristic polynomial of $B$ is
+\begin{align*}
+p_B(\lambda)
+&=\det(\lambda I-B)\\
+&=(\lambda+10)(\lambda-17)+162\\
+&=\lambda^2-7\lambda-8\\
+&=(\lambda-8)(\lambda+1).
+\end{align*}
+Its eigenvalues are $8$ and $-1$, whose real cube
+roots are $2$ and $-1$, respectively.
+
+For $\lambda=8$, solving
+\[
+(B-8I)v=\begin{pmatrix}-18&-18\\9&9\end{pmatrix}v=0
+\]
+gives $x+y=0$, so we choose $v_1=(-1,1)^T$.
+
+For $\lambda=-1$, solving
+\[
+(B+I)v=\begin{pmatrix}-9&-18\\9&18\end{pmatrix}v=0
+\]
+gives $x+2y=0$, so we choose $v_2=(-2,1)^T$.
+
+Thus
+\[
+B=SDS^{-1},
+\quad
+S=\begin{pmatrix}-1&-2\\1&1\end{pmatrix},
+\quad
+D=\begin{pmatrix}8&0\\0&-1\end{pmatrix}.
+\]
+Since $\det(S)=1$,
+\[
+S^{-1}=\begin{pmatrix}1&2\\-1&-1\end{pmatrix}.
+\]
+Choose a diagonal matrix $E$ whose cube is $D$:
+\[
+E=\begin{pmatrix}2&0\\0&-1\end{pmatrix},
+\qquad E^3=D.
+\]
+Then setting $A=SES^{-1}$ guarantees
+\[
+A^3=SE^3S^{-1}=SDS^{-1}=B.
+\]
+Carrying out the multiplication,
+\begin{align*}
+A
+&=\begin{pmatrix}-1&-2\\1&1\end{pmatrix}
+\begin{pmatrix}2&0\\0&-1\end{pmatrix}
+\begin{pmatrix}1&2\\-1&-1\end{pmatrix}\\
+&=\begin{pmatrix}-2&2\\2&-1\end{pmatrix}
+\begin{pmatrix}1&2\\-1&-1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-4&-6\\3&5\end{pmatrix}}.
+\end{align*}
+
+\textbf{A useful shortcut.}
+Because $E=(D-2I)/3$, we could also have written
+\[
+A=SES^{-1}=\frac{SDS^{-1}-2I}{3}
+=\frac{B-2I}{3}.
+\]
+This formula does not require knowing the eigenvectors.
+It works here because the linear function
+$g(\lambda)=(\lambda-2)/3$ takes the values $2$ and
+$-1$ at the two eigenvalues $8$ and $-1$ of $B$.
+
+Finally, direct multiplication gives
+\[
+A^2=\begin{pmatrix}-2&-6\\3&7\end{pmatrix},
+\qquad
+A^3=\begin{pmatrix}-10&-18\\9&17\end{pmatrix},
+\]
+which verifies the answer.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the linear transformation
+$T:P_4\to P_4$ defined by
+\[
+T(f)(x)=xf'(x),
+\]
+where $P_4$ is the space of real polynomials of degree
+at most four.
+\begin{enumerate}
+\item[(a)] Find an eigenbasis of $T$ and indicate the
+eigenvalue associated with each eigenpolynomial.
+\item[(b)] Compute $\det(T)$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} An eigenvector of a linear transformation
+on a vector space need not be a column vector. In this
+problem, the elements of the vector space are polynomials.
+An eigenpolynomial is a nonzero polynomial $f$ such that
+\[
+T(f)=\lambda f
+\]
+for some scalar $\lambda$.
+
+Let us apply $T$ to the standard basis polynomials:
+\begin{align*}
+T(1)&=x\cdot0=0=0\cdot1,\\
+T(x)&=x\cdot1=x=1\cdot x,\\
+T(x^2)&=x(2x)=2x^2,\\
+T(x^3)&=x(3x^2)=3x^3,\\
+T(x^4)&=x(4x^3)=4x^4.
+\end{align*}
+More generally, $T(x^k)=kx^k$ for nonnegative integers
+$k$, with the constant case $k=0$ understood separately.
+
+Therefore the standard polynomial basis is already an
+eigenbasis:
+\[
+\boxed{\mathcal B=(1,x,x^2,x^3,x^4).}
+\]
+The associated eigenvalues, in the same order, are
+\[
+\boxed{0,\quad1,\quad2,\quad3,\quad4.}
+\]
+Although the polynomial $1$ is mapped to the zero
+polynomial, it is itself nonzero and is an eigenvector
+associated with the eigenvalue zero.
+
+\textbf{(b)} Relative to this eigenbasis, the matrix
+representation is diagonal:
+\[
+[T]_{\mathcal B}=\begin{pmatrix}
+0&0&0&0&0\\
+0&1&0&0&0\\
+0&0&2&0&0\\
+0&0&0&3&0\\
+0&0&0&0&4
+\end{pmatrix}.
+\]
+Consequently,
+\[
+\boxed{\det(T)=0\cdot1\cdot2\cdot3\cdot4=0.}
+\]
+This also makes sense from the kernel: every constant
+polynomial is mapped to zero, so $T$ is not invertible.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider a parallelepiped with vertices
+\[
+\begin{aligned}
+A&=(0,0,0),& B&=(2,3,5),\\
+C&=(1,0,-1),& D&=(3,3,4),\\
+E&=(2,-1,-1),& F&=(4,2,4),\\
+G&=(3,-1,-2),& H&=(5,2,3).
+\end{aligned}
+\]
+\begin{enumerate}
+\item[(a)] Compute the length of $AB$.
+\item[(b)] Compute the area of the parallelogram with
+vertices $A,B,C,D$.
+\item[(c)] Compute the volume of the parallelepiped
+$ABCDEFGH$, generated by $\overrightarrow{AB}$,
+$\overrightarrow{AC}$, and $\overrightarrow{AE}$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+We first identify the three edge vectors issuing from $A$.
+Since $A$ is the origin,
+\[
+u=\overrightarrow{AB}=\begin{pmatrix}2\\3\\5\end{pmatrix},
+\quad
+v=\overrightarrow{AC}=\begin{pmatrix}1\\0\\-1\end{pmatrix},
+\quad
+w=\overrightarrow{AE}=\begin{pmatrix}2\\-1\\-1\end{pmatrix}.
+\]
+
+\textbf{(a)} The length of an edge is the Euclidean
+norm of its displacement vector. Thus
+\[
+\boxed{|AB|=\|u\|=\sqrt{2^2+3^2+5^2}=\sqrt{38}.}
+\]
+
+\textbf{(b)} Since $D=B+C$ (with $A=0$), the
+parallelogram $ABDC$ is generated by $u$ and $v$.
+The area is the magnitude of the cross product:
+\[
+\text{Area}=\|u\times v\|.
+\]
+Computing it explicitly,
+\[
+u\times v
+=\begin{vmatrix}
+\mathbf i&\mathbf j&\mathbf k\\
+2&3&5\\
+1&0&-1
+\end{vmatrix}
+=\begin{pmatrix}
+3(-1)-5(0)\\
+5(1)-2(-1)\\
+2(0)-3(1)
+\end{pmatrix}
+=\begin{pmatrix}-3\\7\\-3\end{pmatrix}.
+\]
+Therefore,
+\[
+\boxed{\text{Area}=\sqrt{9+49+9}=\sqrt{67}.}
+\]
+
+We can also compute the area using the Gram determinant.
+Since $u^Tu=38$, $v^Tv=2$, and $u^Tv=-3$,
+\[
+\text{Area}^2=
+\det\begin{pmatrix}u^Tu&u^Tv\\v^Tu&v^Tv\end{pmatrix}
+=\begin{vmatrix}38&-3\\-3&2\end{vmatrix}
+=76-9=67.
+\]
+
+\textbf{(c)} The volume of a parallelepiped generated by
+three vectors in $\R^3$ is the absolute value of their
+scalar triple product:
+\[
+\text{Volume}=|(u\times v)^Tw|.
+\]
+The reason is that $\|u\times v\|$ is the area of the
+base, and the height is the absolute value of the
+component of $w$ in the unit-normal direction
+$(u\times v)/\|u\times v\|$.
+
+Using the cross product from part (b),
+\begin{align*}
+\text{Volume}
+&=\left|(-3,7,-3)\begin{pmatrix}2\\-1\\-1\end{pmatrix}\right|\\
+&=|-6-7+3|\\
+&=\boxed{10}.
+\end{align*}
+Equivalently, this is
+\[
+\left|\det\begin{pmatrix}
+2&1&2\\
+3&0&-1\\
+5&-1&-1
+\end{pmatrix}\right|=10.
+\]
+The absolute value is essential, because a geometric
+volume cannot be negative.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the linear transformation
+$T:P_3\to P_2$ defined by
+\[
+T(f)(x)=f'(x)-(x+1)f''(x).
+\]
+\begin{enumerate}
+\item[(a)] Find the matrix representation of $T$, relative
+to the ordered basis $\mathcal A=(x^3,x^2,x,1)$ of
+$P_3$ and $\mathcal B=(x^2,x,1)$ of $P_2$.
+\item[(b)] Find a basis for $\ker(T)$.
+\item[(c)] Find a basis for $\operatorname{im}(T)$.
+\item[(d)] Find the rank of $T$.
+\item[(e)] Find the nullity of $T$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+First notice that $T$ is linear, since differentiation
+is linear and multiplication by the fixed polynomial
+$x+1$ preserves linearity. Moreover, if $f$ has degree
+at most three, then $f'$ has degree at most two and
+$(x+1)f''$ also has degree at most two.
+Thus $T$ maps $P_3$ into $P_2$ as claimed.
+
+\textbf{(a)} The domain has dimension four and the codomain
+has dimension three. Therefore the matrix representation
+must be $3\times4$.
+
+Applying $T$ to each polynomial of the domain basis,
+\begin{align*}
+T(x^3)
+&=3x^2-(x+1)(6x)=-3x^2-6x,\\
+T(x^2)
+&=2x-(x+1)(2)=-2,\\
+T(x)&=1-(x+1)(0)=1,\\
+T(1)&=0.
+\end{align*}
+We express these polynomials relative to the codomain
+basis $\mathcal B=(x^2,x,1)$:
+\[
+\begin{pmatrix}-3\\-6\\0\end{pmatrix},
+\quad
+\begin{pmatrix}0\\0\\-2\end{pmatrix},
+\quad
+\begin{pmatrix}0\\0\\1\end{pmatrix},
+\quad
+\begin{pmatrix}0\\0\\0\end{pmatrix}.
+\]
+These are the columns of the matrix representation, so
+\[
+\boxed{
+[T]_{\mathcal B\leftarrow\mathcal A}
+=\begin{pmatrix}
+-3&0&0&0\\
+-6&0&0&0\\
+0&-2&1&0
+\end{pmatrix}.
+}
+\]
+
+\textbf{(b)} Let $f(x)=ax^3+bx^2+cx+d$. Then
+\begin{align*}
+T(f)(x)
+&=aT(x^3)+bT(x^2)+cT(x)+dT(1)\\
+&=-3ax^2-6ax-2b+c.
+\end{align*}
+This polynomial is zero precisely when its coefficients
+vanish:
+\[
+-3a=0,\qquad -6a=0,\qquad -2b+c=0.
+\]
+Hence $a=0$ and $c=2b$, while $b$ and $d$ are free.
+It follows that
+\[
+f(x)=bx^2+2bx+d=b(x^2+2x)+d.
+\]
+Thus
+\[
+\ker(T)=\operatorname{span}\{x^2+2x,1\}.
+\]
+These two polynomials are independent, so a basis is
+\[
+\boxed{\{x^2+2x,\ 1\}.}
+\]
+
+\textbf{(c)} The image is spanned by the images of
+the domain basis elements:
+\[
+\operatorname{im}(T)
+=\operatorname{span}\{-3x^2-6x,-2,1,0\}.
+\]
+The zero polynomial can be discarded, and the two
+constant polynomials are dependent. Dividing the
+first polynomial by $-3$, we get
+\[
+\operatorname{im}(T)=\operatorname{span}\{x^2+2x,1\}.
+\]
+Therefore a basis for the image is
+\[
+\boxed{\{x^2+2x,\ 1\}.}
+\]
+Interestingly, in this example the kernel and image
+are described by the same two polynomials (viewing
+$P_2$ as a subspace of $P_3$).
+
+\textbf{(d)} The image has dimension two, so
+\[
+\boxed{\rank(T)=2.}
+\]
+
+\textbf{(e)} The kernel has dimension two, so
+\[
+\boxed{\operatorname{nullity}(T)=2.}
+\]
+The rank--nullity theorem confirms our calculation:
+\[
+\rank(T)+\operatorname{nullity}(T)=2+2=4=\dim(P_3).
+\]
+Remember that rank--nullity uses the dimension of
+the domain, not the codomain.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Alice and Bob are studying a linear
+transformation $T:V\to V$, where $V$ is a plane in $\R^{42}$.
+Alice uses a basis $\mathcal A$, and Bob uses a different
+basis $\mathcal B$. They know the following coordinates
+of two vectors $v,w\in V$:
+\[
+[v]_{\mathcal A}=\begin{pmatrix}2\\0\end{pmatrix},
+\qquad
+[w]_{\mathcal A}=\begin{pmatrix}-2\\1\end{pmatrix},
+\]
+\[
+[v]_{\mathcal B}=\begin{pmatrix}4\\2\end{pmatrix},
+\qquad
+[w]_{\mathcal B}=\begin{pmatrix}1\\0\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find the change-of-basis matrix
+$S_{\mathcal A\to\mathcal B}$.
+\item[(b)] Find the change-of-basis matrix
+$S_{\mathcal B\to\mathcal A}$.
+\item[(c)] In Bob's coordinates, $T$ is represented by
+\[
+[T]_{\mathcal B}=\begin{pmatrix}1&2\\0&-1\end{pmatrix}.
+\]
+Find the matrix representation of $T$ in Alice's coordinates.
+\item[(d)] Either Alice or Bob is using an orthonormal
+basis. Given that $\|v\|<\|w\|$, find the cosine of the
+angle between $v$ and $w$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Although the vectors belong to $\R^{42}$, they lie in
+a two-dimensional subspace. Their coordinates relative
+to a basis of that subspace therefore belong to $\R^2$.
+We do not need the actual 42 entries of either vector.
+
+\textbf{(a)} By definition, the change-of-basis matrix
+$S_{\mathcal A\to\mathcal B}$ must satisfy
+\[
+[z]_{\mathcal B}
+=S_{\mathcal A\to\mathcal B}[z]_{\mathcal A}
+\]
+for every $z\in V$.
+
+Let $S=S_{\mathcal A\to\mathcal B}$ for simplicity.
+The two given vectors yield
+\[
+S\begin{pmatrix}2\\0\end{pmatrix}
+=\begin{pmatrix}4\\2\end{pmatrix},
+\qquad
+S\begin{pmatrix}-2\\1\end{pmatrix}
+=\begin{pmatrix}1\\0\end{pmatrix}.
+\]
+We may find $S$ directly from these equations.
+Writing its columns as $s_1,s_2$, the first equation
+gives
+\[
+2s_1=\begin{pmatrix}4\\2\end{pmatrix}
+\quad\Longrightarrow\quad
+s_1=\begin{pmatrix}2\\1\end{pmatrix}.
+\]
+The second equation gives
+\[
+-2s_1+s_2=\begin{pmatrix}1\\0\end{pmatrix},
+\]
+hence
+\[
+s_2=\begin{pmatrix}1\\0\end{pmatrix}
++2\begin{pmatrix}2\\1\end{pmatrix}
+=\begin{pmatrix}5\\2\end{pmatrix}.
+\]
+Therefore,
+\[
+\boxed{S_{\mathcal A\to\mathcal B}
+=\begin{pmatrix}2&5\\1&2\end{pmatrix}.}
+\]
+Equivalently, placing the coordinate vectors in columns
+gives
+\[
+S\begin{pmatrix}2&-2\\0&1\end{pmatrix}
+=\begin{pmatrix}4&1\\2&0\end{pmatrix}.
+\]
+The matrix on the left of this equation adjacent to $S$
+is invertible, because its determinant is two. Multiplying
+by its inverse on the right yields the same result.
+
+\textbf{(b)} Changing coordinates back must undo the
+original change of coordinates, so
+\[
+S_{\mathcal B\to\mathcal A}=S_{\mathcal A\to\mathcal B}^{-1}.
+\]
+Since $\det(S)=4-5=-1$, the inverse is
+\[
+\boxed{S_{\mathcal B\to\mathcal A}
+=\begin{pmatrix}-2&5\\1&-2\end{pmatrix}.}
+\]
+
+\textbf{(c)} Students often interchange the order of
+the matrices in this part of a change-of-basis problem.
+Let us derive the formula rather than memorize it.
+
+Starting with $[z]_{\mathcal A}$, we first convert to
+Bob's coordinates, apply Bob's matrix to compute
+$[T(z)]_{\mathcal B}$, and then convert the result back
+to Alice's coordinates:
+\[
+[z]_{\mathcal A}
+\ \xrightarrow{\ S\ }\ [z]_{\mathcal B}
+\ \xrightarrow{\ [T]_{\mathcal B}\ }\ [T(z)]_{\mathcal B}
+\ \xrightarrow{\ S^{-1}\ }\ [T(z)]_{\mathcal A}.
+\]
+In particular,
+\[
+[T(z)]_{\mathcal A}
+=S^{-1}[T]_{\mathcal B}S[z]_{\mathcal A}.
+\]
+Since this holds for every $z\in V$, we obtain
+\[
+[T]_{\mathcal A}=S^{-1}[T]_{\mathcal B}S.
+\]
+Substituting our matrices,
+\begin{align*}
+[T]_{\mathcal A}
+&=\begin{pmatrix}-2&5\\1&-2\end{pmatrix}
+\begin{pmatrix}1&2\\0&-1\end{pmatrix}
+\begin{pmatrix}2&5\\1&2\end{pmatrix}\\
+&=\begin{pmatrix}-2&5\\1&-2\end{pmatrix}
+\begin{pmatrix}4&9\\-1&-2\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-13&-28\\6&13\end{pmatrix}}.
+\end{align*}
+The two representations are similar because they describe
+the same transformation in different bases.
+
+\textbf{(d)} If a basis is orthonormal, the length of a
+vector equals the Euclidean norm of its coordinate vector,
+and inner products can be computed from the coordinates.
+
+Suppose Alice's basis $\mathcal A$ is orthonormal.
+Then the given coordinate vectors imply
+\[
+\|v\|=\sqrt{2^2+0^2}=2,
+\qquad
+\|w\|=\sqrt{(-2)^2+1^2}=\sqrt5.
+\]
+This is consistent with the given inequality
+$\|v\|<\|w\|$.
+
+Suppose instead that Bob's basis $\mathcal B$ is
+orthonormal. We would obtain
+\[
+\|v\|=\sqrt{4^2+2^2}=\sqrt{20},
+\qquad
+\|w\|=\sqrt{1^2+0^2}=1,
+\]
+which contradicts the given inequality.
+
+Since we are told that at least one of the bases is
+orthonormal, Alice's basis must be the orthonormal one.
+Letting $\theta$ be the angle between $v$ and $w$,
+we compute using Alice's coordinates:
+\[
+\cos\theta
+=\frac{[v]_{\mathcal A}^T[w]_{\mathcal A}}
+{\|[v]_{\mathcal A}\|\,\|[w]_{\mathcal A}\|}
+=\frac{2(-2)+0(1)}{2\sqrt5}
+=\boxed{-\frac2{\sqrt5}}.
+\]
+This is an excellent example of why we must identify
+the orthonormal basis before using the ordinary
+dot product formula on coordinate vectors.
+\end{solution}
+
+\begin{problem}
+\textit{(20 points)} Determine whether each statement
+is true or false. Each item is worth two points.
+\begin{enumerate}
+\item[(a)] If $T:\R^4\to\R^5$ is linear and the image
+of $T$ is a plane, then the kernel of $T$ is also a plane.
+
+\item[(b)] If the reduced row echelon form of a matrix
+$A$ is an identity matrix, then $A$ is invertible.
+
+\item[(c)] For any two square matrices $A$ and $B$ of
+the same size, $AB=BA$.
+
+\item[(d)] The map
+\[
+f\begin{pmatrix}x\\y\end{pmatrix}
+=\begin{pmatrix}x+y-2\\3x-2y+1\end{pmatrix}
+\]
+is a linear transformation.
+
+\item[(e)] The image of a $3\times4$ matrix is a
+subspace of $\R^4$.
+
+\item[(f)] If $x\in\R^n$ and $V$ is any subspace of
+$\R^n$, then $\|\operatorname{proj}_V(x)\|\leq\|x\|$.
+
+\item[(g)] The determinant of every orthogonal matrix
+is one.
+
+\item[(h)] If $A$ is a $4\times4$ matrix, then
+$\det(2A)=8\det(A)$.
+
+\item[(i)] If $v$ is an eigenvector of $A$, then
+$v$ is also an eigenvector of $A^3$.
+
+\item[(j)] Every real symmetric matrix is diagonalizable.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) True.} A plane that is a vector subspace
+has dimension two. Thus $\rank(T)=2$.
+By the rank--nullity theorem,
+\[
+\dim(\ker(T))=\dim(\R^4)-\dim(\operatorname{im}(T))=4-2=2.
+\]
+Therefore the kernel is a plane through the origin
+in $\R^4$. Notice that the dimension of the domain
+is four, even though the codomain is $\R^5$.
+
+\textbf{(b) True.} If the reduced row echelon form of
+$A$ is an identity matrix, then $A$ is square and
+has a pivot in every row and every column. Its rank
+is equal to its order, so $A$ is invertible.
+Equivalently, the row operations that reduce $A$ to
+the identity correspond to multiplication by
+invertible elementary matrices.
+
+\textbf{(c) False.} Matrix multiplication is not
+generally commutative. For example, take
+\[
+A=\begin{pmatrix}1&0\\0&0\end{pmatrix},
+\qquad
+B=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+Then
+\[
+AB=\begin{pmatrix}0&1\\0&0\end{pmatrix},
+\qquad
+BA=\begin{pmatrix}0&0\\0&0\end{pmatrix}.
+\]
+Thus $AB\neq BA$.
+
+\textbf{(d) False.} Every linear transformation must
+map the zero vector to the zero vector, since linearity
+implies $f(0)=f(0\cdot v)=0 f(v)=0$. However,
+\[
+f\begin{pmatrix}0\\0\end{pmatrix}
+=\begin{pmatrix}-2\\1\end{pmatrix}\neq0.
+\]
+Therefore the given map is not linear. It is an affine
+map, consisting of a linear part plus a nonzero
+constant vector.
+
+\textbf{(e) False.} A $3\times4$ matrix represents
+a linear transformation from $\R^4$ to $\R^3$. Thus
+its kernel is a subspace of $\R^4$, but its image
+is a subspace of $\R^3$.
+
+\textbf{(f) True.} Let $p=\operatorname{proj}_V(x)$.
+By the defining property of orthogonal projection,
+$x-p\in V^\perp$, while $p\in V$. Hence
+$p$ and $x-p$ are orthogonal. By the Pythagorean theorem,
+\[
+\|x\|^2=\|p\|^2+\|x-p\|^2\geq\|p\|^2.
+\]
+Taking square roots proves the inequality. Equality
+holds if and only if $x\in V$.
+
+\textbf{(g) False.} For a real orthogonal matrix $Q$,
+we have $Q^TQ=I$. Taking determinants,
+\[
+1=\det(Q^TQ)=\det(Q)^2.
+\]
+Thus $\det(Q)=1$ or $\det(Q)=-1$. For example,
+\[
+Q=\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\]
+is orthogonal but has determinant $-1$. It represents
+a reflection rather than a rotation.
+
+\textbf{(h) False.} Multiplying every row of an $n\times n$
+matrix by a scalar $c$ multiplies the determinant by
+$c^n$. Therefore
+\[
+\det(2A)=2^4\det(A)=16\det(A),
+\]
+not $8\det(A)$ in general. Taking $A=I_4$ provides
+an immediate counterexample.
+
+\textbf{(i) True.} If $v$ is an eigenvector of $A$,
+then $v\neq0$ and $Av=\lambda v$ for some eigenvalue
+$\lambda$. Hence
+\[
+A^2v=A(\lambda v)=\lambda^2v,
+\qquad
+A^3v=\lambda^3v.
+\]
+Thus $v$ is an eigenvector of $A^3$ with corresponding
+eigenvalue $\lambda^3$. More generally, the same vector
+is an eigenvector of every positive integer power $A^k$,
+with eigenvalue $\lambda^k$.
+
+\textbf{(j) True.} The spectral theorem states that every
+real symmetric matrix can be diagonalized using an
+orthogonal matrix of eigenvectors. In particular, there
+exist $S$ and a diagonal matrix $D$ such that
+$A=SDS^T=SDS^{-1}$.
+\end{solution}

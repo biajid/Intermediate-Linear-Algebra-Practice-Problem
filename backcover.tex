@@ -1,0 +1,77 @@
+% Designed to complement the US Letter front cover.
+% Requires the same preamble as cover.tex: fix-cm, amsmath, and tikz.
+% Place \input{backcover} immediately before \end{document}.
+
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \definecolor{BackNavy}{HTML}{12243B}
+  \definecolor{BackPanel}{HTML}{192F48}
+  \definecolor{BackIvory}{HTML}{F5F1E7}
+  \definecolor{BackTeal}{HTML}{70D6C4}
+  \definecolor{BackGold}{HTML}{F2B978}
+  \definecolor{BackGrid}{HTML}{49627B}
+  \definecolor{BackMuted}{HTML}{AEC3D5}
+
+  \begin{scope}[shift={(current page.north west)},x=1in,y=-1in]
+    \fill[BackNavy] (0,0) rectangle (8.5,11);
+    \fill[BackTeal] (0.70,0.70) rectangle (1.72,0.77);
+
+    \node[anchor=north west,inner sep=0,text=BackIvory,
+          font=\sffamily\bfseries\fontsize{32}{38}\selectfont]
+          at (0.70,1.02) {Why Linear Algebra Matters};
+
+    \node[anchor=north west,inner sep=0,text=BackIvory,
+          text width=7.02in,align=left,
+          font=\sffamily\fontsize{16}{23}\selectfont]
+          at (0.72,1.86) {%
+      \setlength{\parskip}{14pt}%
+      \hyphenpenalty=10000 \exhyphenpenalty=10000%
+      Linear algebra is often introduced as a collection of methods
+      for solving systems of equations. Its real power, however, lies
+      in its ability to describe relationships among many quantities
+      at once. Vectors, matrices, linear transformations, and
+      eigenvalues provide a common mathematical language for problems
+      that may appear to have very little in common.
+
+      In physics, linear algebra helps describe quantum systems and
+      coupled phenomena. In engineering, it allows us to turn
+      continuous models into computational problems. In economics,
+      it captures the interdependence of industries. In computer
+      science, statistics, and the life sciences, it helps us find
+      meaningful structure in complex data.
+
+      Learning linear algebra in isolation is not enough. We must
+      also learn to recognize where these ideas arise in other
+      branches of science, formulate problems in mathematical terms,
+      and interpret the solutions in the context of the original
+      system.
+
+      This collection of practice problems, worked solutions, and
+      MATLAB generators is intended to help students develop
+      that understanding, \mbox{one problem at a time}.\par
+    };
+
+    % A small visual summary of three recurring mathematical structures.
+    \fill[BackPanel] (0.70,8.55) rectangle (7.80,10.24);
+    \draw[BackGrid,line width=.5pt] (3.07,8.86) -- (3.07,9.93);
+    \draw[BackGrid,line width=.5pt] (5.43,8.86) -- (5.43,9.93);
+
+    \node[text=BackTeal,inner sep=0,font=\sffamily\fontsize{10}{12}\selectfont]
+      at (1.89,8.94) {MODEL};
+    \node[text=BackIvory,inner sep=0,font=\Large]
+      at (1.89,9.52) {$Ax=b$};
+
+    \node[text=BackTeal,inner sep=0,font=\sffamily\fontsize{10}{12}\selectfont]
+      at (4.25,8.94) {UNDERSTAND};
+    \node[text=BackIvory,inner sep=0,font=\Large]
+      at (4.25,9.52) {$Av=\lambda v$};
+
+    \node[text=BackTeal,inner sep=0,font=\sffamily\fontsize{10}{12}\selectfont]
+      at (6.61,8.94) {DISCOVER};
+    \node[text=BackIvory,inner sep=0,font=\Large]
+      at (6.61,9.52) {$A=U\Sigma V^T$};
+  \end{scope}
+\end{tikzpicture}
+\null
+\clearpage

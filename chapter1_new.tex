@@ -1,0 +1,1255 @@
+% !TeX root = main.tex
+\chapter{Problem Set 1}
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Find the coefficient of the first-degree term in the polynomial
+\[
+f(x)=\begin{vmatrix}
+2&x&-5&3\\ 1&2&3&4\\ -1&0&-2&-3\\ -1&7&-2&-2
+\end{vmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Since $x$ occurs only in the $(1,2)$ entry, expansion along the first row shows that the coefficient of $x$ is the cofactor $C_{12}$:
+\[
+C_{12}=(-1)^{1+2}\begin{vmatrix}1&3&4\\-1&-2&-3\\-1&-2&-2\end{vmatrix}=-1.
+\]
+Indeed, subtracting the second row of the minor from its third row leaves $(0,0,1)$, and the remaining $2\times2$ determinant is $-2+3=1$. The required coefficient is $\boxed{-1}$.
+\end{solution}
+
+\begin{problem}
+Solve the matrix equation
+\[
+X\begin{pmatrix}1&0\\1&1\end{pmatrix}=
+\begin{pmatrix}2&1\\1&-1\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+The matrix multiplying $X$ is invertible. Multiplying both sides on the right by its inverse gives
+\[
+X=\begin{pmatrix}2&1\\1&-1\end{pmatrix}
+\begin{pmatrix}1&0\\-1&1\end{pmatrix}
+=\boxed{\begin{pmatrix}1&1\\2&-1\end{pmatrix}}.
+\]
+\end{solution}
+
+\begin{problem}
+For a positive integer $n$, evaluate
+\[
+\begin{pmatrix}2&1&0\\0&2&1\\0&0&2\end{pmatrix}^{n}.
+\]
+\end{problem}
+\begin{solution}
+Write the matrix as $J=2I+N$, where
+\[
+N=\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix},\qquad
+N^2=\begin{pmatrix}0&0&1\\0&0&0\\0&0&0\end{pmatrix},\qquad N^3=0.
+\]
+Because $2I$ and $N$ commute, the binomial theorem yields
+\[
+J^n=2^n I+n2^{n-1}N+\binom{n}{2}2^{n-2}N^2.
+\]
+Thus
+\[
+\boxed{J^n=\begin{pmatrix}
+2^n&n2^{n-1}&n(n-1)2^{n-3}\\
+0&2^n&n2^{n-1}\\0&0&2^n
+\end{pmatrix}}.
+\]
+This is also the standard formula for powers of a Jordan block of size three.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+\det A=\begin{vmatrix}2&2&3\\1&1&2\\2&x&y\end{vmatrix}.
+\]
+If the sum of the cofactors in the first row satisfies $C_{11}+C_{12}+C_{13}=1$, find $\det A$.
+\end{problem}
+\begin{solution}
+By cofactor expansion along the first row, the given condition is equivalent to
+\[
+1=\begin{vmatrix}1&1&1\\1&1&2\\2&x&y\end{vmatrix}
+=\begin{vmatrix}1&1&1\\0&0&1\\2&x&y\end{vmatrix}=2-x.
+\]
+Hence $x=1$. In particular,
+\[
+C_{13}=\begin{vmatrix}1&1\\2&1\end{vmatrix}=-1.
+\]
+Expanding the original determinant along the first row gives
+\begin{align*}
+\det A&=2C_{11}+2C_{12}+3C_{13}\\
+&=2(C_{11}+C_{12}+C_{13})+C_{13}\\
+&=2-1=\boxed{1}.
+\end{align*}
+
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&-1&2&-1\\2&3&4&1\\1&-6&2&a\end{pmatrix}.
+\]
+Suppose there exists a column vector $b\in\R^3$ for which the system $Ax=b$ has no solution. Find $a$.
+\end{problem}
+\begin{solution}
+A system $Ax=b$ is consistent precisely when $\rank A=\rank[A\mid b]$. If $\rank A=3$, then for every $b\in\R^3$ the augmented matrix has rank three, since it has only three rows. Thus there exists an inconsistent system if and only if $\rank A<3$.
+
+Perform elementary row operations:
+\[
+\begin{pmatrix}1&-1&2&-1\\2&3&4&1\\1&-6&2&a\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&-1&2&-1\\0&5&0&3\\0&-5&0&a+1\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&-1&2&-1\\0&5&0&3\\0&0&0&a+4\end{pmatrix}.
+\]
+The rank is less than three exactly when $a+4=0$. Therefore $\boxed{a=-4}$.
+\end{solution}
+
+\begin{problem}
+Find the rank (dimension of the span) of the following
+set of matrices in the vector space $\R^{2\times2}$:
+\[
+\left\{
+\begin{pmatrix}1&2\\3&1\end{pmatrix},
+\begin{pmatrix}1&1\\2&0\end{pmatrix},
+\begin{pmatrix}1&0\\1&-1\end{pmatrix},
+\begin{pmatrix}1&3\\4&2\end{pmatrix}
+\right\}.
+\]
+\end{problem}
+
+\begin{solution}
+
+\paragraph{Understanding Matrices as Elements of a Vector Space}
+
+Before solving this problem, let us clarify an important
+concept.
+
+When we first encounter vectors in linear algebra, we usually
+think of them as columns of real numbers. For example,
+\[
+v=
+\begin{pmatrix}
+1\\2\\3
+\end{pmatrix}
+\in\R^3.
+\]
+
+However, a vector does not necessarily have to be represented
+by a column of numbers. The elements of a vector space can
+be matrices, polynomials, functions, or other mathematical
+objects, provided that the operations of addition and scalar
+multiplication satisfy the vector space axioms.
+
+Consider the set of all real $2\times2$ matrices:
+\[
+\R^{2\times2}
+=
+\left\{
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix}
+:
+a,b,c,d\in\R
+\right\}.
+\]
+
+Let us examine the operations on this set.
+
+Suppose
+\[
+A=
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix},
+\qquad
+B=
+\begin{pmatrix}
+e&f\\
+g&h
+\end{pmatrix}.
+\]
+
+Their sum is defined by
+\[
+A+B=
+\begin{pmatrix}
+a+e&b+f\\
+c+g&d+h
+\end{pmatrix}.
+\]
+
+Notice that the resulting matrix is still a real
+$2\times2$ matrix. Therefore, the set is closed under
+addition.
+
+Similarly, for any scalar $\alpha\in\R$, we define
+\[
+\alpha A=
+\begin{pmatrix}
+\alpha a&\alpha b\\
+\alpha c&\alpha d
+\end{pmatrix}.
+\]
+
+Once again, the resulting matrix belongs to $\R^{2\times2}$.
+Therefore, the set is also closed under scalar multiplication.
+
+Furthermore, the zero vector in this space is simply the
+zero matrix:
+\[
+O=
+\begin{pmatrix}
+0&0\\
+0&0
+\end{pmatrix}.
+\]
+
+The additive inverse of $A$ is
+\[
+-A=
+\begin{pmatrix}
+-a&-b\\
+-c&-d
+\end{pmatrix},
+\]
+which satisfies
+\[
+A+(-A)=O.
+\]
+
+The remaining vector space axioms, such as associativity,
+commutativity of addition, and distributivity, follow
+directly from the corresponding properties of real numbers,
+since these operations are performed entry by entry.
+
+Consequently, the set $\R^{2\times2}$, equipped with ordinary
+matrix addition and scalar multiplication, is a vector
+space over $\R$.
+
+Notice that matrix multiplication is not required in
+order to establish this vector space structure.
+
+\paragraph{Finding a Basis for $\R^{2\times2}$}
+
+Now let us determine the dimension of this vector space.
+
+Consider the following four matrices:
+\[
+E_{11}=
+\begin{pmatrix}
+1&0\\
+0&0
+\end{pmatrix},
+\qquad
+E_{12}=
+\begin{pmatrix}
+0&1\\
+0&0
+\end{pmatrix},
+\]
+and
+\[
+E_{21}=
+\begin{pmatrix}
+0&0\\
+1&0
+\end{pmatrix},
+\qquad
+E_{22}=
+\begin{pmatrix}
+0&0\\
+0&1
+\end{pmatrix}.
+\]
+
+Any real $2\times2$ matrix can be expressed as a linear
+combination of these four matrices.
+
+Indeed,
+\begin{align*}
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix}
+&=
+a\begin{pmatrix}
+1&0\\
+0&0
+\end{pmatrix}
++
+b\begin{pmatrix}
+0&1\\
+0&0
+\end{pmatrix}\\
+&\qquad+
+c\begin{pmatrix}
+0&0\\
+1&0
+\end{pmatrix}
++
+d\begin{pmatrix}
+0&0\\
+0&1
+\end{pmatrix}\\
+&=aE_{11}+bE_{12}+cE_{21}+dE_{22}.
+\end{align*}
+
+Therefore, the four matrices span $\R^{2\times2}$.
+
+To establish their linear independence, suppose
+\[
+aE_{11}+bE_{12}+cE_{21}+dE_{22}=O.
+\]
+
+Then
+\[
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix}
+=
+\begin{pmatrix}
+0&0\\
+0&0
+\end{pmatrix}.
+\]
+
+Comparing the corresponding entries, we obtain
+\[
+a=b=c=d=0.
+\]
+
+Consequently, the four matrices are linearly independent.
+
+Since they are linearly independent and span the entire
+space,
+\[
+\mathcal{B}=
+\{E_{11},E_{12},E_{21},E_{22}\}
+\]
+is a basis for $\R^{2\times2}$.
+
+In particular,
+\[
+\boxed{\dim(\R^{2\times2})=4.}
+\]
+
+More generally, the vector space of all real $m\times n$
+matrices has dimension
+\[
+\boxed{\dim(\R^{m\times n})=mn.}
+\]
+
+\paragraph{Representing Matrices as Coordinate Vectors}
+
+Since $\R^{2\times2}$ is a four-dimensional vector space,
+we can represent each of its elements using a coordinate
+vector in $\R^4$.
+
+With respect to the ordered basis
+\[
+\mathcal{B}=
+(E_{11},E_{12},E_{21},E_{22}),
+\]
+the coordinate vector of
+\[
+A=
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix}
+\]
+is
+\[
+[A]_{\mathcal{B}}
+=
+\begin{pmatrix}
+a\\b\\c\\d
+\end{pmatrix}.
+\]
+
+In other words, we can simply arrange the four entries
+of the matrix into a single column.
+
+Define the coordinate map
+\[
+T:\R^{2\times2}\longrightarrow\R^4
+\]
+by
+\[
+T\left(
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix}
+\right)
+=
+\begin{pmatrix}
+a\\b\\c\\d
+\end{pmatrix}.
+\]
+
+This map is linear, since
+\[
+T(\alpha A+\beta B)
+=
+\alpha T(A)+\beta T(B).
+\]
+
+Furthermore, it is both one-to-one and onto, because every
+$2\times2$ matrix corresponds to exactly one vector in
+$\R^4$, and every vector in $\R^4$ corresponds to exactly
+one $2\times2$ matrix.
+
+Consequently, $T$ is a vector space isomorphism, and
+we may write
+\[
+\R^{2\times2}\cong\R^4.
+\]
+
+The important point is that this transformation preserves
+linear dependence, linear independence, and the dimension
+of a span.
+
+Therefore, instead of working directly with our set of
+matrices, we can work with their corresponding coordinate
+vectors in $\R^4$.
+
+\paragraph{Computing the Rank of the Given Set}
+
+Let us denote the four given matrices by
+\[
+A_1=
+\begin{pmatrix}
+1&2\\
+3&1
+\end{pmatrix},
+\qquad
+A_2=
+\begin{pmatrix}
+1&1\\
+2&0
+\end{pmatrix},
+\]
+and
+\[
+A_3=
+\begin{pmatrix}
+1&0\\
+1&-1
+\end{pmatrix},
+\qquad
+A_4=
+\begin{pmatrix}
+1&3\\
+4&2
+\end{pmatrix}.
+\]
+
+Our objective is to determine
+\[
+\dim\bigl(\operatorname{span}
+\{A_1,A_2,A_3,A_4\}\bigr).
+\]
+
+Notice that we are not computing the individual ranks
+of the matrices $A_1,A_2,A_3,A_4$. Instead, we are asking
+how many of these matrices are linearly independent when
+they are regarded as vectors in $\R^{2\times2}$.
+
+Using the standard basis introduced above, their
+coordinate vectors are
+\[
+[A_1]_{\mathcal{B}}=
+\begin{pmatrix}
+1\\2\\3\\1
+\end{pmatrix},
+\qquad
+[A_2]_{\mathcal{B}}=
+\begin{pmatrix}
+1\\1\\2\\0
+\end{pmatrix},
+\]
+and
+\[
+[A_3]_{\mathcal{B}}=
+\begin{pmatrix}
+1\\0\\1\\-1
+\end{pmatrix},
+\qquad
+[A_4]_{\mathcal{B}}=
+\begin{pmatrix}
+1\\3\\4\\2
+\end{pmatrix}.
+\]
+
+Place these coordinate vectors into the columns of a
+single matrix:
+\[
+M=
+\begin{pmatrix}
+1&1&1&1\\
+2&1&0&3\\
+3&2&1&4\\
+1&0&-1&2
+\end{pmatrix}.
+\]
+
+Now the dimension of the span of our original matrices
+is simply the rank of $M$.
+
+Let us perform Gaussian elimination.
+
+First, we notice that the third row is the sum of the
+first and second rows:
+\[
+R_3=R_1+R_2.
+\]
+
+Similarly, the fourth row is the difference between
+the second and first rows:
+\[
+R_4=R_2-R_1.
+\]
+
+Therefore, performing the elementary row operations
+\[
+R_3\leftarrow R_3-R_1-R_2,
+\]
+and
+\[
+R_4\leftarrow R_4-R_2+R_1,
+\]
+we obtain
+\[
+M\sim
+\begin{pmatrix}
+1&1&1&1\\
+2&1&0&3\\
+0&0&0&0\\
+0&0&0&0
+\end{pmatrix}.
+\]
+
+Next, use
+\[
+R_2\leftarrow R_2-2R_1
+\]
+to obtain
+\[
+M\sim
+\begin{pmatrix}
+1&1&1&1\\
+0&-1&-2&1\\
+0&0&0&0\\
+0&0&0&0
+\end{pmatrix}.
+\]
+
+Finally, applying
+\[
+R_2\leftarrow -R_2,
+\qquad
+R_1\leftarrow R_1-R_2,
+\]
+gives the reduced row echelon form
+\[
+\operatorname{rref}(M)=
+\begin{pmatrix}
+1&0&-1&2\\
+0&1&2&-1\\
+0&0&0&0\\
+0&0&0&0
+\end{pmatrix}.
+\]
+
+There are exactly two pivot positions. Hence,
+\[
+\rank(M)=2.
+\]
+
+Since the coordinate map preserves the dimension of
+the span, we conclude that
+\[
+\boxed{
+\dim\bigl(\operatorname{span}
+\{A_1,A_2,A_3,A_4\}\bigr)=2.
+}
+\]
+
+\paragraph{An Alternative Solution Using the Matrices Directly}
+
+Although converting the matrices into coordinate vectors
+is a systematic approach, we can also solve the problem
+directly using ordinary matrix addition and scalar
+multiplication.
+
+Observe that
+\begin{align*}
+2A_2-A_3
+&=
+2\begin{pmatrix}
+1&1\\
+2&0
+\end{pmatrix}
+-
+\begin{pmatrix}
+1&0\\
+1&-1
+\end{pmatrix}\\
+&=
+\begin{pmatrix}
+2&2\\
+4&0
+\end{pmatrix}
+-
+\begin{pmatrix}
+1&0\\
+1&-1
+\end{pmatrix}\\
+&=
+\begin{pmatrix}
+1&2\\
+3&1
+\end{pmatrix}\\
+&=A_1.
+\end{align*}
+
+Similarly,
+\begin{align*}
+3A_2-2A_3
+&=
+3\begin{pmatrix}
+1&1\\
+2&0
+\end{pmatrix}
+-
+2\begin{pmatrix}
+1&0\\
+1&-1
+\end{pmatrix}\\
+&=
+\begin{pmatrix}
+3&3\\
+6&0
+\end{pmatrix}
+-
+\begin{pmatrix}
+2&0\\
+2&-2
+\end{pmatrix}\\
+&=
+\begin{pmatrix}
+1&3\\
+4&2
+\end{pmatrix}\\
+&=A_4.
+\end{align*}
+
+Therefore, both $A_1$ and $A_4$ are linear combinations
+of $A_2$ and $A_3$.
+
+Consequently,
+\[
+\operatorname{span}\{A_1,A_2,A_3,A_4\}
+=
+\operatorname{span}\{A_2,A_3\}.
+\]
+
+Furthermore, $A_2$ and $A_3$ are nonzero matrices,
+and neither is a scalar multiple of the other.
+Therefore, they are linearly independent.
+
+Hence,
+\[
+\boxed{
+\dim\bigl(\operatorname{span}
+\{A_1,A_2,A_3,A_4\}\bigr)=2.
+}
+\]
+
+Both approaches give us the same answer.
+
+\end{solution}
+\section{True-or-False Problems}
+\begin{problem}
+Let $A$ be an $n\times n$ matrix and $b$ an $n$-dimensional column vector. If the linear system $Ax=b$ has a unique solution, then $A^Tx=b$ also has a unique solution.
+\end{problem}
+\begin{solution}
+\textbf{True.} Uniqueness of a solution to $Ax=b$ implies $\ker A=\{0\}$. Since $A$ is square, it is invertible. Therefore $A^T$ is invertible as well, and $A^Tx=b$ has the unique solution $x=(A^T)^{-1}b$.
+\end{solution}
+
+\begin{problem}
+For arbitrary matrices $A\in\R^{m\times n}$ and $B\in\R^{n\times m}$, the equality $\det(AB)=\det(BA)$ holds.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A=\begin{pmatrix}1&1\end{pmatrix},\qquad B=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+Then $AB=(2)$, whereas $BA=\begin{pmatrix}1&1\\1&1\end{pmatrix}$. Consequently $\det(AB)=2$ and $\det(BA)=0$. The assertion would be true if $m=n$, but need not hold for rectangular matrices.
+\end{solution}
+
+\begin{problem}
+Let $A$ be an $n\times n$ matrix satisfying $A^2=I_n$. Then $A=I_n$ or $A=-I_n$.
+\end{problem}
+\begin{solution}
+\textbf{False.} The matrix
+\[
+A=\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\]
+satisfies $A^2=I_2$, but is neither $I_2$ nor $-I_2$.
+\end{solution}
+
+\begin{problem}
+Suppose $\alpha_1,\alpha_2,\alpha_3$ form a basis of the solution space of the homogeneous system $Ax=0$. Then the vectors
+\[
+\beta_1=\alpha_1+2\alpha_2+\alpha_3,\qquad
+\beta_2=2\alpha_1+\alpha_2+2\alpha_3,\qquad
+\beta_3=\alpha_1+\alpha_2+\alpha_3
+\]
+also form a basis of the same solution space.
+\end{problem}
+
+\begin{solution}
+\textbf{False.} All three vectors lie in $\ker A$, but they are linearly dependent. Indeed,
+\[
+\beta_1+\beta_2=3(\alpha_1+\alpha_2+\alpha_3)=3\beta_3.
+\]
+Thus they cannot form a basis.
+
+\medskip
+\noindent\textbf{Methodical Approach (Coordinate Matrix):}
+Since $\alpha_1,\alpha_2,\alpha_3$ form a basis of $\ker A$, any vector in $\operatorname{span}\{\alpha_1,\alpha_2,\alpha_3\}$ is uniquely represented by its coordinate vector with respect to this basis. We can write the linear dependence equation
+\[
+c_1\beta_1+c_2\beta_2+c_3\beta_3=0
+\]
+in terms of $\alpha_1,\alpha_2,\alpha_3$ as
+\[
+(c_1+2c_2+c_3)\alpha_1+(2c_1+c_2+2c_3)\alpha_2+(c_1+2c_2+c_3)\alpha_3=0.
+\]
+Because $\alpha_1,\alpha_2,\alpha_3$ are linearly independent, each coefficient must vanish, giving the homogeneous linear system $Pc=0$ with coordinate matrix
+\[
+P=\begin{pmatrix}
+1 & 2 & 1 \\
+2 & 1 & 1 \\
+1 & 2 & 1
+\end{pmatrix}.
+\]
+Note that $\beta_1,\beta_2,\beta_3$ form a basis of $\ker A$ if and only if $P$ is invertible (equivalently, $\det(P)\neq 0$). Since the first and third rows of $P$ are identical, we immediately have $\det(P)=0$, so the vectors are linearly dependent.
+
+To explicitly recover the dependence relation, we row-reduce $P$:
+\[
+\begin{pmatrix}
+1 & 2 & 1 \\
+2 & 1 & 1 \\
+1 & 2 & 1
+\end{pmatrix}
+\xrightarrow[\,R_3\leftarrow R_3-R_1\,]{R_2\leftarrow R_2-2R_1}
+\begin{pmatrix}
+1 & 2 & 1 \\
+0 & -3 & -1 \\
+0 & 0 & 0
+\end{pmatrix}.
+\]
+Taking $c_3=-3t$ as the free variable gives $c_2=t$ and $c_1=t$. Setting $t=1$ yields the nontrivial solution $(c_1,c_2,c_3)=(1,1,-3)$, which recovers
+\[
+\beta_1+\beta_2-3\beta_3=0 \quad\Longrightarrow\quad \beta_1+\beta_2=3\beta_3.
+\]
+Hence $\beta_1,\beta_2,\beta_3$ are linearly dependent and do not form a basis for $\ker A$.
+\end{solution}
+\section{Written-Response Problems}
+
+\begin{problem}
+For which values of the real parameter $a$ is the following system consistent? Whenever it is consistent, find all of its solutions.
+\[
+\begin{cases}
+ax_1+x_2+x_3+x_4=1,\\
+x_1+ax_2+x_3+x_4=a,\\
+x_1+x_2+ax_3+x_4=a^2,\\
+x_1+x_2+x_3+ax_4=a^3.
+\end{cases}
+\]
+\end{problem}
+
+\begin{solution}
+Notice the strong symmetry in the left-hand side of every equation: each equation contains the sum of all four unknowns plus $(a-1)$ times one specific unknown. Let
+\[
+S = x_1 + x_2 + x_3 + x_4.
+\]
+Using $S$, we can rewrite each equation cleanly as
+\[
+\begin{cases}
+(a-1)x_1 + S = 1,\\
+(a-1)x_2 + S = a,\\
+(a-1)x_3 + S = a^2,\\
+(a-1)x_4 + S = a^3.
+\end{cases}
+\]
+This immediately reveals how to solve the system: first find $S$ by adding all four equations together, and then find each $x_k$ directly from its own equation.
+
+\medskip
+\noindent\textbf{Step 1: Find an equation for the sum $S$.} \\
+Adding the four rewritten equations gives
+\[
+(a-1)(x_1+x_2+x_3+x_4) + 4S = 1 + a + a^2 + a^3.
+\]
+Since $x_1+x_2+x_3+x_4 = S$, this simplifies to
+\[
+(a+3)S = 1 + a + a^2 + a^3. \tag{1}
+\]
+From the rewritten system and equation $(1)$, the two critical values where we would be dividing by zero are $a = -3$ and $a = 1$. We analyze these special cases first, then the general case.
+
+\medskip
+\noindent\textbf{Case 1: $a = -3$ (Inconsistent).} \\
+Substituting $a = -3$ into equation $(1)$ gives
+\[
+0 \cdot S = 1 + (-3) + (-3)^2 + (-3)^3 = 1 - 3 + 9 - 27 = -20.
+\]
+Since $0 = -20$ is a contradiction, the system has \textbf{no solution} when $a = -3$.
+
+\medskip
+\noindent\textbf{Case 2: $a = 1$ (Infinitely many solutions).} \\
+When $a = 1$, every equation in the original system reduces to the single equation
+\[
+x_1 + x_2 + x_3 + x_4 = 1.
+\]
+This system is consistent. Taking $x_2 = t_1$, $x_3 = t_2$, and $x_4 = t_3$ as free variables gives $x_1 = 1 - t_1 - t_2 - t_3$. In vector form, the general solution is
+\[
+\boxed{
+x = \begin{pmatrix}1\\0\\0\\0\end{pmatrix}
++ t_1\begin{pmatrix}-1\\1\\0\\0\end{pmatrix}
++ t_2\begin{pmatrix}-1\\0\\1\\0\end{pmatrix}
++ t_3\begin{pmatrix}-1\\0\\0\\1\end{pmatrix},
+\qquad t_1, t_2, t_3 \in \mathbb{R}.
+}
+\]
+
+\medskip
+\noindent\textbf{Case 3: $a \neq 1$ and $a \neq -3$ (Unique solution).} \\
+Since $a \neq -3$, we can divide equation $(1)$ by $a+3$ to find $S$:
+\[
+S = \frac{1 + a + a^2 + a^3}{a+3}.
+\]
+Now, for each equation $(a-1)x_k + S = a^{k-1}$, isolate $x_k$ (valid since $a \neq 1$):
+\[
+x_k = \frac{a^{k-1} - S}{a-1}
+= \frac{(a+3)a^{k-1} - (1 + a + a^2 + a^3)}{(a-1)(a+3)},
+\qquad k = 1, 2, 3, 4.
+\]
+We evaluate the numerator for each $k$ and factor out $(a-1)$:
+\begin{align*}
+k=1:\quad (a+3)(1) - (1+a+a^2+a^3)
+&= -a^3 - a^2 + 2 \\
+&= (a-1)(-a^2 - 2a - 2),\\[4pt]
+k=2:\quad (a+3)(a) - (1+a+a^2+a^3)
+&= -a^3 + 2a - 1 \\
+&= (a-1)(-a^2 - a + 1),\\[4pt]
+k=3:\quad (a+3)(a^2) - (1+a+a^2+a^3)
+&= 2a^2 - a - 1 \\
+&= (a-1)(2a + 1),\\[4pt]
+k=4:\quad (a+3)(a^3) - (1+a+a^2+a^3)
+&= a^4 + 2a^3 - a^2 - a - 1 \\
+&= (a-1)(a^3 + 3a^2 + 2a + 1).
+\end{align*}
+Canceling the common factor $(a-1)$ in each component yields the unique solution:
+\[
+\boxed{
+x = \frac{1}{a+3}
+\begin{pmatrix}
+-a^2 - 2a - 2 \\
+-a^2 - a + 1 \\
+2a + 1 \\
+a^3 + 3a^2 + 2a + 1
+\end{pmatrix}.
+}
+\]
+
+\medskip
+\noindent\textbf{Summary:}
+\begin{itemize}
+    \item If $a = -3$, the system is \textbf{inconsistent} (no solution).
+    \item If $a = 1$, the system is \textbf{consistent} with \textbf{infinitely many solutions} (3 free parameters).
+    \item If $a \neq 1, -3$, the system is \textbf{consistent} with a \textbf{unique solution}.
+\end{itemize}
+\end{solution}
+\begin{problem}
+Evaluate the fourth-order determinant
+\[
+D(x)=\begin{vmatrix}
+1&-1&1&x-1\\1&-1&x+1&-1\\1&x-1&1&-1\\x+1&-1&1&-1
+\end{vmatrix}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Method 1: A rank-one perturbation of the identity.}
+Interchange columns 1 and 4, then columns 2 and 3. These two interchanges leave the determinant unchanged and give the matrix
+\[
+M=\begin{pmatrix}
+x-1&1&-1&1\\-1&x+1&-1&1\\-1&1&x-1&1\\-1&1&-1&x+1
+\end{pmatrix}=xI_4+uv^T,
+\]
+where $u=(1,1,1,1)^T$ and $v=(-1,1,-1,1)^T$.
+
+We use the following identity: for $P\in\C^{m\times n}$ and $Q\in\C^{n\times m}$,
+\[
+x^n\det(xI_m+PQ)=x^m\det(xI_n+QP).
+\]
+This is a polynomial version of Sylvester's determinant identity. For $x\ne0$ it follows from the identity $\det(I_m+PQ/x)=\det(I_n+QP/x)$, and since both sides are polynomials it holds for all $x$.
+
+Applying it with $P=u$ and $Q=v^T$ gives
+\[
+x\det(M)=x^4(x+v^Tu)=x^5,
+\]
+because $v^Tu=-1+1-1+1=0$. Cancelling the common polynomial factor $x$ (not dividing a numerical equation at $x=0$) gives
+\[
+\boxed{D(x)=x^4}.
+\]
+\medskip\noindent\textbf{Method 2: Elementary column operations.}
+Replace the first column by the sum of all four columns. Each of its entries becomes $x$, so factoring out $x$ gives
+\[
+D(x)=x\begin{vmatrix}
+1&-1&1&x-1\\1&-1&x+1&-1\\1&x-1&1&-1\\1&-1&1&-1
+\end{vmatrix}.
+\]
+Now perform $C_2\leftarrow C_2+C_1$, $C_3\leftarrow C_3-C_1$, and $C_4\leftarrow C_4+C_1$:
+\[
+D(x)=x\begin{vmatrix}1&0&0&x\\1&0&x&0\\1&x&0&0\\1&0&0&0\end{vmatrix}=x\cdot x^3=\boxed{x^4}.
+\]
+The final determinant has only one nonzero term in its permutation expansion, corresponding to the even permutation $(4,3,2,1)$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}2&2&2&2\\0&1&1&1\\0&0&1&1\\0&0&0&1\end{pmatrix}.
+\]
+Find its adjugate matrix $A^*$ (the classical adjoint, not the conjugate transpose).
+\end{problem}
+\begin{solution}
+Since $A$ is upper triangular, $\det A=2$. It is therefore invertible and $A^*=\adj A=(\det A)A^{-1}=2A^{-1}$.
+
+To compute $A^{-1}$, start with the augmented matrix $[A\mid I]$ and apply Gauss--Jordan elimination. Subtract twice the second row from the first row, the third row from the second row, and the fourth row from the third row, in that order:
+\[
+\left(\begin{array}{cccc|cccc}
+2&2&2&2&1&0&0&0\\0&1&1&1&0&1&0&0\\0&0&1&1&0&0&1&0\\0&0&0&1&0&0&0&1
+\end{array}\right)
+\longrightarrow
+\left(\begin{array}{cccc|cccc}
+2&0&0&0&1&-2&0&0\\0&1&0&0&0&1&-1&0\\0&0&1&0&0&0&1&-1\\0&0&0&1&0&0&0&1
+\end{array}\right).
+\]
+Dividing the first row by two gives $[I\mid A^{-1}]$, where
+\[
+A^{-1}=\begin{pmatrix}\tfrac12&-1&0&0\\0&1&-1&0\\0&0&1&-1\\0&0&0&1\end{pmatrix}.
+\]
+Consequently,
+\[
+\boxed{\adj A=\begin{pmatrix}1&-2&0&0\\0&2&-2&0\\0&0&2&-2\\0&0&0&2\end{pmatrix}}.
+\]
+\end{solution}
+
+\begin{problem}
+Let $n\ge2$ be an integer, and let $\R_{n-1}[x]$ denote the vector space of all real polynomials of degree less than $n$ (including the zero polynomial). For each positive integer $k$, define
+\[
+V_k=\left\{f\in\R_{n-1}[x]:\int_0^k f(x)\,dx=0\right\}.
+\]
+\begin{enumerate}
+\item Prove that $V_k$ is a linear subspace of $\R_{n-1}[x]$.
+\item For $j=1,\ldots,n-1$, define $f_j(x)=1-\dfrac{j+1}{k^j}x^j$. Prove that $f_1,\ldots,f_{n-1}$ form a basis of $V_k$.
+\item Suppose $f\in\bigcap_{k=1}^n V_k$. Prove that $f$ is the zero polynomial.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\textbf{Geometric Perspective: Polynomials as Vectors and Integration as a Linear Map.}
+Before solving the problem, it is helpful to recognize the linear algebra structure hiding behind the calculus notation:
+\begin{itemize}
+    \item \textbf{A polynomial is a vector:} Any polynomial $f(x) = a_0 + a_1 x + \cdots + a_{n-1}x^{n-1} \in \R_{n-1}[x]$ can be added to another polynomial and multiplied by a real scalar, obeying all vector space axioms. In fact, $\R_{n-1}[x]$ has dimension $n$, with the standard monomial basis $\{1, x, x^2, \ldots, x^{n-1}\}$. In this basis, the polynomial $f$ is represented by the coordinate vector $(a_0, a_1, \ldots, a_{n-1})^T \in \R^n$.
+    \item \textbf{Definite integration is a linear transformation:} For any fixed $k$, the map
+    \[
+    L_k:\R_{n-1}[x]\longrightarrow\R, \qquad L_k(f)=\int_0^k f(x)\,dx,
+    \]
+    takes a vector (a polynomial) as input and outputs a scalar (a real number). By the basic rules of calculus, for any polynomials $f,g\in\R_{n-1}[x]$ and any real scalars $\alpha,\beta\in\R$,
+    \[
+    L_k(\alpha f + \beta g)
+    = \int_0^k \bigl(\alpha f(x) + \beta g(x)\bigr)\,dx
+    = \alpha\int_0^k f(x)\,dx + \beta\int_0^k g(x)\,dx
+    = \alpha L_k(f) + \beta L_k(g).
+    \]
+    Thus $L_k$ is a linear transformation from $\R_{n-1}[x]$ to $\R$ (such a scalar-valued linear map is called a \emph{linear functional}).
+\end{itemize}
+With this perspective in mind, each part of the problem becomes straightforward.
+
+\medskip
+\noindent\textbf{(1) Subspace property.}
+The set $V_k$ consists precisely of those vectors $f\in\R_{n-1}[x]$ that $L_k$ sends to $0$; that is,
+\[
+V_k = \{f\in\R_{n-1}[x] : L_k(f) = 0\} = \ker L_k.
+\]
+Since the kernel of any linear transformation is a linear subspace of its domain, $V_k$ is a linear subspace of $\R_{n-1}[x]$.
+
+\medskip
+\noindent\textbf{(2) Basis of $V_k$.}
+To show that $f_1,\ldots,f_{n-1}$ form a basis of $V_k$, we verify three things: membership in $V_k$, linear independence, and that they span $V_k$ (via dimension counting).
+
+\begin{itemize}
+    \item \textbf{Membership:} Each $f_j(x) = 1 - \frac{j+1}{k^j}x^j$ is a polynomial of degree $j \le n-1$, so $f_j\in\R_{n-1}[x]$. Applying $L_k$ gives
+    \[
+    L_k(f_j) = \int_0^k \left(1 - \frac{j+1}{k^j}x^j\right)dx
+    = \left[x - \frac{x^{j+1}}{k^j}\right]_0^k
+    = k - \frac{k^{j+1}}{k^j} = 0.
+    \]
+    Hence $f_j \in \ker L_k = V_k$ for every $j=1,\ldots,n-1$.
+
+    \item \textbf{Linear independence:} Suppose there exist scalars $\alpha_1,\ldots,\alpha_{n-1}\in\R$ such that
+    \[
+    \sum_{j=1}^{n-1}\alpha_j f_j(x) = 0 \quad\text{for all } x\in\R.
+    \]
+    Expanding the left-hand side into powers of $x$ gives
+    \[
+    \left(\sum_{j=1}^{n-1}\alpha_j\right) - \sum_{j=1}^{n-1}\alpha_j\frac{j+1}{k^j}x^j = 0.
+    \]
+    Because the monomials $\{1, x, \ldots, x^{n-1}\}$ form a basis of $\R_{n-1}[x]$, the coefficient of every power of $x$ must be zero. In particular, for each $j=1,\ldots,n-1$, the coefficient of $x^j$ satisfies
+    \[
+    -\alpha_j\frac{j+1}{k^j} = 0 \quad\Longrightarrow\quad \alpha_j = 0,
+    \]
+    since $j+1\ne 0$ and $k^j\ne 0$. Thus $f_1,\ldots,f_{n-1}$ are linearly independent.
+
+    \item \textbf{Dimension (Spanning):} To find $\dim V_k$, we apply the rank--nullity theorem to the linear map $L_k:\R_{n-1}[x]\to\R$:
+\[
+\dim(\R_{n-1}[x]) = \dim(\ker L_k) + \dim(\operatorname{im} L_k).
+\]
+We already know two things: the domain $\R_{n-1}[x]$ has dimension $n$ (with standard basis $\{1,x,\ldots,x^{n-1}\}$), and $\ker L_k = V_k$. Thus we only need to find $\dim(\operatorname{im} L_k)$, the dimension of the image of $L_k$.
+
+Since the codomain of $L_k$ is $\R$, which is a $1$-dimensional vector space, the image $\operatorname{im} L_k$ is a subspace of $\R$ and can only have dimension $0$ (if $\operatorname{im} L_k = \{0\}$) or dimension $1$ (if $\operatorname{im} L_k = \R$). To rule out dimension $0$, we simply need to exhibit \emph{one} polynomial whose integral from $0$ to $k$ is nonzero. Choosing the constant polynomial $f(x)=1\in\R_{n-1}[x]$, we get
+\[
+L_k(1) = \int_0^k 1\,dx = k \ne 0,
+\]
+since $k$ is a positive integer. In fact, by linearity, for any real number $c\in\R$ we can pick the constant polynomial $\frac{c}{k}\in\R_{n-1}[x]$ and obtain
+\[
+L_k\!\left(\frac{c}{k}\right) = \frac{c}{k}\cdot L_k(1) = c.
+\]
+This shows explicitly that $L_k$ hits every real number, so $\operatorname{im} L_k = \R$ and therefore $\operatorname{rank}(L_k) = \dim(\operatorname{im} L_k) = 1$.
+
+Substituting into the rank--nullity theorem yields
+\[
+\dim V_k = \dim(\ker L_k) = \dim(\R_{n-1}[x]) - \operatorname{rank}(L_k) = n - 1.
+\]
+\end{itemize}
+Since $\{f_1,\ldots,f_{n-1}\}$ is a set of $n-1$ linearly independent vectors inside the $(n-1)$-dimensional vector space $V_k$, it forms a basis of $V_k$.
+
+\medskip
+\noindent\textbf{(3) Intersection of the subspaces.}
+We present two proofs: an algebraic proof using linear systems (treating $f$ via its coordinate vector) and an analytic proof using calculus.
+
+\medskip
+\noindent\textbf{Method 1: Vandermonde matrix.}
+Write a general polynomial $f\in\R_{n-1}[x]$ as
+\[
+f(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_{n-1}x^{n-1}.
+\]
+Its definite integral from $0$ to $k$ is
+\[
+\int_0^k f(x)\,dx
+= a_0 k + \frac{a_1}{2}k^2 + \frac{a_2}{3}k^3 + \cdots + \frac{a_{n-1}}{n}k^n.
+\]
+To make the algebra cleaner, notice that the fractions $\frac{a_i}{i+1}$ do not depend on $k$. So let us rename them:
+\[
+b_0 = a_0, \qquad b_1 = \frac{a_1}{2}, \qquad b_2 = \frac{a_2}{3}, \qquad \ldots, \qquad b_{n-1} = \frac{a_{n-1}}{n}.
+\]
+(Note that $f$ is the zero polynomial if and only if all $a_i=0$, which is equivalent to all $b_i=0$.)
+
+With this substitution, the condition $f\in V_k$ (that $\int_0^k f(x)\,dx = 0$) becomes
+\[
+b_0 k + b_1 k^2 + b_2 k^3 + \cdots + b_{n-1}k^n = 0.
+\]
+Because $f\in\bigcap_{k=1}^n V_k$, this equation must hold for every $k = 1, 2, \ldots, n$. Writing out all $n$ equations gives the homogeneous linear system
+\[
+\begin{cases}
+1\cdot b_0 + 1^2\cdot b_1 + \cdots + 1^n\cdot b_{n-1} = 0, \\
+2\cdot b_0 + 2^2\cdot b_1 + \cdots + 2^n\cdot b_{n-1} = 0, \\
+\hspace{2.5cm}\vdots \\
+n\cdot b_0 + n^2\cdot b_1 + \cdots + n^n\cdot b_{n-1} = 0.
+\end{cases}
+\]
+In matrix form, this is $Mb = 0$, where
+\[
+M = \begin{pmatrix}
+1 & 1^2 & \cdots & 1^n \\
+2 & 2^2 & \cdots & 2^n \\
+\vdots & \vdots & \ddots & \vdots \\
+n & n^2 & \cdots & n^n
+\end{pmatrix},
+\qquad
+b = \begin{pmatrix}b_0 \\ b_1 \\ \vdots \\ b_{n-1}\end{pmatrix}.
+\]
+
+To show that $b = 0$ is the only solution, we prove that $\det M \neq 0$. Notice that every entry in the $k$th row of $M$ is divisible by $k$. Factoring $k$ out of row $k$ for each $k = 1, 2, \ldots, n$ gives
+\[
+\det M
+= \bigl(1 \cdot 2 \cdots n\bigr)
+\det\begin{pmatrix}
+1 & 1 & 1^2 & \cdots & 1^{n-1} \\
+1 & 2 & 2^2 & \cdots & 2^{n-1} \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & n & n^2 & \cdots & n^{n-1}
+\end{pmatrix}.
+\]
+The matrix on the right is a standard \emph{Vandermonde matrix} $W(x_1,\ldots,x_n)$ with nodes $x_1=1, x_2=2, \ldots, x_n=n$. Its determinant is given by the product of all pairwise differences of the nodes:
+\[
+\det W(x_1,\ldots,x_n) = \prod_{1\le i<j\le n}(x_j - x_i).
+\]
+Since the nodes $1,2,\ldots,n$ are all distinct, every factor $(j-i)$ is strictly positive (in fact, nonzero). Therefore,
+\[
+\det M = n! \prod_{1\le i<j\le n}(j-i) \neq 0.
+\]
+(Equivalently, one can also avoid the determinant altogether by noting that $b_0 k + b_1 k^2 + \cdots + b_{n-1}k^n = k(b_0 + b_1 k + \cdots + b_{n-1}k^{n-1}) = 0$. Dividing by $k\neq 0$ shows that the degree-$(n-1)$ polynomial $g(x) = b_0 + b_1 x + \cdots + b_{n-1}x^{n-1}$ vanishes at $n$ distinct points $1,2,\ldots,n$, so $g$ must be the zero polynomial, forcing all $b_i=0$.)
+
+Because $M$ is invertible, the homogeneous system $Mb = 0$ has only the trivial solution $b_0 = b_1 = \cdots = b_{n-1} = 0$. Since $a_i = (i+1)b_i$, it follows that $a_i = 0$ for every $i = 0,\ldots,n-1$. Hence $f$ is the zero polynomial.
+\medskip
+
+\noindent\textbf{Method 2: Rolle's theorem (a calculus proof).}
+Instead of solving a linear system for the coefficients of $f$, we can use calculus to show that $f$ has too many roots to be nonzero.
+
+\medskip
+\noindent\textbf{Step 1: Define an antiderivative of $f$.}
+Consider the function
+\[
+F(x) = \int_0^x f(t)\,dt.
+\]
+By the Fundamental Theorem of Calculus, $F$ is continuous and differentiable everywhere on $\R$, and its derivative is $F'(x) = f(x)$.
+
+Because $f \in V_k$ for every $k = 1, 2, \ldots, n$, we know that
+\[
+F(k) = \int_0^k f(t)\,dt = 0 \qquad \text{for } k = 1, 2, \ldots, n.
+\]
+In addition, $F(0) = \int_0^0 f(t)\,dt = 0$ trivially. Thus, $F$ equals $0$ at all $n+1$ integer points:
+\[
+F(0) = F(1) = F(2) = \cdots = F(n) = 0.
+\]
+
+\medskip
+\noindent\textbf{Step 2: Locate a root of $f$ inside each unit interval.}
+Look at the $n$ consecutive closed intervals $[0,1], [1,2], \ldots, [n-1,n]$. For each $i = 0, 1, \ldots, n-1$, the function $F$ is continuous on $[i, i+1]$, differentiable on $(i, i+1)$, and satisfies
+\[
+F(i) = 0 = F(i+1).
+\]
+By \textbf{Rolle's theorem}, there must exist at least one point $\xi_i$ strictly inside the open interval $(i, i+1)$ such that
+\[
+F'(\xi_i) = 0.
+\]
+Since $F'(x) = f(x)$, this means $f(\xi_i) = 0$. In other words, $f$ has at least one root $\xi_i \in (i, i+1)$ for every $i = 0, 1, \ldots, n-1$.
+
+\smallskip
+\emph{(Intuition: Equating $\int_i^{i+1} f(x)\,dx = F(i+1) - F(i) = 0$ tells us the net signed area under $f$ on $[i, i+1]$ is zero. A continuous function cannot stay strictly positive or strictly negative on the whole interval and still cancel out to zero area, so it must cross or touch the $x$-axis somewhere inside $(i, i+1)$.)}
+
+\medskip
+\noindent\textbf{Step 3: Count the roots.}
+We have found $n$ roots:
+\[
+\xi_0 \in (0,1), \quad \xi_1 \in (1,2), \quad \ldots, \quad \xi_{n-1} \in (n-1,n).
+\]
+Because these $n$ open intervals do not overlap, the roots satisfy
+\[
+\xi_0 < \xi_1 < \cdots < \xi_{n-1},
+\]
+so they are all \textbf{distinct}.
+
+However, $f$ belongs to $\R_{n-1}[x]$, meaning its degree is at most $n-1$. A fundamental theorem of algebra states that a nonzero polynomial of degree at most $n-1$ can have at most $n-1$ distinct roots. Since $f$ has at least $n$ distinct roots, $f$ must be the zero polynomial. Therefore,
+\[
+\boxed{\bigcap_{k=1}^n V_k = \{0\}.}
+\]
+\end{solution}
+
+%New Problem starts here
+\begin{problem}
+\begin{enumerate}
+\item Let $A,B,C$ be matrices of sizes $m\times n$, $n\times s$, and $s\times t$, respectively. Prove the rank inequality
+\[
+\rank(ABC)\ge \rank(AB)+\rank(BC)-\rank(B).
+\]
+\item Let $A$ be an $n\times n$ matrix. Prove that
+\[
+\rank(A^n)=\rank(A^{n+1})=\rank(A^{n+2})=\cdots.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Frobenius rank inequality.} Start with the block-diagonal matrix and apply elementary block row and column operations:
+\[
+\begin{pmatrix}ABC&0\\0&B\end{pmatrix}
+\longrightarrow\begin{pmatrix}ABC&AB\\0&B\end{pmatrix}
+\longrightarrow\begin{pmatrix}0&AB\\-BC&B\end{pmatrix}
+\longrightarrow\begin{pmatrix}AB&0\\B&BC\end{pmatrix}.
+\]
+The first step adds $A$ times the lower block row to the upper block row; the second subtracts the second block column times $C$ from the first block column; the last interchanges the two block columns and negates the new second block column. All these operations preserve rank. Therefore
+\begin{align*}
+\rank(ABC)+\rank(B)
+&=\rank\begin{pmatrix}ABC&0\\0&B\end{pmatrix}\\
+&=\rank\begin{pmatrix}AB&0\\B&BC\end{pmatrix}\\
+&\ge\rank(AB)+\rank(BC).
+\end{align*}
+To justify the final inequality, let $p = \rank(AB)$ and $q = \rank(BC)$. Select $p$ linearly independent columns $u_1,\ldots,u_p$ from $AB$, with corresponding columns $b_1,\ldots,b_p$ directly below them in $B$, and select $q$ linearly independent columns $v_1,\ldots,v_q$ from $BC$. Consider the resulting $p+q$ columns of $\begin{pmatrix}AB&0\\B&BC\end{pmatrix}$:
+\[
+\begin{pmatrix}u_1\\b_1\end{pmatrix},\ldots,\begin{pmatrix}u_p\\b_p\end{pmatrix},\quad
+\begin{pmatrix}0\\v_1\end{pmatrix},\ldots,\begin{pmatrix}0\\v_q\end{pmatrix}.
+\]
+Suppose a linear combination of these columns is zero:
+\[
+\sum_{i=1}^p \alpha_i \begin{pmatrix}u_i\\b_i\end{pmatrix}
++ \sum_{j=1}^q \beta_j \begin{pmatrix}0\\v_j\end{pmatrix}
+= \begin{pmatrix}0\\0\end{pmatrix}.
+\]
+Equating the top blocks gives $\sum_{i=1}^p \alpha_i u_i = 0$. Since $u_1,\ldots,u_p$ are linearly independent, we must have $\alpha_1=\cdots=\alpha_p=0$. Substituting these zeros into the bottom block leaves $\sum_{j=1}^q \beta_j v_j = 0$, which by the linear independence of $v_1,\ldots,v_q$ forces $\beta_1=\cdots=\beta_q=0$. Hence all $p+q$ columns are linearly independent, so $\rank\begin{pmatrix}AB&0\\B&BC\end{pmatrix}\ge p+q=\rank(AB)+\rank(BC)$. Rearranging the inequality $\rank(ABC)+\rank(B)\ge \rank(AB)+\rank(BC)$ yields the desired result.
+
+\medskip\noindent\textbf{(2) Stabilization of the ranks of matrix powers (via Cayley--Hamilton).}
+First, note that for every integer $k \ge n$, the column space of $A^{k+1}$ is contained in the column space of $A^k$, so the ranks form a nonincreasing sequence:
+\[
+\rank(A^n) \ge \rank(A^{n+1}) \ge \rank(A^{n+2}) \ge \cdots.
+\]
+By the rank--nullity theorem, this is equivalent to showing that the nested kernels
+\[
+\ker(A^n) \subseteq \ker(A^{n+1}) \subseteq \ker(A^{n+2}) \subseteq \cdots
+\]
+are all equal. It therefore suffices to prove that $\ker(A^{k+1}) \subseteq \ker(A^k)$ for every $k \ge n$.
+
+Let $p(\lambda) = \det(\lambda I - A)$ be the characteristic polynomial of $A$. Since $A$ is $n\times n$, we can write $p(\lambda)$ by factoring out the lowest power of $\lambda$ with a nonzero coefficient:
+\[
+p(\lambda) = \lambda^r \bigl(c_0 + c_1\lambda + \cdots + c_{n-r}\lambda^{n-r}\bigr),
+\]
+where $0 \le r \le n$, $c_0 \ne 0$, and $c_{n-r} = 1$.
+
+By the \textbf{Cayley--Hamilton theorem}, $p(A) = 0$, so
+\[
+A^r \bigl(c_0 I + c_1 A + \cdots + c_{n-r} A^{n-r}\bigr) = 0.
+\]
+Rearranging to isolate the $c_0 A^r$ term gives
+\[
+c_0 A^r = -A^{r+1}\bigl(c_1 I + c_2 A + \cdots + c_{n-r} A^{n-r-1}\bigr).
+\]
+Since $c_0 \ne 0$, we can divide by $c_0$ and multiply both sides by $A^{k-r}$ (valid for any $k \ge n$, since $r \le n \le k$):
+\[
+A^k = -\frac{1}{c_0} A^{k+1}\bigl(c_1 I + c_2 A + \cdots + c_{n-r} A^{n-r-1}\bigr)
+= B A^{k+1},
+\]
+where $B = -\frac{1}{c_0}(c_1 I + c_2 A + \cdots + c_{n-r} A^{n-r-1})$ commutes with $A^{k+1}$.
+
+Now take any vector $x \in \ker(A^{k+1})$, so $A^{k+1}x = 0$. Then
+\[
+A^k x = B (A^{k+1} x) = B(0) = 0,
+\]
+which means $x \in \ker(A^k)$. Thus $\ker(A^{k+1}) \subseteq \ker(A^k)$. Combining this with the trivial inclusion $\ker(A^k) \subseteq \ker(A^{k+1})$ (since $A^k x = 0$ immediately implies $A^{k+1}x = A(A^k x) = A(0) = 0$), we get
+\[
+\ker(A^k) = \ker(A^{k+1}) \qquad \text{for all } k \ge n.
+\]
+Applying the rank--nullity theorem yields
+\[
+\boxed{\rank(A^n) = \rank(A^{n+1}) = \rank(A^{n+2}) = \cdots.}
+\]
+\end{solution}

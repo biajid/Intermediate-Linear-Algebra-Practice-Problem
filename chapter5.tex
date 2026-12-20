@@ -1,0 +1,427 @@
+% !TeX root = main.tex
+\chapter{Problem Set 5}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Evaluate the following matrix power:
+\[
+\begin{pmatrix}a_1b_1&a_1b_2\\a_2b_1&a_2b_2\end{pmatrix}^{2019}.
+\]
+\end{problem}
+\begin{solution}
+The key observation is that the given matrix is an outer product. Let
+\[
+u=\begin{pmatrix}a_1\\a_2\end{pmatrix},\qquad v^T=\begin{pmatrix}b_1&b_2\end{pmatrix},\qquad M=uv^T.
+\]
+Then
+\[
+M^2=(uv^T)(uv^T)=u(v^Tu)v^T=(v^Tu)M.
+\]
+The quantity $v^Tu=a_1b_1+a_2b_2$ is a scalar. Repeated multiplication, or induction, gives $M^k=(v^Tu)^{k-1}M$ for every integer $k\ge2$. Hence
+\[
+\boxed{M^{2019}=(a_1b_1+a_2b_2)^{2018}
+\begin{pmatrix}a_1b_1&a_1b_2\\a_2b_1&a_2b_2\end{pmatrix}}.
+\]
+The formula remains valid even when $v^Tu=0$: in that case $M^2=0$, so the requested power is the zero matrix. This illustrates how the rank-one structure can make a large matrix power almost trivial to compute.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}2&0&1&9\\-2&1&-1&1\\3&-2&2&-1\\0&0&3&4\end{pmatrix}.
+\]
+If $C_{ij}$ denotes the cofactor of the $(i,j)$ entry of $A$, find $C_{11}-C_{12}$.
+\end{problem}
+\begin{solution}
+The cofactors belonging to the first row are unaffected by changes to the entries of that row. Thus, by cofactor expansion along a first row of $(1,-1,0,0)$,
+\[
+C_{11}-C_{12}=\begin{vmatrix}1&-1&0&0\\-2&1&-1&1\\3&-2&2&-1\\0&0&3&4\end{vmatrix}.
+\]
+Add twice the first row to the second row and subtract three times the first row from the third row. The determinant becomes
+\[
+\begin{vmatrix}1&-1&0&0\\0&-1&-1&1\\0&1&2&-1\\0&0&3&4\end{vmatrix}
+=\begin{vmatrix}-1&-1&1\\1&2&-1\\0&3&4\end{vmatrix}.
+\]
+Adding the first row to the second row in this $3\times3$ determinant gives
+\[
+\begin{vmatrix}-1&-1&1\\0&1&0\\0&3&4\end{vmatrix}=(-1)(4)=\boxed{-4}.
+\]
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&-2&0\\1&1&-2\\1&0&1\end{pmatrix}.
+\]
+Find $A^{-1}$.
+\end{problem}
+\begin{solution}
+Apply Gauss--Jordan elimination to the augmented matrix $[A\mid I_3]$. Subtract the first row from the second and third rows, and then apply $R_3\leftarrow R_3-\frac23R_2$:
+\[
+\left(\begin{array}{rrr|rrr}1&-2&0&1&0&0\\1&1&-2&0&1&0\\1&0&1&0&0&1\end{array}\right)
+\longrightarrow
+\left(\begin{array}{rrr|rrr}1&-2&0&1&0&0\\0&3&-2&-1&1&0\\0&2&1&-1&0&1\end{array}\right)
+\longrightarrow
+\left(\begin{array}{rrr|rrr}1&-2&0&1&0&0\\0&3&-2&-1&1&0\\0&0&\tfrac73&-\tfrac13&-\tfrac23&1\end{array}\right).
+\]
+Divide the third row by $7/3$, eliminate the entry $-2$ above its pivot, and divide the second row by $3$. Finally, eliminate the entry $-2$ in the first row, obtaining
+\[
+\left(\begin{array}{rrr|rrr}1&0&0&\tfrac17&\tfrac27&\tfrac47\\0&1&0&-\tfrac37&\tfrac17&\tfrac27\\0&0&1&-\tfrac17&-\tfrac27&\tfrac37\end{array}\right).
+\]
+Since the left block has become the identity, the right block is the inverse:
+\[
+\boxed{A^{-1}=\frac17\begin{pmatrix}1&2&4\\-3&1&2\\-1&-2&3\end{pmatrix}}.
+\]
+Direct multiplication by $A$ also verifies the answer.
+\end{solution}
+
+\begin{problem}
+Suppose $A\in\C^{4\times4}$ satisfies $\rank A=3$. Find the dimension of the solution space of $A^*x=0$, where $A^*=\adj A$ denotes the adjugate, not the conjugate transpose.
+\end{problem}
+\begin{solution}
+\textbf{Method 1: Matrix equivalence.} Since $A$ has rank three, there exist invertible matrices $P,Q$ such that
+\[
+A=P\underbrace{\operatorname{diag}(1,1,1,0)}_{D}Q.
+\]
+Using the adjugate product identity $\adj(PDQ)=(\adj Q)(\adj D)(\adj P)$, we obtain
+\[
+A^*=Q^*D^*P^*,\qquad D^*=\operatorname{diag}(0,0,0,1).
+\]
+Because $P,Q$ are invertible, so are $P^*,Q^*$. Thus $\rank A^*=\rank D^*=1$. By rank--nullity,
+\[
+\boxed{\dim\ker A^*=4-1=3}.
+\]
+
+\medskip\noindent\textbf{Method 2: A general theorem on adjugate rank.} For an $n\times n$ matrix $A$ with $n\ge2$,
+\[
+\rank(\adj A)=\begin{cases}
+n,&\rank A=n,\\
+1,&\rank A=n-1,\\
+0,&\rank A<n-1.
+\end{cases}
+\]
+We prove each case.
+\begin{enumerate}
+\item If $\rank A=n$, then $A$ is invertible and $\adj A=(\det A)A^{-1}$ is invertible as well.
+\item If $\rank A=n-1$, at least one minor of order $n-1$ is nonzero, so $\adj A\ne0$ and $\rank(\adj A)\ge1$. On the other hand, $A\adj A=(\det A)I_n=0$. Consequently, $\operatorname{im}(\adj A)\subseteq\ker A$. Since $\dim\ker A=1$, this gives $\rank(\adj A)\le1$. Hence $\rank(\adj A)=1$. The same upper bound follows from Sylvester's rank inequality applied to $A\adj A$.
+\item If $\rank A<n-1$, every minor of order $n-1$ vanishes. Since the entries of $\adj A$ are precisely the transposed signed minors of this order, $\adj A=0$.
+\end{enumerate}
+For the given $4\times4$ matrix of rank three, the second case applies, and therefore the dimension is three.
+\end{solution}
+
+\begin{problem}
+Suppose $\rank(a_1,a_2,a_3,a_4)=4$. Find
+\[
+\rank(a_1+a_2,\ a_2+a_3,\ a_3+a_4,\ a_4+a_1).
+\]
+\end{problem}
+\begin{solution}
+The original four vectors are linearly independent. Write the new vectors as columns of the matrix product
+\[
+(a_1+a_2\ \ a_2+a_3\ \ a_3+a_4\ \ a_4+a_1)
+=(a_1\ \ a_2\ \ a_3\ \ a_4)
+\underbrace{\begin{pmatrix}1&0&0&1\\1&1&0&0\\0&1&1&0\\0&0&1&1\end{pmatrix}}_{M}.
+\]
+Because the first factor has linearly independent columns, it represents an injective linear map on the coordinate space and does not change the dimension of the column space of $M$. The rank of the new vector system therefore equals $\rank M$.
+
+The first three columns of $M$ are independent (their first three rows form a lower triangular matrix with diagonal entries one). However, letting $b_i=a_i+a_{i+1}$ with cyclic indexing, we have
+\[
+b_1-b_2+b_3-b_4=0.
+\]
+Thus all four columns are dependent, while three of them are independent. Therefore the required rank is $\boxed{3}$.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Let $A$ and $B$ be nonzero $m\times n$ matrices, both of full row rank, with $m<n$. Then $\det(AB^T)\ne0$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Take $A=\begin{pmatrix}1&0\end{pmatrix}$ and $B=\begin{pmatrix}0&1\end{pmatrix}$. Each is a full-row-rank $1\times2$ matrix, but
+\[
+AB^T=\begin{pmatrix}1&0\end{pmatrix}\begin{pmatrix}0\\1\end{pmatrix}=(0).
+\]
+Hence $\det(AB^T)=0$. The result would be true over $\R$ if $B=A$, since $AA^T$ is then positive definite for full-row-rank $A$. But two different full-row-rank matrices can have orthogonal row spaces, as in this example.
+\end{solution}
+
+\begin{problem}
+Let $A$ and $B$ be nonzero matrices of compatible dimensions satisfying $AB=0$. Then the rows of $A$ are linearly dependent.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A=\begin{pmatrix}1&0\end{pmatrix},\qquad B=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+Both matrices are nonzero and $AB=(0)$. Yet $A$ has only one row, which is nonzero, so its row vectors are linearly independent.
+
+As proved in Problem Set 3, the correct conclusion is that the \emph{columns} of $A$ and the \emph{rows} of $B$ are linearly dependent. The assumptions do not force the rows of $A$ to be dependent.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{5\times3}$. If $Ax=0$ has a nonzero solution, then for every nonzero column vector $b\in\R^5$, the system $Ax=b$ has infinitely many solutions.
+\end{problem}
+\begin{solution}
+\textbf{False.} For example, take $A=0_{5\times3}$ and $b=(1,1,1,1,1)^T$. Every vector $x\in\R^3$ solves $Ax=0$, but no vector solves $Ax=b$.
+
+The existence of a nontrivial kernel guarantees infinitely many solutions to a nonhomogeneous system only \emph{if that system is consistent}. Indeed, if $Ax_p=b$ and $Az=0$ for some $z\ne0$, then $x_p+tz$ is also a solution for every real $t$. In this problem, $\rank A<3$ and therefore $\dim\operatorname{im}A\le2<5$. The column space cannot contain every $b\in\R^5$, so inconsistent right-hand sides necessarily exist.
+\end{solution}
+
+\begin{problem}
+For any two real $n\times n$ matrices $A$ and $B$, there is no nonzero real scalar $\mu$ such that
+\[
+AB-BA=\mu I_n.
+\]
+\end{problem}
+\begin{solution}
+\textbf{True.} Suppose such a nonzero $\mu$ exists. Taking traces gives
+\[
+\operatorname{tr}(AB-BA)=\operatorname{tr}(\mu I_n)=n\mu.
+\]
+By the cyclic property of the trace, $\operatorname{tr}(AB)=\operatorname{tr}(BA)$. Hence the left-hand side is zero, and we obtain $0=n\mu$. Since $n\ge1$ and the scalars are real, this implies $\mu=0$, a contradiction.
+
+The trace of every matrix commutator $[A,B]=AB-BA$ is zero. This is a useful obstruction to certain matrix equations.
+\end{solution}
+
+\section{Written-Response Problems}
+\noindent The original examination labels these four questions 3 through 6. Their point values are retained below.
+
+\begin{problem}[Original Question 3; 15 points]
+Consider the following system of equations with real parameter $\lambda$:
+\[
+\begin{cases}
+\lambda x_1+x_2+x_3=\lambda-3,\\
+x_1+\lambda x_2+x_3=-2,\\
+x_1+x_2+\lambda x_3=-2.
+\end{cases}
+\]
+For which values of $\lambda$ does the system have a unique solution, no solution, or infinitely many solutions? Give the general solution whenever the system is consistent.
+\end{problem}
+\begin{solution}
+The augmented matrix is
+\[
+\left(\begin{array}{ccc|c}
+\lambda&1&1&\lambda-3\\1&\lambda&1&-2\\1&1&\lambda&-2
+\end{array}\right).
+\]
+Subtract the second equation from the first and the third equation from the second. Together with the unchanged third equation, this gives an equivalent system:
+\[
+\begin{cases}
+(\lambda-1)(x_1-x_2)=\lambda-1,\\
+(\lambda-1)(x_2-x_3)=0,\\
+x_1+x_2+\lambda x_3=-2.
+\end{cases}
+\]
+The values $\lambda=1$ and $\lambda=-2$ require special attention.
+
+\medskip\noindent\textbf{Case 1: $\lambda=1$.} All three original equations reduce to
+\[
+x_1+x_2+x_3=-2.
+\]
+There are two free variables, and therefore infinitely many solutions. Letting $x_2=s$ and $x_3=t$ gives
+\[
+\boxed{x=\begin{pmatrix}-2\\0\\0\end{pmatrix}+s\begin{pmatrix}-1\\1\\0\end{pmatrix}+t\begin{pmatrix}-1\\0\\1\end{pmatrix},\qquad s,t\in\R.}
+\]
+
+\medskip\noindent\textbf{Case 2: $\lambda\ne1$.} We may divide the first two equations in the transformed system by $\lambda-1$. This yields $x_1=x_2+1$ and $x_2=x_3$. Substitution into the remaining equation gives
+\[
+(\lambda+2)x_3=-3.
+\]
+If $\lambda=-2$, this becomes $0=-3$, a contradiction. Thus the system has no solution when $\boxed{\lambda=-2}$.
+
+If $\lambda\ne-2$, we obtain $x_2=x_3=-3/(\lambda+2)$ and $x_1=1-3/(\lambda+2)=(\lambda-1)/(\lambda+2)$. Therefore, for $\lambda\notin\{1,-2\}$, the system has the unique solution
+\[
+\boxed{x=\frac1{\lambda+2}\begin{pmatrix}\lambda-1\\-3\\-3\end{pmatrix}}.
+\]
+The complete classification is
+\[
+\boxed{\begin{array}{c|l}
+\lambda=1&\text{Infinitely many solutions}\\
+\lambda=-2&\text{No solution}\\
+\lambda\notin\{1,-2\}&\text{Unique solution}
+\end{array}}
+\]
+
+\medskip\noindent\textbf{Spectral interpretation.} The coefficient matrix is $(\lambda-1)I_3+ee^T$, where $e=(1,1,1)^T$. Its eigenvalues are $\lambda+2$ on $\operatorname{span}\{e\}$ and $\lambda-1$ on the two-dimensional orthogonal complement. Thus its determinant is $(\lambda+2)(\lambda-1)^2$, confirming the two exceptional parameter values. At $\lambda=-2$, the right-hand side is $(-5,-2,-2)^T$, whose entries do not sum to zero; it does not lie in the column space $e^\perp$.
+
+\emph{Editorial note.} The original solution uses $-1$ instead of $-2$ for the remaining right-hand side at $\lambda=1$, and it interchanges the first and third coordinates of the generic solution. It also omits the general solution at $\lambda=1$. These issues are corrected above.
+\end{solution}
+
+\begin{problem}[Original Question 4; 15 points]
+Evaluate the determinant
+\[
+\Delta=\begin{vmatrix}
+x_1-1&x_2&x_3&\cdots&x_n\\
+x_1&x_2-2&x_3&\cdots&x_n\\
+x_1&x_2&x_3-3&\cdots&x_n\\
+\vdots&\vdots&\vdots&\ddots&\vdots\\
+x_1&x_2&x_3&\cdots&x_n-n
+\end{vmatrix}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Method 1: Bordered determinant.} We follow the technique in the original solution. Introduce an additional first row and column to form the determinant
+\[
+\Delta=\begin{vmatrix}
+1&x_1&x_2&x_3&\cdots&x_n\\
+0&x_1-1&x_2&x_3&\cdots&x_n\\
+0&x_1&x_2-2&x_3&\cdots&x_n\\
+0&x_1&x_2&x_3-3&\cdots&x_n\\
+\vdots&\vdots&\vdots&\vdots&\ddots&\vdots\\
+0&x_1&x_2&x_3&\cdots&x_n-n
+\end{vmatrix}.
+\]
+The equality follows by expanding along the first column. Subtract the first row from all the remaining rows. Then
+\[
+\Delta=\begin{vmatrix}
+1&x_1&x_2&x_3&\cdots&x_n\\
+-1&-1&0&0&\cdots&0\\
+-1&0&-2&0&\cdots&0\\
+-1&0&0&-3&\cdots&0\\
+\vdots&\vdots&\vdots&\vdots&\ddots&\vdots\\
+-1&0&0&0&\cdots&-n
+\end{vmatrix}.
+\]
+To eliminate the entries $x_1,\ldots,x_n$ from the first row, perform the single row replacement
+\[
+R_1\longleftarrow R_1+\sum_{k=1}^n\frac{x_k}{k}R_{k+1}.
+\]
+The resulting first row is $(1-\sum_{k=1}^n x_k/k,0,\ldots,0)$. The matrix is now lower triangular. Taking the product of its diagonal entries gives
+\[
+\boxed{\Delta=(-1)^n n!\left(1-\sum_{k=1}^n\frac{x_k}{k}\right)}.
+\]
+
+\medskip\noindent\textbf{Method 2: Matrix determinant lemma.} The matrix inside the original determinant can be written as $-D+ex^T$, where
+\[
+D=\operatorname{diag}(1,2,\ldots,n),\qquad e=(1,1,\ldots,1)^T,\qquad x=(x_1,x_2,\ldots,x_n)^T.
+\]
+Notice that $ex^T$ repeats the row vector $x^T$ in every row. The matrix determinant lemma, which follows from Sylvester's determinant identity proved earlier, states that for invertible $M$,
+\[
+\det(M+uv^T)=\det M\,(1+v^TM^{-1}u).
+\]
+Here $M=-D$, $u=e$ and $v=x$. As $D^{-1}=\operatorname{diag}(1,1/2,\ldots,1/n)$, we find
+\begin{align*}
+\Delta&=\det(-D)\left(1-x^TD^{-1}e\right)\\
+&=(-1)^n n!\left(1-\sum_{k=1}^n\frac{x_k}{k}\right).
+\end{align*}
+This derivation makes clear that the determinant vanishes precisely when $\sum_{k=1}^n x_k/k=1$ (over the real or complex numbers).
+\end{solution}
+
+\begin{problem}[Original Question 5; 15 points]
+Let $P_3[x]$ denote the vector space of polynomials of degree at most three over a field of scalars $\mathbb F$ (for example, $\R$ or $\C$).
+\begin{enumerate}
+\item Prove that
+\[
+\mathcal S=\bigl(1,1+x,(1+x)^2,(1+x)^3\bigr)
+\]
+is a basis of $P_3[x]$.
+\item Find the transition matrix $T$ from $\mathcal S$ to the natural basis $\mathcal E=(1,x,x^2,x^3)$.
+\item Find the coordinates of the polynomial $p(x)=1+x+x^2+x^3$ with respect to $\mathcal S$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Basis property.} The dimension of $P_3[x]$ is four, so it suffices to show that the four given polynomials are linearly independent. Suppose
+\[
+c_0+c_1(1+x)+c_2(1+x)^2+c_3(1+x)^3=0.
+\]
+Expanding and collecting coefficients, we obtain
+\[
+(c_0+c_1+c_2+c_3)+(c_1+2c_2+3c_3)x+(c_2+3c_3)x^2+c_3x^3=0.
+\]
+The coefficients of a zero polynomial must all vanish. Therefore
+\[
+\begin{cases}
+c_0+c_1+c_2+c_3=0,\\
+c_1+2c_2+3c_3=0,\\
+c_2+3c_3=0,\\
+c_3=0.
+\end{cases}
+\]
+Back substitution yields $c_0=c_1=c_2=c_3=0$. Thus the four polynomials are independent and constitute a basis. Equivalently, they are polynomials of distinct degrees with nonzero leading coefficients, which immediately implies linear independence.
+
+\medskip\noindent\textbf{(2) Transition matrix.} Following the basis convention in the earlier chapters, $T$ is defined by $\mathcal E=\mathcal S T$. Set $y=1+x$, so $x=y-1$. Applying the binomial theorem,
+\begin{align*}
+1&=1,\\
+x&=-1+y,\\
+x^2&=1-2y+y^2,\\
+x^3&=-1+3y-3y^2+y^3.
+\end{align*}
+With respect to $\mathcal S=(1,y,y^2,y^3)$, the coordinate vectors of the four elements in $\mathcal E$ form the columns of
+\[
+\boxed{T=\begin{pmatrix}1&-1&1&-1\\0&1&-2&3\\0&0&1&-3\\0&0&0&1\end{pmatrix}}.
+\]
+For clarity, the reverse transition matrix is
+\[
+T^{-1}=\begin{pmatrix}1&1&1&1\\0&1&2&3\\0&0&1&3\\0&0&0&1\end{pmatrix},
+\]
+whose columns follow from expanding powers of $1+x$ in powers of $x$. In particular, coordinate vectors satisfy $[p]_{\mathcal S}=T[p]_{\mathcal E}$ and $[p]_{\mathcal E}=T^{-1}[p]_{\mathcal S}$.
+
+\medskip\noindent\textbf{(3) Coordinates.} In the natural basis, $p(x)=1+x+x^2+x^3$ has coordinate vector $(1,1,1,1)^T$. Multiplying by $T$ gives
+\[
+[p]_{\mathcal S}=\begin{pmatrix}1&-1&1&-1\\0&1&-2&3\\0&0&1&-3\\0&0&0&1\end{pmatrix}
+\begin{pmatrix}1\\1\\1\\1\end{pmatrix}=\boxed{\begin{pmatrix}0\\2\\-2\\1\end{pmatrix}}.
+\]
+Equivalently, $p(x)=2(1+x)-2(1+x)^2+(1+x)^3$.
+
+\emph{Remark.} The transition matrices here have binomial coefficients as entries, with alternating signs in $T$. They are finite Pascal-type matrices representing the change of variable $y=1+x$.
+
+\emph{Editorial note.} The source has a typographical error in the first element of the natural basis, which should be $1$, as used in its solution and above.
+\end{solution}
+
+\begin{problem}[Original Question 6; 10 points]
+Let $A$ be an $n\times n$ matrix and let $I_n$ be the identity matrix.
+\begin{enumerate}
+\item If $A^2=A$, prove that $\rank A+\rank(I_n-A)=n$.
+\item Conversely, if $\rank A+\rank(I_n-A)=n$, prove that $A^2=A$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Method 1: A block-matrix identity.} This is the approach used in the original text. Write $B=I_n-A$, so $A+B=I_n$, and consider the block-diagonal matrix
+\[
+H=\begin{pmatrix}A&0\\0&B\end{pmatrix}.
+\]
+Its rank is $\rank A+\rank B$. We now perform elementary block operations without making any assumption about $A^2$:
+\[
+\begin{pmatrix}A&0\\0&B\end{pmatrix}
+\longrightarrow\begin{pmatrix}A&B\\0&B\end{pmatrix}
+\longrightarrow\begin{pmatrix}I_n&B\\B&B\end{pmatrix}
+\longrightarrow\begin{pmatrix}I_n&B\\0&B-B^2\end{pmatrix}
+\longrightarrow\begin{pmatrix}I_n&0\\0&B-B^2\end{pmatrix}.
+\]
+The first step adds the second block row to the first. The second adds the second block column to the first. The third subtracts $B$ times the first block row from the second. The final step subtracts the first block column multiplied on the right by $B$ from the second block column.
+
+All four operations preserve rank. Since
+\[
+B-B^2=(I_n-A)-(I_n-A)^2=A-A^2,
+\]
+we obtain the stronger identity
+\[
+\boxed{\rank A+\rank(I_n-A)=n+\rank(A-A^2)}.
+\]
+
+\medskip\noindent\textbf{(1) Forward implication.} If $A^2=A$, then $A-A^2=0$, so the identity gives $\rank A+\rank(I_n-A)=n$.
+
+\medskip\noindent\textbf{(2) Reverse implication.} Conversely, if $\rank A+\rank(I_n-A)=n$, the identity forces $\rank(A-A^2)=0$. The only rank-zero matrix is the zero matrix. Thus $A-A^2=0$, or $A^2=A$.
+
+\medskip\noindent\textbf{Method 2: A subspace argument.} For an arbitrary $A$, each vector $x$ can be expressed as
+\[
+x=Ax+(I_n-A)x.
+\]
+Therefore $\operatorname{im}A+\operatorname{im}(I_n-A)=\mathbb F^n$. The dimension formula for the sum of two subspaces gives
+\[
+\rank A+\rank(I_n-A)=n+\dim\bigl(\operatorname{im}A\cap\operatorname{im}(I_n-A)\bigr).
+\]
+If $A^2=A$, then $A(I_n-A)=0$. For every $y$ in the intersection of the two images, there are vectors $u,v$ such that $y=Au=(I_n-A)v$. It follows that $Ay=A^2u=Au=y$, but also $Ay=A(I_n-A)v=0$. Hence $y=0$. The intersection is trivial, so the rank sum is $n$.
+
+Conversely, suppose the rank sum equals $n$. Then the two images have trivial intersection. For any $x$, the vector
+\[
+A(I_n-A)x=(I_n-A)Ax
+\]
+belongs to both images, and thus must be zero. Therefore $A(I_n-A)=0$, giving $A^2=A$.
+
+\medskip\noindent\textbf{Geometric interpretation.} A matrix satisfying $A^2=A$ is called \emph{idempotent}. It represents a projection onto its image along its kernel, not necessarily an orthogonal projection. In this case,
+\[
+\operatorname{im}(I_n-A)=\ker A,\qquad
+\mathbb F^n=\operatorname{im}A\oplus\ker A.
+\]
+Indeed, $A(I_n-A)=0$ implies the first inclusion, and if $Ax=0$ then $(I_n-A)x=x$, which proves the reverse inclusion. The two complementary projections have ranks that sum to the ambient dimension, exactly as the theorem asserts.
+\end{solution}

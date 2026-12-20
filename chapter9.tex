@@ -1,0 +1,423 @@
+% !TeX root = main.tex
+\chapter{Problem Set 9}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let $A=(\alpha_1\ \alpha_2\ \beta_1)$ and $B=(\alpha_1\ \alpha_2\ \beta_2)$, where all four vectors belong to $\R^3$. If $\det A=1$ and $\det(A-2B)=-2$, find $\det B$.
+\end{problem}
+\begin{solution}
+The first two columns of $A$ and $B$ coincide. Hence
+\[
+A-2B=(-\alpha_1\ \ -\alpha_2\ \ \beta_1-2\beta_2).
+\]
+By the multilinearity of the determinant in its columns,
+\begin{align*}
+\det(A-2B)&=(-1)^2\det(\alpha_1,\alpha_2,\beta_1-2\beta_2)\\
+&=\det(\alpha_1,\alpha_2,\beta_1)-2\det(\alpha_1,\alpha_2,\beta_2)\\
+&=\det A-2\det B.
+\end{align*}
+Substituting $\det(A-2B)=-2$ and $\det A=1$ gives $-2=1-2\det B$. Therefore $\boxed{\det B=\frac32}$.
+
+The equality $\det(A-2B)=\det A-2\det B$ is valid here because the first two columns coincide and their common scaling contributes the factor $(-1)^2=1$. It is not a general linearity property of the determinant as a function of a whole matrix.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&1&1&1\\1&2&3&4\end{pmatrix}.
+\]
+Find the rank of $A^TA$.
+\end{problem}
+\begin{solution}
+The two rows of $A$ are linearly independent, so $\rank A=2$. Recall the identity established in Problem Set 4:
+\[
+\rank(A^TA)=\rank A
+\]
+for every real matrix $A$. Indeed, $Ax=0$ implies $A^TAx=0$, and the converse follows from
+\[
+A^TAx=0\quad\Longrightarrow\quad x^TA^TAx=\|Ax\|_2^2=0\quad\Longrightarrow\quad Ax=0.
+\]
+Thus $\ker(A^TA)=\ker A$. Rank--nullity gives $\boxed{\rank(A^TA)=2}$.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a $4\times4$ matrix of rank two and let $A^*=\adj A$ be its adjugate. Find the dimension of the solution space of the homogeneous system $A^*x=0$.
+\end{problem}
+\begin{solution}
+Each entry of $A^*$ is a signed $3\times3$ minor of $A$. Because $\rank A=2$, every minor of order three must vanish. Therefore $A^*=0_{4\times4}$, and every $x\in\R^4$ satisfies $A^*x=0$. Hence
+\[
+\boxed{\dim\ker A^*=4}.
+\]
+More generally, for an $n\times n$ matrix with $n\ge2$, the rank of its adjugate is
+\[
+\rank(\adj A)=\begin{cases}
+n,&\rank A=n,\\
+1,&\rank A=n-1,\\
+0,&\rank A<n-1.
+\end{cases}
+\]
+This theorem was proved in Problem Set 5. In the middle case, the adjugate is nonzero because some minor of order $n-1$ is nonzero, but its image lies in the one-dimensional kernel of $A$ by $A\adj A=0$.
+
+\emph{Editorial note.} The middle case of the general formula is printed incorrectly in the source as $\rank(\adj A)=n-1$; the correct value is $1$. The numerical answer to the present problem remains four.
+\end{solution}
+
+\medskip\noindent\textit{Source note: The original document skips fill-in question 4 and proceeds directly to question 5. No statement or solution of the missing question is supplied. We retain the surviving problems without inventing an additional one.}
+
+\begin{problem}[Original Question 5]
+Let
+\[
+A(x)=\begin{pmatrix}2x&x&1&2\\1&x&3&-1\\1&1&x&2\\x&1&2&x\end{pmatrix},\qquad f(x)=\det A(x).
+\]
+Find the coefficient of $x^3$ in $f(x)$.
+\end{problem}
+\begin{solution}
+\textbf{Method 1: The Leibniz formula.} Recall that
+\[
+f(x)=\sum_{\sigma\in S_4}\operatorname{sgn}(\sigma)\prod_{i=1}^4 a_{i,\sigma(i)}(x).
+\]
+A contribution to the coefficient of $x^3$ must select exactly three entries containing $x$ and one constant entry, with one selected entry from each row and each column.
+
+The only permutations $(\sigma(1),\sigma(2),\sigma(3),\sigma(4))$ satisfying this condition are listed below:
+\[
+\begin{array}{c|c|c|c}
+\text{Permutation}&\text{Inversions}&\text{Product}&\text{Signed term}\\ \hline
+(2,1,3,4)&1&x^3&-x^3\\
+(2,4,3,1)&4&-x^3&-x^3\\
+(4,2,3,1)&5&2x^3&-2x^3
+\end{array}
+\]
+To see why the list is exhaustive, note that the only variable entries in rows two and three are in columns two and three, respectively. If both are selected, row one must use column four as its constant entry and row four must use column one for its variable entry. If row two is the constant row, the possible variable-column assignments yield the first two listed permutations. If row three or row four is the constant row, there is a conflict between the columns needed for the other three variable entries. Therefore no other product contributes to degree three.
+
+Adding the three contributions gives the desired coefficient $\boxed{-4}$.
+
+\medskip\noindent\textbf{Method 2: Polynomial matrix factorization.} Write $A(x)=xM+N$, where
+\[
+M=\begin{pmatrix}2&1&0&0\\0&1&0&0\\0&0&1&0\\1&0&0&1\end{pmatrix},\qquad N=\begin{pmatrix}0&0&1&2\\1&0&3&-1\\1&1&0&2\\0&1&2&0\end{pmatrix}.
+\]
+Since $\det M=2$, the matrix $M$ is invertible, and
+\[
+f(x)=\det M\det(xI_4+M^{-1}N).
+\]
+For a $4\times4$ matrix $K$, the coefficient of $x^3$ in $\det(xI_4+K)$ is $\operatorname{tr}(K)$: in the determinant expansion, the terms of degree three choose three diagonal factors $x$ and one remaining diagonal entry of $K$. Thus the desired coefficient is $\det M\operatorname{tr}(M^{-1}N)$.
+
+Solving for the four required diagonal entries of $M^{-1}N$ gives $-1/2,0,0,-3/2$, respectively. Thus
+\[
+\det M\operatorname{tr}(M^{-1}N)=2(-2)=\boxed{-4},
+\]
+confirming the first method. In fact, direct expansion gives $f(x)=2x^4-4x^3-14x^2+28x-13$.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+If the homogeneous system $Ax=0$ corresponding to a nonhomogeneous system $Ax=b$ has only the zero solution, then $Ax=b$ has a unique solution.
+\end{problem}
+\begin{solution}
+\textbf{False.} Take
+\[
+A=\begin{pmatrix}1\\1\end{pmatrix},\qquad b=\begin{pmatrix}1\\2\end{pmatrix}.
+\]
+The homogeneous equations reduce to $x=0$, so $\ker A=\{0\}$. The nonhomogeneous equations require both $x=1$ and $x=2$, which is impossible.
+
+The condition $\ker A=\{0\}$ guarantees \emph{at most one} solution, not existence. Indeed, if $Ax_1=Ax_2=b$, then $A(x_1-x_2)=0$, so $x_1=x_2$. A unique solution is guaranteed only when the system is also consistent, that is, when $b\in\operatorname{im}A$. For a square matrix, trivial kernel implies invertibility and hence both existence and uniqueness for every $b$.
+\end{solution}
+
+\begin{problem}
+If both products $AB$ and $BA$ are defined, then $\det(AB)=\det(BA)$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Take $A=\begin{pmatrix}0&1\end{pmatrix}$ and $B=\begin{pmatrix}0\\1\end{pmatrix}$. Then
+\[
+AB=(1),\qquad BA=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+\]
+Both products are square matrices, but
+\[
+\det(AB)=1,\qquad \det(BA)=0.
+\]
+The assertion is true when $A$ and $B$ are square matrices of the same order, by determinant multiplicativity. In general, Sylvester's determinant identity instead states $\det(I_m+AB)=\det(I_n+BA)$ for compatible rectangular matrices $A\in\R^{m\times n}$ and $B\in\R^{n\times m}$.
+\end{solution}
+
+\begin{problem}
+If the vector system $\beta_1,\ldots,\beta_m$ can be expressed in terms of the vector system $\alpha_1,\ldots,\alpha_s$, then $\beta_1,\ldots,\beta_m$ are linearly dependent.
+\end{problem}
+\begin{solution}
+\textbf{False.} For a counterexample, choose $m=s=1$ and $\alpha_1=\beta_1=1$ in the vector space $\R$. The vector $\beta_1$ is a linear combination of $\alpha_1$, but the system consisting of the single nonzero vector $\beta_1$ is independent.
+
+What the hypothesis actually guarantees is
+\[
+\operatorname{span}\{\beta_1,\ldots,\beta_m\}\subseteq\operatorname{span}\{\alpha_1,\ldots,\alpha_s\}.
+\]
+Thus the rank of the $\beta$-system cannot exceed that of the $\alpha$-system. To conclude that the $\beta$-system is dependent, it would suffice additionally to assume $m>\rank(\alpha_1,\ldots,\alpha_s)$.
+\end{solution}
+
+\begin{problem}
+Let $\R^{n\times n}$ be the vector space of all real $n\times n$ matrices. Let $W$ be the set of all such matrices with trace zero. Then $W$ is a linear subspace of $\R^{n\times n}$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Since $\operatorname{tr}(0)=0$, we have $0\in W$. For arbitrary $A,B\in W$ and $\lambda,\mu\in\R$, linearity of the trace gives
+\[
+\operatorname{tr}(\lambda A+\mu B)=\lambda\operatorname{tr}(A)+\mu\operatorname{tr}(B)=0.
+\]
+Thus $\lambda A+\mu B\in W$, proving that $W$ is a linear subspace.
+
+Equivalently, the trace defines a linear functional
+\[
+\operatorname{tr}:\R^{n\times n}\longrightarrow\R,
+\]
+and $W=\ker(\operatorname{tr})$. Since $\operatorname{tr}(E_{11})=1$, the functional has rank one, so rank--nullity gives $\dim W=n^2-1$.
+
+For $n\ge2$, one explicit basis is
+\[
+\{E_{ij}:i\ne j\}\ \cup\ \{E_{ii}-E_{nn}:1\le i<n\},
+\]
+where $E_{ij}$ denotes the standard matrix unit. The off-diagonal units account for $n(n-1)$ independent entries, and the $n-1$ diagonal differences impose the single trace-zero constraint. This contrasts with the set of singular matrices, which is generally not closed under addition.
+\end{solution}
+
+\section{Written-Response Problems}
+\noindent The original examination labels these four questions 3 through 6.
+
+\begin{problem}[Original Question 3]
+Let $A$ be the $n\times n$ upper bidiagonal matrix
+\[
+A=\begin{pmatrix}
+1&\tfrac12&0&\cdots&0\\0&1&\tfrac12&\ddots&\vdots\\0&0&\ddots&\ddots&0\\\vdots&\vdots&\ddots&1&\tfrac12\\0&0&\cdots&0&1
+\end{pmatrix}.
+\]
+Find $A^{-1}$.
+\end{problem}
+\begin{solution}
+Write $A=I_n+J$, where $J$ is strictly upper triangular, with entries $1/2$ on the first superdiagonal and zeros elsewhere. Since a strictly upper triangular $n\times n$ matrix is nilpotent, $J^n=0$.
+
+Instead of performing Gauss--Jordan elimination, we use a finite matrix geometric series. Let
+\[
+S=I_n-J+J^2-J^3+\cdots+(-1)^{n-1}J^{n-1}.
+\]
+Because all powers of $J$ commute,
+\[
+(I_n+J)S=I_n+(-1)^{n-1}J^n=I_n,
+\]
+and likewise $S(I_n+J)=I_n$. Therefore
+\[
+\boxed{A^{-1}=I_n-J+J^2-\cdots+(-1)^{n-1}J^{n-1}}.
+\]
+To write this expression entrywise, observe that for $0\le k<n$, the only nonzero entries of $J^k$ lie on the $k$th superdiagonal and equal $2^{-k}$ (with $J^0=I_n$). Hence
+\[
+\boxed{(A^{-1})_{ij}=\begin{cases}
+(-\tfrac12)^{j-i},&j\ge i,\\0,&j<i.
+\end{cases}}
+\]
+For $n\ge2$, this has the pattern
+\[
+A^{-1}=\begin{pmatrix}
+1&-\tfrac12&\tfrac14&\cdots&(-\tfrac12)^{n-1}\\
+0&1&-\tfrac12&\cdots&(-\tfrac12)^{n-2}\\
+0&0&1&\ddots&\vdots\\
+\vdots&\vdots&\ddots&\ddots&-\tfrac12\\
+0&0&\cdots&0&1
+\end{pmatrix}.
+\]
+The general entry formula also covers $n=1$.
+
+\medskip\noindent\textbf{General principle.} For any nilpotent matrix $N$ with $N^k=0$, the matrix $I+N$ is invertible and
+\[
+(I+N)^{-1}=\sum_{j=0}^{k-1}(-N)^j.
+\]
+This is an exact finite identity, rather than an approximation requiring convergence of an infinite series.
+
+\emph{Editorial note.} In the source, the intermediate product is written as $I-J^n$ without accounting for the parity of $n$. The correct product is $I+(-1)^{n-1}J^n$; since $J^n=0$, both expressions reduce to $I$ in this problem.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let
+\[
+\alpha_1=\begin{pmatrix}a\\2\\0\end{pmatrix},\qquad
+\alpha_2=\begin{pmatrix}-2\\1\\5\end{pmatrix},\qquad
+\alpha_3=\begin{pmatrix}-1\\1\\4\end{pmatrix},\qquad
+\beta=\begin{pmatrix}1\\0\\b\end{pmatrix}.
+\]
+Determine the conditions on the real parameters $a,b$ under which:
+\begin{enumerate}
+\item $\beta$ can be represented as a linear combination of $\alpha_1,\alpha_2,\alpha_3$ uniquely.
+\item $\beta$ cannot be represented as a linear combination of these vectors.
+\item $\beta$ can be represented as a linear combination of these vectors, but not uniquely. In this case, find all possible representations.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Seek coefficients $x_1,x_2,x_3$ satisfying
+\[
+x_1\alpha_1+x_2\alpha_2+x_3\alpha_3=\beta.
+\]
+The corresponding linear system is
+\[
+\begin{cases}
+a x_1-2x_2-x_3=1,\\
+2x_1+x_2+x_3=0,\\
+5x_2+4x_3=b.
+\end{cases}
+\]
+Subtract four times the second equation from the third to obtain $x_2=8x_1+b$. Substitution into the second then gives $x_3=-10x_1-b$. Finally, the first equation becomes
+\[
+a x_1-2(8x_1+b)-(-10x_1-b)=1,
+\]
+that is,
+\[
+\boxed{(a-6)x_1=b+1}.
+\]
+We may now classify all possible cases.
+
+\medskip\noindent\textbf{(1) Unique representation.} If $a\ne6$, the transformed equation determines $x_1$ uniquely, and then $x_2,x_3$ are uniquely determined. Explicitly,
+\[
+x_1=\frac{b+1}{a-6},\qquad x_2=\frac{(a+2)b+8}{a-6},\qquad x_3=-\frac{(a+4)b+10}{a-6}.
+\]
+Hence the representation is unique for arbitrary $b$ precisely when $\boxed{a\ne6}$.
+
+\medskip\noindent\textbf{(2) No representation.} When $a=6$, the transformed equation becomes $0=b+1$. If $b\ne-1$, it is inconsistent. Therefore no representation exists precisely when $\boxed{a=6,\ b\ne-1}$.
+
+\medskip\noindent\textbf{(3) Infinitely many representations.} If $a=6$ and $b=-1$, the transformed equation is an identity $0=0$. Let $x_1=t$ be free. Then $x_2=8t-1$ and $x_3=1-10t$. Thus
+\[
+\boxed{\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+=\begin{pmatrix}0\\-1\\1\end{pmatrix}+t\begin{pmatrix}1\\8\\-10\end{pmatrix},\qquad t\in\R.}
+\]
+Equivalently, all the representations of $\beta$ have the form
+\[
+\boxed{\beta=t\alpha_1+(8t-1)\alpha_2+(1-10t)\alpha_3,\qquad t\in\R,}
+\]
+where the case conditions are $\boxed{a=6,\ b=-1}$.
+
+\medskip\noindent\textbf{Geometric explanation.} The coefficient matrix $C=(\alpha_1\ \alpha_2\ \alpha_3)$ has determinant $6-a$. If $a\ne6$, its columns form a basis of $\R^3$. If $a=6$, the columns span a two-dimensional plane: the last two columns are independent and $\alpha_1+8\alpha_2-10\alpha_3=0$. A normal vector to the plane is $(1,-3,1)^T$, as can be verified by taking its dot product with each column. Thus the plane is $x-3y+z=0$. The vector $\beta=(1,0,b)^T$ lies in this plane exactly when $1+b=0$, confirming the consistency condition.
+
+\emph{Editorial note.} The source gives the correct condition for no representation, but mistakenly repeats $b\ne-1$ for part (3), where $b=-1$ is required. It also does not supply the requested general representation; the complete affine family is derived above.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+In the real vector space $\R^{2\times2}$, consider the ordered vector system $\mathcal A=(A_1,A_2,A_3,A_4)$, where
+\[
+A_1=\begin{pmatrix}5&0\\0&0\end{pmatrix},\quad
+A_2=\begin{pmatrix}2&1\\0&0\end{pmatrix},\quad
+A_3=\begin{pmatrix}0&0\\8&5\end{pmatrix},\quad
+A_4=\begin{pmatrix}0&0\\3&2\end{pmatrix}.
+\]
+\begin{enumerate}
+\item Prove that these matrices form a basis of $\R^{2\times2}$.
+\item Given the second ordered basis $\mathcal B=(B_1,B_2,B_3,B_4)$, where
+\[
+B_1=\begin{pmatrix}9&0\\0&0\end{pmatrix},\quad
+B_2=\begin{pmatrix}0&2\\0&0\end{pmatrix},\quad
+B_3=\begin{pmatrix}0&1\\2&0\end{pmatrix},\quad
+B_4=\begin{pmatrix}1&0\\1&1\end{pmatrix},
+\]
+find the transition matrix from $\mathcal A$ to $\mathcal B$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Basis property.} Let $\mathcal E=(E_{11},E_{12},E_{21},E_{22})$ be the natural ordered basis of $\R^{2\times2}$. The coordinate vectors of $A_1,A_2,A_3,A_4$ in this basis are the columns of
+\[
+M=\begin{pmatrix}5&2&0&0\\0&1&0&0\\0&0&8&3\\0&0&5&2\end{pmatrix}
+=\begin{pmatrix}M_1&0\\0&M_2\end{pmatrix},
+\]
+where
+\[
+M_1=\begin{pmatrix}5&2\\0&1\end{pmatrix},\qquad M_2=\begin{pmatrix}8&3\\5&2\end{pmatrix}.
+\]
+The matrix $M$ is block diagonal. Since $\det M_1=5$ and $\det M_2=16-15=1$, we have $\det M=5\ne0$. Consequently, the four coordinate vectors are linearly independent. Because $\dim\R^{2\times2}=4$, the four matrices in $\mathcal A$ form a basis.
+
+\medskip\noindent\textbf{(2) Change of basis.} Similarly, the natural coordinates of the elements of $\mathcal B$ form the columns of
+\[
+N=\begin{pmatrix}9&0&0&1\\0&2&1&0\\0&0&2&1\\0&0&0&1\end{pmatrix}.
+\]
+This matrix is upper triangular with nonzero diagonal entries, so it is invertible, confirming that $\mathcal B$ is also a basis.
+
+Following our convention, $\mathcal A=\mathcal E M$ and $\mathcal B=\mathcal E N$. The desired matrix $T$ satisfies $\mathcal B=\mathcal A T$. Consequently,
+\[
+\mathcal E N=\mathcal E MT\quad\Longrightarrow\quad MT=N\quad\Longrightarrow\quad T=M^{-1}N.
+\]
+Using the block-diagonal structure of $M$, we can invert each diagonal block separately:
+\[
+M^{-1}=\begin{pmatrix}\tfrac15&-\tfrac25&0&0\\0&1&0&0\\0&0&2&-3\\0&0&-5&8\end{pmatrix}.
+\]
+Therefore
+\[
+\boxed{T=M^{-1}N=\begin{pmatrix}\tfrac95&-\tfrac45&-\tfrac25&\tfrac15\\0&2&1&0\\0&0&4&-1\\0&0&-10&3\end{pmatrix}}.
+\]
+Every column of $T$ specifies the coordinates of a vector in the new ordered basis $\mathcal B$ with respect to the old ordered basis $\mathcal A$. Thus $[X]_{\mathcal A}=T[X]_{\mathcal B}$, while $[X]_{\mathcal B}=T^{-1}[X]_{\mathcal A}$.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $\mathbb F$ be a field of numbers (in particular, of characteristic zero). Suppose $A\in\mathbb F^{n\times n}$ satisfies $A^2=I_n$.
+\begin{enumerate}
+\item Prove that $\rank(A+I_n)+\rank(A-I_n)=n$.
+\item Define
+\[
+W_+=\{x\in\mathbb F^n:Ax=x\},\qquad W_-=\{x\in\mathbb F^n:Ax=-x\}.
+\]
+Prove that $W_+$ and $W_-$ are linear subspaces of $\mathbb F^n$, and that the union of any basis of $W_+$ with any basis of $W_-$ forms a basis of $\mathbb F^n$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Rank identity.} Since $A^2=I_n$,
+\[
+(A+I_n)(A-I_n)=A^2-I_n=0.
+\]
+Applying Sylvester's rank inequality to the product gives
+\[
+\rank(A+I_n)+\rank(A-I_n)\le n+\rank(0)=n.
+\]
+On the other hand, subadditivity of rank and the identity $(A+I_n)-(A-I_n)=2I_n$ imply
+\[
+\rank(A+I_n)+\rank(A-I_n)\ge\rank(2I_n)=n.
+\]
+The last equality uses the fact that $2\ne0$ in $\mathbb F$. Combining both inequalities yields
+\[
+\boxed{\rank(A+I_n)+\rank(A-I_n)=n}.
+\]
+
+\medskip\noindent\textbf{(2) Subspaces and direct sum.} Observe that
+\[
+W_+=\ker(A-I_n),\qquad W_-=\ker(A+I_n).
+\]
+Each is the kernel of a linear map, so each is a vector subspace. Rank--nullity and part (1) give
+\begin{align*}
+\dim W_++\dim W_-&=2n-\rank(A-I_n)-\rank(A+I_n)\\
+&=n.
+\end{align*}
+If $x\in W_+\cap W_-$, then $Ax=x$ and $Ax=-x$. Thus $2x=0$, so $x=0$. Therefore $W_+\cap W_-=\{0\}$. Using the dimension formula yields
+\[
+\dim(W_++W_-)=\dim W_++\dim W_-=n.
+\]
+As a consequence,
+\[
+\boxed{\mathbb F^n=W_+\oplus W_-}.
+\]
+
+Let $\{u_1,\ldots,u_r\}$ be any basis of $W_+$ and $\{v_1,\ldots,v_{n-r}\}$ be any basis of $W_-$. Their union spans $\mathbb F^n$. To prove independence directly, suppose
+\[
+\sum_{i=1}^r c_i u_i+\sum_{j=1}^{n-r}d_j v_j=0.
+\]
+Applying $A$ to this equation and using its action on the two eigenspaces gives
+\[
+\sum_{i=1}^r c_i u_i-\sum_{j=1}^{n-r}d_j v_j=0.
+\]
+Adding and subtracting the equations yields $\sum_i c_i u_i=0$ and $\sum_j d_j v_j=0$. Independence of the two original bases forces all coefficients to be zero. Hence their union is a basis of $\mathbb F^n$.
+
+\medskip\noindent\textbf{Alternative constructive argument: Spectral projectors.} Define
+\[
+P_+=\frac12(I_n+A),\qquad P_-=\frac12(I_n-A).
+\]
+The equation $A^2=I_n$ implies
+\[
+P_+^2=P_+,\qquad P_-^2=P_-,\qquad P_+P_-=P_-P_+=0,\qquad P_++P_-=I_n.
+\]
+Moreover, $AP_+=P_+$ and $AP_-=-P_-$. Thus for every $x\in\mathbb F^n$,
+\[
+x=P_+x+P_-x=\frac{x+Ax}{2}+\frac{x-Ax}{2},
+\]
+where the first summand belongs to $W_+$ and the second to $W_-$. This gives an explicit and unique decomposition into the two eigenspaces. The ranks of $P_+$ and $P_-$ equal their image dimensions, yielding the rank identity of part (1) as well.
+
+\medskip\noindent\textbf{Spectral interpretation.} A matrix with $A^2=I_n$ is called an involution. In the combined eigenbasis just constructed, its matrix becomes
+\[
+\boxed{S^{-1}AS=\begin{pmatrix}I_r&0\\0&-I_{n-r}\end{pmatrix}},
+\]
+where the columns of $S$ are the basis vectors and $r=\dim W_+$. Thus $A$ is diagonalizable with eigenvalues belonging to $\{1,-1\}$. Equivalently, its minimal polynomial divides $(t-1)(t+1)$, which has distinct roots over a field of characteristic other than two.
+
+\emph{Editorial note.} The original remark incorrectly describes the diagonal form as $\operatorname{diag}(I_r,0)$, which is the typical form for an idempotent matrix. For an involution, the second diagonal block is $-I_{n-r}$, as shown above.
+\end{solution}

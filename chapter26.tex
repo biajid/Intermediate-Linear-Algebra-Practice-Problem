@@ -1,0 +1,963 @@
+% !TeX root = main.tex
+\chapter{Problem Set 26}
+\label{chap:math214-w09-final}
+
+\noindent\textit{Source: Math 214 W09 --- Final Exam (Paper Version),
+by Michael Cap Khoury.\\
+Source file: \texttt{214W09-Final.pdf}. The original
+problems and point values are retained, with detailed worked
+solutions for practice.}
+
+\section{Final Examination}
+
+In the original 110-minute examination, students were asked
+to complete eight of the nine written problems, each worth
+15 points, together with ten true-or-false questions, each
+worth two points. Here we solve all nine written problems
+so that the reader can practice every topic.
+
+\begin{problem}
+\textit{(15 points)} Consider the matrix
+\[
+A=\begin{pmatrix}
+1&-2&1\\
+0&3&0\\
+0&2&2
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Compute the characteristic polynomial of $A$.
+\item[(b)] Find the eigenvalues of $A$.
+\item[(c)] Find an invertible matrix $S$ and a diagonal
+matrix $D$ such that $A=SDS^{-1}$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} We use the convention that the characteristic
+polynomial of an $n\times n$ matrix is
+\[
+p_A(\lambda)=\det(\lambda I-A).
+\]
+For the given matrix,
+\begin{align*}
+p_A(\lambda)
+&=\begin{vmatrix}
+\lambda-1&2&-1\\
+0&\lambda-3&0\\
+0&-2&\lambda-2
+\end{vmatrix}\\
+&=(\lambda-1)
+\begin{vmatrix}\lambda-3&0\\-2&\lambda-2\end{vmatrix}\\
+&=(\lambda-1)(\lambda-3)(\lambda-2).
+\end{align*}
+Hence,
+\[
+\boxed{p_A(\lambda)=(\lambda-1)(\lambda-2)(\lambda-3)
+=\lambda^3-6\lambda^2+11\lambda-6.}
+\]
+
+\textbf{(b)} The eigenvalues are the roots of the
+characteristic polynomial:
+\[
+\boxed{\lambda_1=1,\qquad\lambda_2=2,\qquad\lambda_3=3.}
+\]
+Since $A$ is a $3\times3$ matrix with three distinct
+eigenvalues, it has three linearly independent eigenvectors
+and is therefore diagonalizable.
+
+\textbf{(c)} We find an eigenvector for each eigenvalue
+by solving $(A-\lambda I)v=0$.
+
+For $\lambda_1=1$,
+\[
+A-I=\begin{pmatrix}0&-2&1\\0&2&0\\0&2&1\end{pmatrix}.
+\]
+Writing $v=(x,y,z)^T$, the second equation gives $y=0$,
+and the first then gives $z=0$. The variable $x$ is free,
+so we may choose
+\[
+v_1=\begin{pmatrix}1\\0\\0\end{pmatrix}.
+\]
+
+For $\lambda_2=2$,
+\[
+A-2I=\begin{pmatrix}-1&-2&1\\0&1&0\\0&2&0\end{pmatrix}.
+\]
+The second equation gives $y=0$, and the first gives
+$-x+z=0$. Taking $x=z=1$, we obtain
+\[
+v_2=\begin{pmatrix}1\\0\\1\end{pmatrix}.
+\]
+
+For $\lambda_3=3$,
+\[
+A-3I=\begin{pmatrix}-2&-2&1\\0&0&0\\0&2&-1\end{pmatrix}.
+\]
+The third equation gives $z=2y$. Substituting into
+the first equation gives $-2x=0$, so $x=0$.
+Taking $y=1$, we obtain
+\[
+v_3=\begin{pmatrix}0\\1\\2\end{pmatrix}.
+\]
+
+Now place the eigenvectors in the columns of $S$,
+and put their corresponding eigenvalues in the same
+order on the diagonal of $D$:
+\[
+\boxed{
+S=\begin{pmatrix}
+1&1&0\\
+0&0&1\\
+0&1&2
+\end{pmatrix},
+\qquad
+D=\begin{pmatrix}
+1&0&0\\
+0&2&0\\
+0&0&3
+\end{pmatrix}.
+}
+\]
+Since $Av_i=\lambda_i v_i$ for each $i$, we have
+\[
+AS=\begin{pmatrix}Av_1&Av_2&Av_3\end{pmatrix}
+=\begin{pmatrix}\lambda_1v_1&\lambda_2v_2&\lambda_3v_3\end{pmatrix}
+=SD.
+\]
+Moreover, $\det(S)=-1\neq0$, so $S$ is invertible.
+Multiplying $AS=SD$ by $S^{-1}$ on the right gives
+\[
+\boxed{A=SDS^{-1}.}
+\]
+Notice that we did not need to calculate $S^{-1}$.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Write down a $3\times3$ matrix that
+is not similar to any diagonal matrix. Explain why
+your matrix is not diagonalizable.
+\end{problem}
+\begin{solution}
+Consider the matrix
+\[
+\boxed{
+A=\begin{pmatrix}
+0&1&0\\
+0&0&1\\
+0&0&0
+\end{pmatrix}.
+}
+\]
+Since $A$ is upper triangular, its eigenvalues are precisely
+its diagonal entries. Thus its only eigenvalue is zero,
+with algebraic multiplicity three.
+
+If $A$ were diagonalizable, there would exist an invertible
+matrix $S$ and a diagonal matrix $D$ such that $A=SDS^{-1}$.
+Since similar matrices have the same eigenvalues, every
+diagonal entry of $D$ would have to be zero. Consequently
+$D=0$ and
+\[
+A=S0S^{-1}=0,
+\]
+contradicting the fact that $A$ is a nonzero matrix.
+
+We can also see this directly by examining the eigenspace
+associated with the eigenvalue zero. Solving $Av=0$,
+\[
+\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=\begin{pmatrix}y\\z\\0\end{pmatrix}
+=\begin{pmatrix}0\\0\\0\end{pmatrix}
+\]
+gives $y=z=0$, with $x$ free. Hence
+\[
+\ker(A)=\operatorname{span}\left\{
+\begin{pmatrix}1\\0\\0\end{pmatrix}\right\}.
+\]
+The geometric multiplicity of the eigenvalue zero is
+one, although its algebraic multiplicity is three.
+There cannot be a basis of three eigenvectors. Thus
+$A$ is not diagonalizable, even over $\C$.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Compute the inverse of the following
+matrix, where $\mu$ is a real parameter:
+\[
+A=\begin{pmatrix}
+2&1&1+\mu\\
+5&3&1\\
+3&2&1-\mu
+\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+We first check whether the matrix is invertible for
+every value of $\mu$. Expanding along the first row,
+\begin{align*}
+\det(A)
+&=2\bigl[3(1-\mu)-2\bigr]
+-\bigl[5(1-\mu)-3\bigr]
++(1+\mu)(10-9)\\
+&=2(1-3\mu)-(2-5\mu)+(1+\mu)\\
+&=1.
+\end{align*}
+Thus the determinant is independent of $\mu$, and the
+matrix is invertible for every real value of the parameter.
+
+We use Gauss--Jordan elimination. Augment $A$ with the
+identity matrix:
+\[
+\left(
+\begin{array}{ccc|ccc}
+2&1&1+\mu&1&0&0\\
+5&3&1&0&1&0\\
+3&2&1-\mu&0&0&1
+\end{array}
+\right).
+\]
+Rather than introducing fractions, we can exploit the
+integer entries in the first two columns.
+
+Perform the operations
+\[
+R_2\leftarrow R_2-2R_1,
+\qquad
+R_3\leftarrow R_3-R_1.
+\]
+This gives
+\[
+\left(
+\begin{array}{ccc|ccc}
+2&1&1+\mu&1&0&0\\
+1&1&-1-2\mu&-2&1&0\\
+1&1&-2\mu&-1&0&1
+\end{array}
+\right).
+\]
+Subtract the second row from the third:
+\[
+R_3\leftarrow R_3-R_2.
+\]
+Then
+\[
+\left(
+\begin{array}{ccc|ccc}
+2&1&1+\mu&1&0&0\\
+1&1&-1-2\mu&-2&1&0\\
+0&0&1&1&-1&1
+\end{array}
+\right).
+\]
+Notice that the last pivot is one, regardless of $\mu$.
+Now eliminate the entries above this pivot:
+\[
+R_1\leftarrow R_1-(1+\mu)R_3,
+\qquad
+R_2\leftarrow R_2+(1+2\mu)R_3.
+\]
+The resulting matrix is
+\[
+\left(
+\begin{array}{ccc|ccc}
+2&1&0&-\mu&1+\mu&-1-\mu\\
+1&1&0&-1+2\mu&-2\mu&1+2\mu\\
+0&0&1&1&-1&1
+\end{array}
+\right).
+\]
+Finally, perform $R_1\leftarrow R_1-R_2$ and then
+$R_2\leftarrow R_2-R_1$, using the updated first row
+in the second operation. We obtain
+\[
+\left(
+\begin{array}{ccc|ccc}
+1&0&0&1-3\mu&1+3\mu&-2-3\mu\\
+0&1&0&5\mu-2&-1-5\mu&3+5\mu\\
+0&0&1&1&-1&1
+\end{array}
+\right).
+\]
+Since the left-hand side has become $I_3$, the right-hand
+side is the inverse:
+\[
+\boxed{
+A^{-1}=
+\begin{pmatrix}
+1-3\mu&1+3\mu&-2-3\mu\\
+5\mu-2&-1-5\mu&3+5\mu\\
+1&-1&1
+\end{pmatrix}.
+}
+\]
+In particular, we did not divide by any expression involving
+$\mu$, consistent with the fact that the inverse exists
+for every real value of $\mu$.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Let $V$ be the subspace of $\R^4$
+spanned by
+\[
+v_1=\begin{pmatrix}1\\1\\1\\0\end{pmatrix},
+\qquad
+v_2=\begin{pmatrix}0\\1\\1\\1\end{pmatrix}.
+\]
+Find a basis for the orthogonal complement $V^\perp$.
+\end{problem}
+\begin{solution}
+The orthogonal complement consists of all vectors in
+$\R^4$ that are orthogonal to every vector in $V$.
+It is sufficient to require orthogonality to the given
+spanning vectors. Indeed, if $v_1^Tx=0$ and $v_2^Tx=0$,
+then for arbitrary scalars $\alpha,\beta$,
+\[
+(\alpha v_1+\beta v_2)^Tx
+=\alpha v_1^Tx+\beta v_2^Tx=0.
+\]
+Let $x=(x_1,x_2,x_3,x_4)^T$. We need
+\[
+v_1^Tx=0,
+\qquad v_2^Tx=0.
+\]
+These conditions give the homogeneous system
+\[
+\begin{aligned}
+x_1+x_2+x_3&=0,\\
+x_2+x_3+x_4&=0.
+\end{aligned}
+\]
+It follows that
+\[
+x_1=-x_2-x_3,
+\qquad
+x_4=-x_2-x_3.
+\]
+Let $x_2=s$ and $x_3=t$ be the free variables. Then
+\[
+x=\begin{pmatrix}-s-t\\s\\t\\-s-t\end{pmatrix}
+=s\begin{pmatrix}-1\\1\\0\\-1\end{pmatrix}
++t\begin{pmatrix}-1\\0\\1\\-1\end{pmatrix}.
+\]
+Hence
+\[
+\boxed{
+\left\{
+\begin{pmatrix}-1\\1\\0\\-1\end{pmatrix},
+\quad
+\begin{pmatrix}-1\\0\\1\\-1\end{pmatrix}
+\right\}
+}
+\]
+is a basis for $V^\perp$. The vectors are independent,
+as can be seen immediately from their second and third
+entries.
+
+We can also check the dimension. Since the original
+vectors $v_1,v_2$ are independent, $\dim(V)=2$.
+Therefore,
+\[
+\dim(V^\perp)=4-\dim(V)=2,
+\]
+which agrees with the number of basis vectors obtained.
+
+Notice that the question asks for a basis of $V^\perp$,
+not an orthonormal basis. The two basis vectors themselves
+need not be orthogonal to one another.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)}
+\begin{enumerate}
+\item[(a)] Consider the matrix
+\[
+A=\begin{pmatrix}
+2&1&0\\
+1&3&1\\
+0&1&2
+\end{pmatrix}.
+\]
+Is there an orthogonal matrix $S$ such that $S^TAS$
+is diagonal? If so, find a diagonal matrix that is
+orthogonally similar to $A$. It is not necessary to
+compute $S$.
+
+\item[(b)] Determine whether the quadratic form
+\[
+Q(x,y,z)=2x^2+3y^2+2z^2+2xy+2yz
+\]
+is positive definite, semidefinite, or indefinite.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} First notice that $A^T=A$. According to the
+spectral theorem, every real symmetric matrix is orthogonally
+diagonalizable. Thus there exists an orthogonal matrix $S$
+such that
+\[
+S^TAS=D,
+\]
+where $D$ is diagonal and contains the eigenvalues of $A$.
+
+To find these eigenvalues,
+\begin{align*}
+p_A(\lambda)
+&=\det(\lambda I-A)\\
+&=\begin{vmatrix}
+\lambda-2&-1&0\\
+-1&\lambda-3&-1\\
+0&-1&\lambda-2
+\end{vmatrix}\\
+&=(\lambda-2)\bigl[(\lambda-3)(\lambda-2)-1\bigr]
+-(\lambda-2)\\
+&=(\lambda-2)\bigl[(\lambda-3)(\lambda-2)-2\bigr]\\
+&=(\lambda-2)(\lambda^2-5\lambda+4)\\
+&=(\lambda-2)(\lambda-1)(\lambda-4).
+\end{align*}
+The eigenvalues are $1,2,4$. Therefore a diagonal matrix
+orthogonally similar to $A$ is
+\[
+\boxed{D=\begin{pmatrix}1&0&0\\0&2&0\\0&0&4\end{pmatrix}.}
+\]
+The spectral theorem guarantees the existence of
+the required orthogonal matrix, without requiring
+us to calculate any eigenvectors.
+
+\textbf{(b)} Notice that the quadratic form can be written
+using the same matrix $A$ from part (a):
+\[
+Q(x,y,z)
+=\begin{pmatrix}x&y&z\end{pmatrix}
+\begin{pmatrix}2&1&0\\1&3&1\\0&1&2\end{pmatrix}
+\begin{pmatrix}x\\y\\z\end{pmatrix}.
+\]
+For a real symmetric matrix, a quadratic form is positive
+definite if and only if all eigenvalues of its associated
+matrix are strictly positive.
+
+To see why, let $u=(x,y,z)^T$ and set $c=S^Tu$,
+where $S$ is the orthogonal matrix from part (a).
+Because $A=SDS^T$, we have
+\[
+Q(x,y,z)=u^TAu=c^TDc
+=c_1^2+2c_2^2+4c_3^2.
+\]
+Whenever $u\neq0$, we have $c\neq0$ because $S^T$ is
+invertible. At least one of these squares is then
+strictly positive. Therefore,
+\[
+\boxed{Q\text{ is positive definite.}}
+\]
+
+\textbf{Alternative method.}
+We may also complete the squares directly:
+\begin{align*}
+Q(x,y,z)
+&=2\left(x+\frac y2\right)^2
+ +2\left(z+\frac y2\right)^2+2y^2.
+\end{align*}
+This expression is nonnegative for every $(x,y,z)$.
+It equals zero only when $y=0$, $x=0$, and $z=0$.
+Hence it is strictly positive for every nonzero vector,
+confirming the same conclusion without computing
+eigenvalues.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Solve the system of equations
+\[
+\begin{aligned}
+w+2x+3y+4z&=20,\\
+w+x+2y+3z&=14,\\
+w+x+y+2z&=11,\\
+w+x+y+z&=10.
+\end{aligned}
+\]
+\end{problem}
+\begin{solution}
+If we look carefully at the system, we notice that consecutive
+equations have coefficients that differ by zero or one.
+We can therefore eliminate variables very quickly
+by subtracting consecutive equations.
+
+Subtract the fourth equation from the third:
+\[
+(w+x+y+2z)-(w+x+y+z)=11-10.
+\]
+Thus $z=1$.
+
+Subtracting the third equation from the second gives
+\[
+y+z=14-11=3.
+\]
+Substituting $z=1$ yields $y=2$.
+
+Similarly, subtracting the second equation from the first
+gives
+\[
+x+y+z=20-14=6.
+\]
+Hence $x+2+1=6$, so $x=3$.
+
+Finally, the fourth equation gives
+\[
+w+x+y+z=10
+\quad\Longrightarrow\quad w+3+2+1=10.
+\]
+Thus $w=4$, and the unique solution is
+\[
+\boxed{w=4,\qquad x=3,\qquad y=2,\qquad z=1.}
+\]
+This is the same idea as Gaussian elimination, but exploiting
+the structure directly avoids writing out the full
+augmented matrix.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the linear transformation
+$T:P_3\to P_3$, where $P_3$ is the space of real
+polynomials of degree at most three, defined by
+\[
+T(f)(x)=xf'(x)-f(x-1).
+\]
+\begin{enumerate}
+\item[(a)] Find the matrix representation of $T$ relative
+to the ordered basis $\mathcal B=(x^3,x^2,x,1)$.
+\item[(b)] Find a basis for $\ker(T)$.
+\item[(c)] Find a basis for $\operatorname{im}(T)$.
+\item[(d)] Find the rank of $T$.
+\item[(e)] Find the nullity of $T$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+The operation of differentiation is linear, as is
+multiplication by $x$, and substituting $x-1$ for $x$
+in a polynomial. Thus $T$ is a linear transformation.
+Both terms in $xf'(x)-f(x-1)$ have degree at most three,
+so the codomain is indeed $P_3$.
+
+\textbf{(a)} Apply the transformation to each basis polynomial.
+For the first one,
+\begin{align*}
+T(x^3)
+&=x(3x^2)-(x-1)^3\\
+&=3x^3-(x^3-3x^2+3x-1)\\
+&=2x^3+3x^2-3x+1.
+\end{align*}
+For the second,
+\begin{align*}
+T(x^2)
+&=x(2x)-(x-1)^2\\
+&=2x^2-(x^2-2x+1)\\
+&=x^2+2x-1.
+\end{align*}
+For the remaining two,
+\[
+T(x)=x-(x-1)=1,
+\qquad
+T(1)=x(0)-1=-1.
+\]
+The corresponding coordinate vectors in $\mathcal B$ are
+\[
+\begin{pmatrix}2\\3\\-3\\1\end{pmatrix},
+\quad
+\begin{pmatrix}0\\1\\2\\-1\end{pmatrix},
+\quad
+\begin{pmatrix}0\\0\\0\\1\end{pmatrix},
+\quad
+\begin{pmatrix}0\\0\\0\\-1\end{pmatrix}.
+\]
+Putting these vectors into the columns of a matrix gives
+\[
+\boxed{
+[T]_{\mathcal B}=\begin{pmatrix}
+2&0&0&0\\
+3&1&0&0\\
+-3&2&0&0\\
+1&-1&1&-1
+\end{pmatrix}.
+}
+\]
+
+\textbf{(b)} An arbitrary element of $P_3$ can be written
+as $f(x)=ax^3+bx^2+cx+d$. Its coordinate vector is
+$(a,b,c,d)^T$. The kernel consists precisely of those
+polynomials for which $T(f)=0$.
+
+Equivalently,
+\[
+\begin{pmatrix}
+2&0&0&0\\
+3&1&0&0\\
+-3&2&0&0\\
+1&-1&1&-1
+\end{pmatrix}
+\begin{pmatrix}a\\b\\c\\d\end{pmatrix}
+=\begin{pmatrix}0\\0\\0\\0\end{pmatrix}.
+\]
+The first equation gives $2a=0$, so $a=0$.
+The second then gives $b=0$, and the third is automatically
+satisfied. The fourth equation becomes $c-d=0$.
+Hence $d=c$ and
+\[
+f(x)=cx+c=c(x+1).
+\]
+Therefore,
+\[
+\ker(T)=\operatorname{span}\{x+1\},
+\qquad
+\boxed{\text{Basis of }\ker(T):\ \{x+1\}.}
+\]
+We can verify this directly:
+\[
+T(x+1)=x\cdot1-\bigl((x-1)+1\bigr)=0.
+\]
+
+\textbf{(c)} The image of a linear transformation
+is spanned by the images of its basis vectors. Hence
+\[
+\operatorname{im}(T)
+=\operatorname{span}\{2x^3+3x^2-3x+1,\ x^2+2x-1,\ 1,\ -1\}.
+\]
+The last two polynomials are dependent, since $-1$
+is just a scalar multiple of $1$. The first three
+are linearly independent: in any linear combination
+equal to the zero polynomial, the coefficient of $x^3$
+forces the first scalar to vanish, the coefficient
+of $x^2$ forces the second to vanish, and the constant
+term then forces the third to vanish.
+
+Consequently a basis of the image is
+\[
+\boxed{\{2x^3+3x^2-3x+1,\ x^2+2x-1,\ 1\}.}
+\]
+Here the elements of the basis are polynomials, not
+merely their coordinate vectors.
+
+\textbf{(d)} The image has dimension three, so
+\[
+\boxed{\rank(T)=3.}
+\]
+
+\textbf{(e)} The kernel has dimension one, so
+\[
+\boxed{\operatorname{nullity}(T)=1.}
+\]
+As a final check, the rank--nullity theorem gives
+\[
+\rank(T)+\operatorname{nullity}(T)=3+1=4=\dim(P_3).
+\]
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Let
+\[
+A=\begin{pmatrix}1&2\\4&3\end{pmatrix}.
+\]
+Find an explicit formula for $A^t$ for nonnegative
+integers $t$, expressing each entry in terms of $t$.
+\end{problem}
+\begin{solution}
+Computing $A^t$ by repeated matrix multiplication
+would be tedious for large values of $t$. The idea
+is to diagonalize the matrix first.
+
+Recall that if $A=SDS^{-1}$, then
+\[
+A^2=(SDS^{-1})(SDS^{-1})=SD^2S^{-1}.
+\]
+The middle factors cancel, and repeating this argument gives
+\[
+A^t=SD^tS^{-1}
+\]
+for every positive integer $t$. The identity also holds
+for $t=0$. Since powers of a diagonal matrix are easy
+to compute, this gives an efficient formula.
+
+The characteristic polynomial of $A$ is
+\begin{align*}
+p_A(\lambda)
+&=\begin{vmatrix}\lambda-1&-2\\-4&\lambda-3\end{vmatrix}\\
+&=(\lambda-1)(\lambda-3)-8\\
+&=\lambda^2-4\lambda-5\\
+&=(\lambda-5)(\lambda+1).
+\end{align*}
+Thus the eigenvalues are $5$ and $-1$.
+
+For $\lambda=5$,
+\[
+(A-5I)v=0
+\quad\Longleftrightarrow\quad
+\begin{pmatrix}-4&2\\4&-2\end{pmatrix}v=0.
+\]
+Writing $v=(x,y)^T$, we obtain $y=2x$ and may choose
+$v_1=(1,2)^T$.
+
+For $\lambda=-1$,
+\[
+(A+I)v=0
+\quad\Longleftrightarrow\quad
+\begin{pmatrix}2&2\\4&4\end{pmatrix}v=0.
+\]
+Here $x+y=0$, so we may choose $v_2=(-1,1)^T$.
+
+Therefore,
+\[
+S=\begin{pmatrix}1&-1\\2&1\end{pmatrix},
+\qquad
+D=\begin{pmatrix}5&0\\0&-1\end{pmatrix}.
+\]
+Since $\det(S)=3$,
+\[
+S^{-1}=\frac13\begin{pmatrix}1&1\\-2&1\end{pmatrix}.
+\]
+Now compute the power:
+\begin{align*}
+A^t
+&=SD^tS^{-1}\\
+&=\frac13
+\begin{pmatrix}1&-1\\2&1\end{pmatrix}
+\begin{pmatrix}5^t&0\\0&(-1)^t\end{pmatrix}
+\begin{pmatrix}1&1\\-2&1\end{pmatrix}\\
+&=\frac13
+\begin{pmatrix}5^t&-(-1)^t\\2\cdot5^t&(-1)^t\end{pmatrix}
+\begin{pmatrix}1&1\\-2&1\end{pmatrix}.
+\end{align*}
+Multiplying these matrices gives the requested formula:
+\[
+\boxed{
+A^t=\frac13
+\begin{pmatrix}
+5^t+2(-1)^t&5^t-(-1)^t\\
+2\cdot5^t-2(-1)^t&2\cdot5^t+(-1)^t
+\end{pmatrix}.
+}
+\]
+
+As a quick check, setting $t=0$ gives $I_2$, and setting
+$t=1$ gives the original matrix $A$.
+
+Since both eigenvalues are nonzero, $A$ is invertible,
+and the same formula also works for negative integers
+$t$. We have restricted $t$ to integers because a negative
+eigenvalue raised to an arbitrary real power need not
+be real.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Meredith is studying a three-dimensional
+subspace $V$ of $\R^5$ and has an ordered basis $\mathcal B$
+for $V$. She knows that
+\[
+x=\begin{pmatrix}1\\2\\3\\2\\1\end{pmatrix},
+\qquad
+[x]_{\mathcal B}=\begin{pmatrix}3\\0\\4\end{pmatrix},
+\]
+and
+\[
+y=\begin{pmatrix}0\\0\\1\\1\\1\end{pmatrix},
+\qquad
+[y]_{\mathcal B}=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+Find the $\mathcal B$-coordinates of
+\[
+z=\begin{pmatrix}2\\4\\5\\3\\1\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+At first, this problem may appear to be missing information.
+We do not know the actual basis vectors in $\mathcal B$,
+and we are given the coordinates of only two vectors in
+a three-dimensional space. Do we need to recover the
+entire basis in order to find $[z]_{\mathcal B}$?
+
+Fortunately, no. Notice that $z$ is a linear combination
+of the two given vectors:
+\[
+2x-y
+=2\begin{pmatrix}1\\2\\3\\2\\1\end{pmatrix}
+-\begin{pmatrix}0\\0\\1\\1\\1\end{pmatrix}
+=\begin{pmatrix}2\\4\\5\\3\\1\end{pmatrix}
+=z.
+\]
+Now recall that the coordinate map $v\mapsto[v]_{\mathcal B}$
+is a linear transformation. Thus, for any scalars
+$\alpha,\beta$,
+\[
+[\alpha x+\beta y]_{\mathcal B}
+=\alpha[x]_{\mathcal B}+\beta[y]_{\mathcal B}.
+\]
+Applying this property,
+\[
+[z]_{\mathcal B}
+=2[x]_{\mathcal B}-[y]_{\mathcal B}
+=2\begin{pmatrix}3\\0\\4\end{pmatrix}
+-\begin{pmatrix}1\\1\\1\end{pmatrix}
+=\boxed{\begin{pmatrix}5\\-1\\7\end{pmatrix}}.
+\]
+Notice that we did not need to know the individual
+basis vectors. Knowing the coordinate vectors of
+$x$ and $y$ was sufficient because the desired vector
+belongs to their span. If it were outside their span,
+the supplied information alone would not determine
+its coordinates in general.
+\end{solution}
+
+\begin{problem}
+\textit{(20 points)} Determine whether each statement
+is true or false. Each item is worth two points.
+\begin{enumerate}
+\item[(a)] If $A=SDS^T$, where $D$ is diagonal and
+$S$ is orthogonal, then $A$ is symmetric.
+
+\item[(b)] If the columns of $A$ are linearly independent,
+then the system $Ax=b$ has a unique least-squares
+solution.
+
+\item[(c)] If a $3\times3$ matrix $A$ has eigenvalues
+$2,7,13$, then $\det(A)=22$.
+
+\item[(d)] If $A$ is invertible, then $A^T$ is also
+invertible.
+
+\item[(e)] The solutions of the system $Ax=0$ are
+precisely the elements of $\ker(A)$.
+
+\item[(f)] If $A$ is a square matrix, then $A$ and $A^T$
+have the same eigenvalues.
+
+\item[(g)] Every real $5\times5$ matrix has at least
+one real eigenvalue.
+
+\item[(h)] The characteristic polynomial of
+\[
+A=\begin{pmatrix}2&3\\4&5\end{pmatrix}
+\]
+is $\lambda^2-7\lambda-2$.
+
+\item[(i)] Every subspace of $\R^5$ has an orthonormal
+basis.
+
+\item[(j)] The matrix
+\[
+A=\begin{pmatrix}
+12/13&-5/13\\
+5/13&12/13
+\end{pmatrix}
+\]
+represents a rotation of $\R^2$ in the standard
+coordinates.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) True.} Since $D$ is diagonal, we have
+$D^T=D$. Taking the transpose of the given expression,
+\[
+A^T=(SDS^T)^T=SD^TS^T=SDS^T=A.
+\]
+Thus $A$ is symmetric. In fact, orthogonality of $S$
+is not required for this particular conclusion.
+
+\textbf{(b) True.} A least-squares solution satisfies
+the normal equations
+\[
+A^TA\widehat x=A^Tb.
+\]
+Since the columns of $A$ are linearly independent, $Ax=0$
+implies $x=0$. Hence for every nonzero $x$,
+\[
+x^TA^TAx=\|Ax\|^2>0.
+\]
+This shows that $A^TA$ is positive definite and therefore
+invertible. Consequently the unique least-squares
+solution is
+\[
+\widehat x=(A^TA)^{-1}A^Tb.
+\]
+
+\textbf{(c) False.} The determinant of a square matrix
+is the product of its eigenvalues, counted with algebraic
+multiplicity. Therefore
+\[
+\det(A)=2\cdot7\cdot13=182,
+\]
+not $22$. The sum $2+7+13=22$ is the trace of $A$.
+
+\textbf{(d) True.} Since $A$ is invertible,
+\[
+AA^{-1}=A^{-1}A=I.
+\]
+Taking transposes of both identities gives
+\[
+(A^{-1})^TA^T=A^T(A^{-1})^T=I.
+\]
+Hence $A^T$ is invertible, with
+$(A^T)^{-1}=(A^{-1})^T$.
+
+\textbf{(e) True.} By definition, if $A$ has $n$ columns,
+its kernel is
+\[
+\ker(A)=\{x\in\R^n:Ax=0\}.
+\]
+Thus the kernel of $A$ is exactly the solution space
+of the homogeneous system $Ax=0$.
+
+\textbf{(f) True.} A matrix and its transpose have the
+same characteristic polynomial:
+\begin{align*}
+p_{A^T}(\lambda)
+&=\det(\lambda I-A^T)\\
+&=\det((\lambda I-A)^T)\\
+&=\det(\lambda I-A)\\
+&=p_A(\lambda).
+\end{align*}
+They therefore have the same eigenvalues, including
+the same algebraic multiplicities. Their eigenvectors,
+however, need not be the same.
+
+\textbf{(g) True.} The characteristic polynomial of
+a real $5\times5$ matrix is a real monic polynomial
+of degree five. Therefore,
+\[
+\lim_{\lambda\to-\infty}p_A(\lambda)=-\infty,
+\qquad
+\lim_{\lambda\to+\infty}p_A(\lambda)=+\infty.
+\]
+Since every polynomial is continuous, the intermediate
+value theorem guarantees at least one real root of
+$p_A(\lambda)$. Such a root is a real eigenvalue of $A$.
+
+More generally, every real square matrix of odd order
+has at least one real eigenvalue. This conclusion is
+not guaranteed for real matrices of even order.
+
+\textbf{(h) True.} Direct calculation gives
+\begin{align*}
+p_A(\lambda)
+&=\begin{vmatrix}\lambda-2&-3\\-4&\lambda-5\end{vmatrix}\\
+&=(\lambda-2)(\lambda-5)-12\\
+&=\lambda^2-7\lambda+10-12\\
+&=\lambda^2-7\lambda-2.
+\end{align*}
+
+\textbf{(i) True.} Every subspace of $\R^5$ is
+finite-dimensional and possesses a basis. Applying
+the Gram--Schmidt process to a basis of a nonzero
+subspace produces an orthonormal basis for the same
+subspace. The zero subspace has the empty set as
+its orthonormal basis.
+
+\textbf{(j) True.} The standard matrix for a
+counterclockwise rotation through an angle $\theta$ is
+\[
+R_\theta=\begin{pmatrix}
+\cos\theta&-\sin\theta\\
+\sin\theta&\cos\theta
+\end{pmatrix}.
+\]
+Since $12^2+5^2=13^2$, we can take
+$\cos\theta=12/13$ and $\sin\theta=5/13$.
+The given matrix is therefore $R_\theta$ with
+$\theta=\arctan(5/12)$.
+\end{solution}

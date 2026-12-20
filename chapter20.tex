@@ -1,0 +1,514 @@
+% !TeX root = main.tex
+\chapter{Problem Set 20}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Compute
+\[
+\begin{pmatrix}1&a\\0&1\end{pmatrix}^{2018}.
+\]
+\end{problem}
+\begin{solution}
+Let
+\[
+A=\begin{pmatrix}1&a\\0&1\end{pmatrix}
+=I_2+N,\qquad N=\begin{pmatrix}0&a\\0&0\end{pmatrix}.
+\]
+Since $N^2=0$, the binomial theorem yields
+\[
+(I_2+N)^k=I_2+kN
+\]
+for every positive integer $k$. Taking $k=2018$,
+\[
+\boxed{A^{2018}=\begin{pmatrix}1&2018a\\0&1\end{pmatrix}}.
+\]
+When $a\ne0$, the matrix is not diagonalizable, but its nilpotent part makes its powers easy to compute.
+\end{solution}
+
+\begin{problem}
+Let $A=(a_{ij})$ be a $3\times3$ matrix whose eigenvalues are $1,2,3$. Denote the cofactor of the diagonal entry $a_{ii}$ by $C_{ii}$, for $i=1,2,3$. Find $C_{11}+C_{22}+C_{33}$.
+\end{problem}
+\begin{solution}
+The diagonal entries of the adjugate matrix $\adj(A)$ are precisely these diagonal cofactors. Hence
+\[
+C_{11}+C_{22}+C_{33}=\operatorname{tr}(\adj(A)).
+\]
+Since no eigenvalue of $A$ is zero, $A$ is invertible, and
+\[
+\adj(A)=\det(A)A^{-1}.
+\]
+We know that $\det(A)=1\cdot2\cdot3=6$, whereas the eigenvalues of $A^{-1}$ are $1,1/2,1/3$. Consequently, the eigenvalues of $\adj(A)$ are $6,3,2$. Their sum equals its trace. Therefore
+\[
+\boxed{C_{11}+C_{22}+C_{33}=6+3+2=11}.
+\]
+
+Equivalently, these three cofactors are the principal minors of order two, whose sum is the second elementary symmetric polynomial in the eigenvalues, $1\cdot2+1\cdot3+2\cdot3=11$.
+\end{solution}
+
+\begin{problem}
+Let $\mathcal M_1=(\alpha_1,\alpha_2,\alpha_3)$ and $\mathcal M_2=(\beta_1,\beta_2,\beta_3)$ be two ordered bases of a vector space $V$, where
+\[
+\beta_1=\alpha_1,\qquad
+\beta_2=\alpha_1+\alpha_2,\qquad
+\beta_3=\alpha_1+2\alpha_2+\alpha_3.
+\]
+A vector $\alpha$ has coordinates $(1,-1,1)^T$ with respect to $\mathcal M_1$. Find its coordinates in $\mathcal M_2$.
+\end{problem}
+\begin{solution}
+The given coordinates say $\alpha=\alpha_1-\alpha_2+\alpha_3$. Write
+\[
+\alpha=c_1\beta_1+c_2\beta_2+c_3\beta_3.
+\]
+Equating coefficients of the old basis vectors gives
+\[
+\begin{pmatrix}1&1&1\\0&1&2\\0&0&1\end{pmatrix}
+\begin{pmatrix}c_1\\c_2\\c_3\end{pmatrix}
+=\begin{pmatrix}1\\-1\\1\end{pmatrix}.
+\]
+Back substitution yields $c_3=1$, $c_2=-3$, and $c_1=3$. Hence
+\[
+\boxed{[\alpha]_{\mathcal M_2}=\begin{pmatrix}3\\-3\\1\end{pmatrix}}.
+\]
+Indeed, $3\beta_1-3\beta_2+\beta_3=\alpha_1-\alpha_2+\alpha_3$.
+\end{solution}
+
+\begin{problem}
+Suppose the matrices
+\[
+A=\begin{pmatrix}-2&0&0\\2&a&2\\3&1&1\end{pmatrix},
+\qquad B=\begin{pmatrix}-1&0&0\\0&2&0\\0&0&b\end{pmatrix}
+\]
+are similar. Find $b$.
+\end{problem}
+\begin{solution}
+Expanding $\det(\lambda I_3-A)$ along its first row shows that $\lambda+2$ is a factor of the characteristic polynomial of $A$. Thus $-2$ is an eigenvalue of $A$ and hence also of $B$. The eigenvalues of $B$ are $-1,2,b$, so
+\[
+\boxed{b=-2}.
+\]
+For completeness, equality of traces also forces $a-1=b+1=-1$, giving $a=0$. The resulting $A$ and $B$ have three distinct common eigenvalues $-2,-1,2$, confirming the similarity.
+\end{solution}
+
+\begin{problem}
+Identify the type of quadric surface represented by
+\[
+x_1^2+x_2^2-2x_3^2-2x_1x_2+4x_1x_3+4x_2x_3=1.
+\]
+\end{problem}
+\begin{solution}
+The real symmetric matrix of the quadratic form is
+\[
+A=\begin{pmatrix}1&-1&2\\-1&1&2\\2&2&-2\end{pmatrix}.
+\]
+Let $v=(1,1,-2)^T$. We can write
+\[
+A=2I_3-vv^T.
+\]
+Since $v^Tv=6$, the eigenvalue in the direction $v$ is $2-6=-4$. Every vector perpendicular to $v$ is an eigenvector with eigenvalue $2$. Hence the spectrum is $2,2,-4$.
+
+By orthogonal diagonalization, there are Cartesian coordinates $(u_1,u_2,u_3)$ in which the equation becomes
+\[
+2u_1^2+2u_2^2-4u_3^2=1.
+\]
+Equivalently,
+\[
+\frac{u_1^2}{1/2}+\frac{u_2^2}{1/2}
+-\frac{u_3^2}{1/4}=1.
+\]
+Thus the surface is a \emph{one-sheeted hyperboloid}. Its axis in the original coordinates is parallel to $(1,1,-2)^T$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&0&1\\0&2&0\\1&0&1\end{pmatrix},
+\qquad B=(tI_3+A)^2,\qquad t\in\R.
+\]
+Determine all values of $t$ for which $B$ is positive definite.
+\end{problem}
+\begin{solution}
+The matrix $A$ is symmetric, so $tI_3+A$ and $B$ are symmetric as well. In fact,
+\[
+x^TBx=\|(tI_3+A)x\|_2^2\ge0,
+\]
+so $B$ is positive semidefinite for every real $t$. It is positive definite precisely when $tI_3+A$ is invertible.
+
+The eigenvalues of $A$ are $2,2,0$; hence those of $tI_3+A$ are $t+2,t+2,t$. The eigenvalues of $B$ are consequently
+\[
+(t+2)^2,\quad(t+2)^2,\quad t^2.
+\]
+They are all positive if and only if
+\[
+\boxed{t\in\R\setminus\{-2,0\}}.
+\]
+There is no requirement that $tI_3+A$ itself be positive definite. Squaring a real symmetric invertible matrix makes every eigenvalue positive.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+The matrices
+\[
+A=\begin{pmatrix}1&2&3\\0&4&5\\0&0&6\end{pmatrix},
+\qquad B=\begin{pmatrix}6&7&8\\0&1&9\\0&0&4\end{pmatrix}
+\]
+are not similar.
+\end{problem}
+\begin{solution}
+\textbf{False.} Because both matrices are upper triangular, their eigenvalues are their diagonal entries. Both have the three distinct eigenvalues $1,4,6$.
+
+Every square matrix with a complete set of distinct eigenvalues in the underlying field is diagonalizable. Therefore $A$ and $B$ are each similar to
+\[
+D=\operatorname{diag}(1,4,6).
+\]
+The matrices are thus similar to each other. The different ordering of the diagonal entries does not affect the similarity class.
+\end{solution}
+
+\begin{problem}
+If zero is an eigenvalue of a square matrix $A$, then $A$ is singular.
+\end{problem}
+\begin{solution}
+\textbf{True.} By definition, there is a nonzero vector $v$ such that $Av=0$. Hence $A$ has a nontrivial kernel, which excludes invertibility. Alternatively,
+\[
+\det A=\prod_i\lambda_i=0.
+\]
+Both arguments show that $A$ is singular.
+\end{solution}
+
+\begin{problem}
+Let $\alpha_1,\ldots,\alpha_{n-1}$ be an orthogonal system of vectors in $\R^n$. Suppose that both
+\[
+(\beta,\alpha_1,\ldots,\alpha_{n-1})
+\quad\text{and}\quad
+(\gamma,\alpha_1,\ldots,\alpha_{n-1})
+\]
+are linearly independent. Then $\beta$ and $\gamma$ are linearly dependent.
+\end{problem}
+\begin{solution}
+\textbf{False.} For $n=2$, take
+\[
+\alpha_1=\begin{pmatrix}1\\0\end{pmatrix},\qquad
+\beta=\begin{pmatrix}1\\1\end{pmatrix},\qquad
+\gamma=\begin{pmatrix}-1\\1\end{pmatrix}.
+\]
+The single-vector system $(\alpha_1)$ is orthogonal, and each of $\beta$ and $\gamma$ is independent of $\alpha_1$. However,
+\[
+\det\begin{pmatrix}1&-1\\1&1\end{pmatrix}=2\ne0,
+\]
+so $\beta$ and $\gamma$ are linearly independent.
+
+Let $W=\operatorname{span}\{\alpha_1,\ldots,\alpha_{n-1}\}$. The hypothesis requires that both $\beta$ and $\gamma$ lie outside $W$, but they can have different components within $W$. Their projections onto the one-dimensional complement $W^\perp$ are proportional, but the original vectors need not be. If both $\beta$ and $\gamma$ were additionally required to lie in $W^\perp$, then the conclusion would hold.
+\end{solution}
+
+\begin{problem}
+If a real matrix $A=(a_{ij})$ is positive definite, then all of its diagonal entries are positive real numbers.
+\end{problem}
+\begin{solution}
+\textbf{True.} For the $i$th standard coordinate vector $e_i$, we have
+\[
+a_{ii}=e_i^TAe_i.
+\]
+Since $e_i$ is nonzero, positive definiteness of $A$ gives
+\[
+\boxed{a_{ii}>0\qquad\text{for every }i}.
+\]
+The converse does not hold in general. For instance,
+\[
+\begin{pmatrix}1&2\\2&1\end{pmatrix}
+\]
+has positive diagonal entries but has eigenvalues $3$ and $-1$, so it is not positive definite.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Let
+\[
+A=\begin{pmatrix}1&2\\3&4\end{pmatrix},
+\qquad f(X)=AX-XA\quad(X\in\R^{2\times2}).
+\]
+\begin{enumerate}
+\item Prove that $f$ is a linear transformation on $\R^{2\times2}$.
+\item Find the matrix representing $f$ in the ordered basis $(E_{11},E_{12},E_{21},E_{22})$.
+\item Determine $W=\{X\in\R^{2\times2}:f(X)=0\}$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Linearity.} For arbitrary matrices $X,Y\in\R^{2\times2}$ and scalars $c,d\in\R$,
+\begin{align*}
+f(cX+dY)
+&=A(cX+dY)-(cX+dY)A\\
+&=c(AX-XA)+d(AY-YA)\\
+&=cf(X)+df(Y).
+\end{align*}
+Furthermore, $AX-XA$ is a real $2\times2$ matrix whenever $X$ is. Thus $f$ is a linear transformation on $\R^{2\times2}$.
+
+\medskip\noindent\textbf{(2) Matrix representation.} Applying $f$ to each elementary matrix gives
+\begin{align*}
+f(E_{11})&=\begin{pmatrix}0&-2\\3&0\end{pmatrix}
+=-2E_{12}+3E_{21},\\
+f(E_{12})&=\begin{pmatrix}-3&-3\\0&3\end{pmatrix}
+=-3E_{11}-3E_{12}+3E_{22},\\
+f(E_{21})&=\begin{pmatrix}2&0\\3&-2\end{pmatrix}
+=2E_{11}+3E_{21}-2E_{22},\\
+f(E_{22})&=\begin{pmatrix}0&2\\-3&0\end{pmatrix}
+=2E_{12}-3E_{21}.
+\end{align*}
+Arranging these coordinates in columns, the required matrix is
+\[
+\boxed{
+[f]_{(E_{11},E_{12},E_{21},E_{22})}=
+\begin{pmatrix}0&-3&2&0\\-2&-3&0&2\\3&0&3&-3\\0&3&-2&0\end{pmatrix}}.
+\]
+
+\medskip\noindent\textbf{(3) Kernel.} Write $X=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. The condition for $X$ to belong to $W$ is $AX-XA=0$. Expanding, we have
+\[
+AX-XA=\begin{pmatrix}
+2c-3b & -2a-3b+2d\\
+3a+3c-3d & 3b-2c
+\end{pmatrix}.
+\]
+Hence the equations are equivalent to
+\[
+b=\frac23c,\qquad a=d-c.
+\]
+Taking $c$ and $d$ as free parameters gives
+\[
+X=\begin{pmatrix}d-c&2c/3\\c&d\end{pmatrix}
+=c\begin{pmatrix}-1&2/3\\1&0\end{pmatrix}
++d\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\]
+Therefore
+\[
+\boxed{
+W=\operatorname{span}\left\{
+\begin{pmatrix}-1&2/3\\1&0\end{pmatrix},
+I_2\right\}}.
+\]
+The two generating matrices are independent, so $\dim W=2$. By rank--nullity, the linear operator $f$ has rank $4-2=2$.
+
+\medskip\noindent\textbf{Structural interpretation.} The space $W$ is the set of matrices that commute with $A$. Since
+\[
+\begin{pmatrix}-1&2/3\\1&0\end{pmatrix}
+=\frac13(A-4I_2),
+\]
+we may also write $\boxed{W=\operatorname{span}\{I_2,A\}}$.
+
+The matrix $A$ has characteristic polynomial $\lambda^2-5\lambda-2$, with two distinct real eigenvalues. In an eigenbasis of $A$, a matrix commutes with $A$ precisely when it is diagonal. This provides another explanation for the dimension of $W$.
+
+\emph{Editorial note.} The source computes the four individual images in part (2) but does not display the requested $4\times4$ representing matrix. It is assembled explicitly above.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $\R^4$ have the standard Euclidean inner product
+\[
+\langle X,Y\rangle=\sum_{i=1}^4x_iy_i,
+\qquad X=(x_1,x_2,x_3,x_4)^T,\quad Y=(y_1,y_2,y_3,y_4)^T.
+\]
+Apply the Gram--Schmidt procedure to the following ordered system of vectors to obtain an orthonormal basis:
+\[
+\alpha_1=\begin{pmatrix}1\\1\\0\\0\end{pmatrix},
+\quad
+\alpha_2=\begin{pmatrix}1\\0\\1\\0\end{pmatrix},
+\quad
+\alpha_3=\begin{pmatrix}-1\\0\\0\\1\end{pmatrix},
+\quad
+\alpha_4=\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Normalize the first vector.} Since $\|\alpha_1\|^2=2$,
+\[
+e_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\\0\\0\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{Step 2: Orthogonalize the second vector.} We calculate
+\[
+\langle\alpha_2,e_1\rangle=\frac1{\sqrt2}.
+\]
+Removing the component in the first direction,
+\[
+u_2=\alpha_2-\langle\alpha_2,e_1\rangle e_1
+=\begin{pmatrix}1/2\\-1/2\\1\\0\end{pmatrix}.
+\]
+The squared norm is $1/4+1/4+1=3/2$. Consequently,
+\[
+e_2=\frac1{\sqrt6}\begin{pmatrix}1\\-1\\2\\0\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{Step 3: Orthogonalize the third vector.} Its projection coefficients are
+\[
+\langle\alpha_3,e_1\rangle=-\frac1{\sqrt2},
+\qquad
+\langle\alpha_3,e_2\rangle=-\frac1{\sqrt6}.
+\]
+Thus
+\begin{align*}
+u_3
+&=\alpha_3-\langle\alpha_3,e_1\rangle e_1
+-\langle\alpha_3,e_2\rangle e_2\\
+&=\begin{pmatrix}-1\\0\\0\\1\end{pmatrix}
++\frac12\begin{pmatrix}1\\1\\0\\0\end{pmatrix}
++\frac16\begin{pmatrix}1\\-1\\2\\0\end{pmatrix}\\
+&=\frac13\begin{pmatrix}-1\\1\\1\\3\end{pmatrix}.
+\end{align*}
+Since $\|u_3\|^2=(1+1+1+9)/9=4/3$, normalization gives
+\[
+e_3=\frac1{2\sqrt3}\begin{pmatrix}-1\\1\\1\\3\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{Step 4: Orthogonalize the fourth vector.} Direct calculation yields
+\[
+\langle\alpha_4,e_1\rangle
+=\langle\alpha_4,e_2\rangle
+=\langle\alpha_4,e_3\rangle=0.
+\]
+The fourth input vector is already orthogonal to the first three directions. Hence $u_4=\alpha_4$, and since $\|u_4\|^2=4$,
+\[
+e_4=\frac12\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix}.
+\]
+Thus the required ordered orthonormal basis is
+\[
+\boxed{\left(
+\frac1{\sqrt2}\begin{pmatrix}1\\1\\0\\0\end{pmatrix},
+\frac1{\sqrt6}\begin{pmatrix}1\\-1\\2\\0\end{pmatrix},
+\frac1{2\sqrt3}\begin{pmatrix}-1\\1\\1\\3\end{pmatrix},
+\frac12\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix}
+\right)}.
+\]
+
+\medskip\noindent\textbf{Connection with QR factorization.} If $M=(\alpha_1\ \alpha_2\ \alpha_3\ \alpha_4)$ and $Q=(e_1\ e_2\ e_3\ e_4)$, then Gram--Schmidt gives $M=QR$, where $Q^TQ=I_4$ and
+\[
+R=Q^TM=\begin{pmatrix}
+\sqrt2&1/\sqrt2&-1/\sqrt2&0\\
+0&\sqrt6/2&-1/\sqrt6&0\\
+0&0&2/\sqrt3&0\\
+0&0&0&2
+\end{pmatrix}.
+\]
+This is precisely the QR factorization of the original matrix. The positive diagonal entries of $R$ also confirm the independence of all four original vectors.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+A real symmetric $3\times3$ matrix $A$ is said to have eigenvalues $1,2,3$, with
+\[
+\alpha_1=\begin{pmatrix}-1\\-1\\1\end{pmatrix},
+\qquad
+\alpha_2=\begin{pmatrix}1\\-2\\-2\end{pmatrix}
+\]
+being eigenvectors corresponding to $1$ and $2$, respectively.
+\begin{enumerate}
+\item Find all eigenvectors of $A$ corresponding to the eigenvalue $3$.
+\item Determine $A$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{The stated data are inconsistent.} For a real symmetric matrix, eigenvectors corresponding to distinct eigenvalues are orthogonal. Indeed, using $A\alpha_1=\alpha_1$, $A\alpha_2=2\alpha_2$, and $A^T=A$,
+\[
+2\alpha_1^T\alpha_2=\alpha_1^TA\alpha_2
+=(A\alpha_1)^T\alpha_2=\alpha_1^T\alpha_2.
+\]
+Hence $\alpha_1^T\alpha_2$ must equal zero. But the specified vectors satisfy
+\[
+\alpha_1^T\alpha_2=(-1)(1)+(-1)(-2)+(1)(-2)=-1\ne0.
+\]
+This is a contradiction. Consequently,
+\[
+\boxed{\text{No real symmetric matrix satisfies the stated hypotheses.}}
+\]
+Neither part has a solution as written.
+
+\medskip\noindent\textbf{Why the source solution does not work.} The source solves for a vector orthogonal to the two given vectors. The simultaneous equations are
+\[
+-x_1-x_2+x_3=0,\qquad x_1-2x_2-2x_3=0.
+\]
+Their nonzero solutions are scalar multiples of $(-4,1,-3)^T$. This calculation establishes the orthogonal complement, but the vector cannot be an eigenvector of a symmetric matrix with the other two prescribed eigenpairs, since those eigenpairs themselves are already inconsistent.
+
+If we formally construct $S=(\alpha_1\ \alpha_2\ (-4,1,-3)^T)$ and $S\operatorname{diag}(1,2,3)S^{-1}$, the resulting matrix is the one displayed by the source:
+\[
+\widetilde A=\begin{pmatrix}
+30/13&-15/26&19/26\\
+-6/13&21/13&2/13\\
+10/13&4/13&27/13
+\end{pmatrix}.
+\]
+However, $\widetilde a_{12}\ne\widetilde a_{21}$, so $\widetilde A$ is not symmetric. It does not solve the original problem.
+
+\medskip\noindent\textbf{Illustrative corrected version.} To demonstrate the intended spectral reconstruction method, suppose we change only the last coordinate of $\alpha_2$, replacing it by
+\[
+\widehat\alpha_2=\begin{pmatrix}1\\-2\\-1\end{pmatrix}.
+\]
+This is one possible editorial correction, not a claim about the intended original data. Now $\alpha_1^T\widehat\alpha_2=0$, and a nonzero vector perpendicular to both is $\widehat\alpha_3=(1,0,1)^T$. The full eigenvector set for eigenvalue $3$ in this modified problem is
+\[
+\{t\widehat\alpha_3:t\in\R,\ t\ne0\}.
+\]
+Using the spectral expansion with these mutually orthogonal eigenvectors,
+\[
+\widehat A=\frac{\alpha_1\alpha_1^T}{\|\alpha_1\|^2}
++2\frac{\widehat\alpha_2\widehat\alpha_2^T}{\|\widehat\alpha_2\|^2}
++3\frac{\widehat\alpha_3\widehat\alpha_3^T}{\|\widehat\alpha_3\|^2}.
+\]
+Since the squared norms are $3,6,2$, respectively, this yields
+\[
+\boxed{\widehat A=\frac16\begin{pmatrix}13&-2&5\\-2&10&2\\5&2&13\end{pmatrix}}
+\qquad\text{(modified problem only)}.
+\]
+This matrix is symmetric and has the specified eigenvalues with the corrected orthogonal eigenvectors.
+
+\emph{Editorial note.} The inconsistency is present in the original examination data. The problem statement has been retained faithfully, with the impossibility proof and an explicitly labeled illustrative correction.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A=(a_{ij})$ be a real symmetric positive-definite $n\times n$ matrix, where $n\ge2$. Let $d_{n-1}$ denote its leading principal minor of order $n-1$. Prove that
+\[
+\det A\le a_{nn}d_{n-1}.
+\]
+\end{problem}
+\begin{solution}
+Partition $A$ as
+\[
+A=\begin{pmatrix}B&c\\c^T&a_{nn}\end{pmatrix},
+\]
+where $B$ is the leading principal submatrix of order $n-1$, $c\in\R^{n-1}$, and $\det B=d_{n-1}$.
+
+Because $A$ is positive definite, so is $B$: for every nonzero $z\in\R^{n-1}$,
+\[
+z^TBz=\begin{pmatrix}z\\0\end{pmatrix}^TA
+\begin{pmatrix}z\\0\end{pmatrix}>0.
+\]
+Thus $B$ is invertible, $\det B>0$, and its inverse $B^{-1}$ is also positive definite.
+
+Define the block elimination matrix
+\[
+L=\begin{pmatrix}I_{n-1}&0\\-c^TB^{-1}&1\end{pmatrix}.
+\]
+Direct multiplication gives
+\[
+LAL^T=\begin{pmatrix}
+B&0\\0&a_{nn}-c^TB^{-1}c
+\end{pmatrix}.
+\]
+Since $\det L=1$, taking determinants on both sides yields the Schur-complement formula
+\[
+\det A=\det B\,(a_{nn}-c^TB^{-1}c).
+\]
+Because $B^{-1}$ is positive definite, $c^TB^{-1}c\ge0$. Combining this with $\det B>0$ gives
+\[
+\det A\le a_{nn}\det B.
+\]
+Hence
+\[
+\boxed{\det A\le a_{nn}d_{n-1}}.
+\]
+
+\medskip\noindent\textbf{Equality condition.} Equality holds precisely when $c^TB^{-1}c=0$. By positive definiteness of $B^{-1}$ this is equivalent to $c=0$, or $a_{in}=a_{ni}=0$ for every $i<n$.
+
+\medskip\noindent\textbf{Connection with Hadamard's determinant inequality.} This proof does not require induction for the stated inequality. However, applying the result successively to the positive-definite leading principal submatrices gives
+\[
+\det A\le a_{nn}d_{n-1}\le a_{nn}a_{n-1,n-1}d_{n-2}
+\le\cdots\le\prod_{i=1}^n a_{ii},
+\]
+which is Hadamard's inequality for positive-definite matrices. Equality throughout is attained exactly when $A$ is diagonal.
+
+
+\end{solution}
+
+% End of the twenty translated examination problem sets.

@@ -1,0 +1,102 @@
+% Add \RequirePackage{fix-cm} before \documentclass in main.tex.
+% Add \usepackage{tikz} in the preamble of main.tex.
+% Insert \input{cover} immediately after \begin{document}.
+% Designed for US Letter (8.5 x 11 in).
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \definecolor{CoverNavy}{HTML}{12243B}
+  \definecolor{CoverPanel}{HTML}{192F48}
+  \definecolor{CoverIvory}{HTML}{F5F1E7}
+  \definecolor{CoverTeal}{HTML}{70D6C4}
+  \definecolor{CoverGold}{HTML}{F2B978}
+  \definecolor{CoverGrid}{HTML}{49627B}
+  \definecolor{CoverMuted}{HTML}{AEC3D5}
+
+  \begin{scope}[shift={(current page.north west)},x=1in,y=-1in]
+    % Full-page background and accent rule.
+    \fill[CoverNavy] (0,0) rectangle (8.5,11);
+    \fill[CoverTeal] (0.70,0.70) rectangle (1.72,0.77);
+
+    % Title and subtitle; edit these nodes to change the wording.
+    \node[anchor=north west,inner sep=0,text=CoverIvory,
+          align=left,font=\sffamily\bfseries\fontsize{46}{51}\selectfont]
+          at (0.70,1.00) {Linear Algebra\\[0.10in]Practice Problems};
+
+    \node[anchor=north west,inner sep=0,text=CoverMuted,
+          align=left,font=\sffamily\fontsize{16}{22}\selectfont]
+          at (0.72,2.90) {Worked solutions and MATLAB problem generation};
+
+    % Vector geometry: the linear transformation of a coordinate grid.
+    \fill[CoverPanel] (0.70,3.83) rectangle (7.80,8.78);
+    \node[anchor=west,inner sep=0,text=CoverMuted,
+          font=\sffamily\fontsize{10}{12}\selectfont]
+          at (1.03,4.13) {LINEAR TRANSFORMATION};
+
+    % The defining axioms of linearity.
+    \node[text=CoverMuted,inner sep=0,
+          font=\sffamily\fontsize{10}{12}\selectfont]
+          at (2.45,4.51) {ADDITIVITY};
+    \node[text=CoverIvory,inner sep=0,font=\large]
+          at (2.45,4.82) {$A(u+v)=Au+Av$};
+    \node[text=CoverMuted,inner sep=0,
+          font=\sffamily\fontsize{10}{12}\selectfont]
+          at (6.05,4.51) {HOMOGENEITY};
+    \node[text=CoverIvory,inner sep=0,font=\large]
+          at (6.05,4.82) {$A(\alpha u)=\alpha Au$};
+
+    % Left grid: standard basis.
+    \begin{scope}[shift={(2.43,6.42)},x=0.43in,y=0.43in]
+      \foreach \t in {-2,-1,0,1,2}{
+        \draw[CoverGrid,line width=.40pt] (\t,-2) -- (\t,2);
+        \draw[CoverGrid,line width=.40pt] (-2,\t) -- (2,\t);
+      }
+      \draw[CoverMuted,line width=.7pt,->] (-2.20,0) -- (2.28,0);
+      \draw[CoverMuted,line width=.7pt,->] (0,-2.20) -- (0,2.28);
+      \fill[CoverTeal,opacity=.20] (0,0) -- (1,0) -- (1,1) -- (0,1) -- cycle;
+      \draw[CoverTeal,line width=1.7pt,->] (0,0) -- (1,0);
+      \draw[CoverGold,line width=1.7pt,->] (0,0) -- (0,1);
+      \node[anchor=north west,text=CoverTeal,inner sep=2pt] at (1.04,0) {$e_1$};
+      \node[anchor=south east,text=CoverGold,inner sep=2pt] at (0,1.04) {$e_2$};
+      \fill[CoverIvory] (0,0) circle[radius=1.5pt];
+    \end{scope}
+
+    % Arrow between input and output.
+    \draw[CoverIvory,line width=.9pt,->] (3.83,6.42) -- (4.67,6.42);
+    \node[text=CoverIvory,inner sep=2pt] at (4.25,6.12) {$A$};
+
+    % Right grid: image under A = [1, 1/2; 1/2, 1].
+    \begin{scope}[shift={(6.07,6.42)},x=0.43in,y=0.43in]
+      \foreach \t in {-2,-1,0,1,2}{
+        \draw[CoverGrid,line width=.40pt]
+          ({\t-1},{0.5*\t-2}) -- ({\t+1},{0.5*\t+2});
+        \draw[CoverGrid,line width=.40pt]
+          ({-2+0.5*\t},{-1+\t}) -- ({2+0.5*\t},{1+\t});
+      }
+      \draw[CoverMuted,line width=.6pt,->] (-2.2,-1.1) -- (2.3,1.15);
+      \draw[CoverMuted,line width=.6pt,->] (-1.1,-2.2) -- (1.15,2.3);
+      \fill[CoverTeal,opacity=.20] (0,0) -- (1,.5) -- (1.5,1.5) -- (.5,1) -- cycle;
+      \draw[CoverTeal,line width=1.7pt,->] (0,0) -- (1,.5);
+      \draw[CoverGold,line width=1.7pt,->] (0,0) -- (.5,1);
+      \node[anchor=west,text=CoverTeal,inner sep=2pt] at (1.04,.47) {$Ae_1$};
+      \node[anchor=south east,text=CoverGold,inner sep=2pt] at (.49,1.02) {$Ae_2$};
+      \fill[CoverIvory] (0,0) circle[radius=1.5pt];
+    \end{scope}
+
+    % Exact transformation represented by the diagram.
+    \node[text=CoverIvory,font=\large,inner sep=0]
+      at (4.25,8.18) {$\displaystyle A=\frac12
+          \begin{pmatrix}2&1\\1&2\end{pmatrix}$};
+
+    % Credit line and name.
+    \draw[CoverGrid,line width=.6pt] (0.71,9.30) -- (7.79,9.30);
+    \node[anchor=north west,inner sep=0,text=CoverMuted,
+          font=\sffamily\fontsize{11}{14}\selectfont]
+          at (0.72,9.58) {Compiled and adapted by};
+    \node[anchor=north west,inner sep=0,text=CoverIvory,
+          font=\sffamily\bfseries\fontsize{22}{26}\selectfont]
+          at (0.70,9.88) {Biajid Chowdhury};
+  \end{scope}
+\end{tikzpicture}
+\null
+\end{titlepage}

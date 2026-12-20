@@ -1,0 +1,607 @@
+% !TeX root = main.tex
+\chapter{Problem Set 23}
+\label{chap:math214-w10-midterm1}
+
+\noindent\textit{Source: Math 214 W10 --- Midterm 1, February 15,
+2010, Professors Michael Khoury and Jeffrey Brown. The supplied
+answer key (\texttt{214W10-M1.pdf}) is the source of the questions
+and original point values. The solutions below provide additional
+derivations and explanations.}
+
+\section{Midterm Examination}
+
+\begin{problem}
+\textit{(10 points)} Find the cubic polynomial
+\[
+f(x)=ax^3+bx^2+cx+d
+\]
+whose graph passes through the points $(-1,2)$, $(0,3)$,
+$(1,6)$, and $(2,23)$.
+\end{problem}
+\begin{solution}
+Although the polynomial is nonlinear in $x$, its unknown
+coefficients $a,b,c,d$ enter linearly. Each given point therefore
+provides a linear equation in these four unknowns.
+
+Substituting the four points gives
+\[
+\begin{cases}
+-a+b-c+d=2,\\
+d=3,\\
+a+b+c+d=6,\\
+8a+4b+2c+d=23.
+\end{cases}
+\]
+Substitute $d=3$ into the other equations:
+\[
+\begin{cases}
+-a+b-c=-1,\\
+a+b+c=3,\\
+8a+4b+2c=20.
+\end{cases}
+\]
+Adding the first two equations gives $2b=2$, so $b=1$.
+Substituting this into the second and third equations gives
+\[
+a+c=2,\qquad 4a+c=8.
+\]
+Subtract the first from the second: $3a=6$, hence $a=2$.
+Consequently $c=0$. The required polynomial is
+\[
+\boxed{f(x)=2x^3+x^2+3.}
+\]
+We can verify that its values at $-1,0,1,2$ are $2,3,6,23$,
+respectively. This is polynomial interpolation, an important
+application of linear systems.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Let $L$ be the line in $\R^4$ spanned by
+\[
+v=\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}.
+\]
+Write down the matrix representing orthogonal projection onto $L$.
+\end{problem}
+\begin{solution}
+For any vector $x\in\R^4$, its projection onto $L$ has the form
+$cv$. The residual must be perpendicular to $v$, so
+\[
+v^T(x-cv)=0
+\quad\Longrightarrow\quad c=\frac{v^Tx}{v^Tv}.
+\]
+Consequently,
+\[
+\operatorname{proj}_L(x)=\frac{vv^T}{v^Tv}x,
+\qquad P=\frac{vv^T}{v^Tv}.
+\]
+Notice the distinction: $v^Tv$ is a scalar, while $vv^T$
+is a $4\times4$ matrix. Here,
+\[
+v^Tv=1^2+(-1)^2+1^2+(-1)^2=4,
+\]
+and
+\[
+vv^T=\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}
+\begin{pmatrix}1&-1&1&-1\end{pmatrix}
+=\begin{pmatrix}
+1&-1&1&-1\\
+-1&1&-1&1\\
+1&-1&1&-1\\
+-1&1&-1&1
+\end{pmatrix}.
+\]
+Therefore
+\[
+\boxed{P=\frac14\begin{pmatrix}
+1&-1&1&-1\\
+-1&1&-1&1\\
+1&-1&1&-1\\
+-1&1&-1&1
+\end{pmatrix}.}
+\]
+As a check, $P$ is symmetric and idempotent:
+\[
+P^TP=P^2=\frac{v(v^Tv)v^T}{(v^Tv)^2}
+=\frac{vv^T}{v^Tv}=P.
+\]
+Its image is $L$.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Is the vector
+\[
+x=\begin{pmatrix}3\\1\\5\end{pmatrix}
+\]
+in the linear span of
+\[
+v=\begin{pmatrix}2\\4\\0\end{pmatrix},
+\qquad w=\begin{pmatrix}4\\3\\5\end{pmatrix}?
+\]
+If so, find real numbers $a,b$ such that $av+bw=x$.
+\end{problem}
+\begin{solution}
+Membership in $\operatorname{span}\{v,w\}$ means that there
+exist scalars $a,b$ satisfying
+\[
+a\begin{pmatrix}2\\4\\0\end{pmatrix}
++b\begin{pmatrix}4\\3\\5\end{pmatrix}
+=\begin{pmatrix}3\\1\\5\end{pmatrix}.
+\]
+Comparing components gives
+\[
+\begin{cases}
+2a+4b=3,\\
+4a+3b=1,\\
+5b=5.
+\end{cases}
+\]
+The third equation gives $b=1$, and substituting in the
+first gives $a=-1/2$. We still need to verify the second
+equation: $4(-1/2)+3(1)=1$. Thus all three equations are
+consistent, and
+\[
+\boxed{x=-\frac12v+w\in\operatorname{span}\{v,w\}.}
+\]
+The representation is unique because $v$ and $w$ are
+linearly independent: their third components show that
+neither can be a scalar multiple of the other.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} The centroid of a triangle with vertices
+$(x_1,y_1)$, $(x_2,y_2)$, and $(x_3,y_3)$ is
+\[
+\left(\frac{x_1+x_2+x_3}{3},\frac{y_1+y_2+y_3}{3}\right).
+\]
+Define a centroid map $T:\R^6\to\R^2$ by
+\[
+T\begin{pmatrix}u\\v\\w\\x\\y\\z\end{pmatrix}
+=\begin{pmatrix}s\\t\end{pmatrix},
+\]
+where $(s,t)$ is the centroid of the triangle with vertices
+$(u,v)$, $(w,x)$, and $(y,z)$. This map is linear.
+\begin{enumerate}
+\item[(a)] Write down the matrix representing $T$.
+\item[(b)] Find the rank of $T$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} The input contains six coordinates, describing
+three points in the plane. The horizontal component of the
+centroid is the average of $u,w,y$, while its vertical component
+is the average of $v,x,z$. Thus
+\[
+s=\frac{u+w+y}{3},\qquad t=\frac{v+x+z}{3}.
+\]
+Writing these equations in matrix form,
+\[
+\begin{pmatrix}s\\t\end{pmatrix}
+=\frac13\begin{pmatrix}
+1&0&1&0&1&0\\
+0&1&0&1&0&1
+\end{pmatrix}
+\begin{pmatrix}u\\v\\w\\x\\y\\z\end{pmatrix}.
+\]
+Therefore the standard matrix of $T$ is
+\[
+\boxed{A=\frac13\begin{pmatrix}
+1&0&1&0&1&0\\
+0&1&0&1&0&1
+\end{pmatrix}.}
+\]
+This also proves linearity, because multiplication by a fixed
+matrix is a linear transformation.
+
+\textbf{(b)} The first two columns are $(1/3,0)^T$ and
+$(0,1/3)^T$, which are linearly independent and span $\R^2$.
+Therefore $\operatorname{im}(T)=\R^2$ and
+\[
+\boxed{\rank(T)=2.}
+\]
+By rank--nullity, the kernel has dimension $6-2=4$.
+Geometrically, the centroid alone does not determine the
+vertices of the triangle uniquely.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Alice and Bob study a two-dimensional
+subspace of $\R^{100}$ relative to ordered bases $\mathcal A$
+and $\mathcal B$. Three vectors $x,y,z$ have the following
+coordinates in Alice's basis:
+\[
+[x]_{\mathcal A}=\begin{pmatrix}8\\4\end{pmatrix},
+\quad [y]_{\mathcal A}=\begin{pmatrix}3\\5\end{pmatrix},
+\quad [z]_{\mathcal A}=\begin{pmatrix}1\\11\end{pmatrix}.
+\]
+In Bob's basis,
+\[
+[x]_{\mathcal B}=\begin{pmatrix}4\\0\end{pmatrix},
+\qquad [y]_{\mathcal B}=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+Determine $[z]_{\mathcal B}$.
+\end{problem}
+\begin{solution}
+The vectors $x,y,z$ are the same vectors regardless of which
+basis we use to describe them. Their coordinates change, but
+the linear relations among them do not.
+
+The vectors $x$ and $y$ are independent because
+$\det\begin{pmatrix}8&3\\4&5\end{pmatrix}=28\ne0$.
+Since the subspace is two-dimensional, they form a basis.
+Let $z=ax+by$. Taking coordinates in $\mathcal A$ gives
+\[
+\begin{pmatrix}1\\11\end{pmatrix}
+=a\begin{pmatrix}8\\4\end{pmatrix}
++b\begin{pmatrix}3\\5\end{pmatrix},
+\]
+or $8a+3b=1$ and $4a+5b=11$. Multiplying the second
+equation by two and subtracting the first yields $7b=21$.
+Thus $b=3$ and $a=-1$.
+Consequently, the actual vectors satisfy $z=-x+3y$.
+The coordinate map relative to $\mathcal B$ is linear, so
+\begin{align*}
+[z]_{\mathcal B}
+&=-[x]_{\mathcal B}+3[y]_{\mathcal B}\\
+&=-\begin{pmatrix}4\\0\end{pmatrix}
++3\begin{pmatrix}1\\1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-1\\3\end{pmatrix}.}
+\end{align*}
+
+\paragraph{Alternative solution using a change-of-basis matrix.}
+Let $P$ satisfy $[v]_{\mathcal B}=P[v]_{\mathcal A}$ for every
+vector $v$ in the subspace. The given coordinates imply
+\[
+P\begin{pmatrix}8&3\\4&5\end{pmatrix}
+=\begin{pmatrix}4&1\\0&1\end{pmatrix}.
+\]
+Hence
+\[
+P=\begin{pmatrix}4&1\\0&1\end{pmatrix}
+\frac1{28}\begin{pmatrix}5&-3\\-4&8\end{pmatrix}
+=\frac17\begin{pmatrix}4&-1\\-1&2\end{pmatrix}.
+\]
+It follows that
+\[
+[z]_{\mathcal B}
+=\frac17\begin{pmatrix}4&-1\\-1&2\end{pmatrix}
+\begin{pmatrix}1\\11\end{pmatrix}
+=\begin{pmatrix}-1\\3\end{pmatrix}.
+\]
+The first method is especially efficient for converting one
+vector; the second gives a reusable transformation for all
+vectors in the subspace.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider
+\[
+A=\begin{pmatrix}
+1&1&0&3&1\\
+2&0&2&0&4\\
+1&0&1&0&7\\
+2&1&1&3&2
+\end{pmatrix},
+\]
+and let $T$ be the transformation represented by $A$.
+\begin{enumerate}
+\item[(a)] Find a basis for $\ker(T)$.
+\item[(b)] Find a basis for $\operatorname{im}(T)$.
+\item[(c)] Determine the rank of $A$.
+\item[(d)] Determine the nullity of $A$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+The matrix is $4\times5$, so $T:\R^5\to\R^4$.
+We can answer all four questions using a single row reduction.
+
+Eliminate below the first pivot using
+$R_2\leftarrow R_2-2R_1$, $R_3\leftarrow R_3-R_1$, and
+$R_4\leftarrow R_4-2R_1$:
+\[
+A\sim\begin{pmatrix}
+1&1&0&3&1\\
+0&-2&2&-6&2\\
+0&-1&1&-3&6\\
+0&-1&1&-3&0
+\end{pmatrix}.
+\]
+Normalize the second pivot by $R_2\leftarrow-\frac12R_2$,
+then apply $R_3\leftarrow R_3+R_2$ and
+$R_4\leftarrow R_4+R_2$:
+\[
+\begin{pmatrix}
+1&1&0&3&1\\
+0&1&-1&3&-1\\
+0&0&0&0&5\\
+0&0&0&0&-1
+\end{pmatrix}.
+\]
+Apply $R_3\leftarrow\frac15R_3$ and $R_4\leftarrow R_4+R_3$.
+Then use $R_1\leftarrow R_1-R_2$, followed by
+$R_1\leftarrow R_1-2R_3$ and $R_2\leftarrow R_2+R_3$.
+We obtain
+\[
+\operatorname{rref}(A)=\begin{pmatrix}
+1&0&1&0&0\\
+0&1&-1&3&0\\
+0&0&0&0&1\\
+0&0&0&0&0
+\end{pmatrix}.
+\]
+The pivot columns are $1,2,5$, while $x_3,x_4$ are free.
+
+\textbf{(a)} The homogeneous system gives
+\[
+x_1+x_3=0,\qquad x_2-x_3+3x_4=0,\qquad x_5=0.
+\]
+Let $x_3=s$ and $x_4=t$. Then $x_1=-s$, $x_2=s-3t$ and
+$x_5=0$, so
+\[
+x=s\begin{pmatrix}-1\\1\\1\\0\\0\end{pmatrix}
++t\begin{pmatrix}0\\-3\\0\\1\\0\end{pmatrix}.
+\]
+The two vectors are independent since their third and fourth
+components identify the free parameters. Hence a kernel basis is
+\[
+\boxed{\left\{
+\begin{pmatrix}-1\\1\\1\\0\\0\end{pmatrix},
+\begin{pmatrix}0\\-3\\0\\1\\0\end{pmatrix}
+\right\}.}
+\]
+
+\textbf{(b)} A basis for the image consists of columns $1,2,5$
+of the \emph{original} matrix:
+\[
+\boxed{\left\{
+\begin{pmatrix}1\\2\\1\\2\end{pmatrix},
+\begin{pmatrix}1\\0\\0\\1\end{pmatrix},
+\begin{pmatrix}1\\4\\7\\2\end{pmatrix}
+\right\}.}
+\]
+Remember that row operations preserve dependence relations
+among columns, but can change the actual column space.
+Thus we use the pivot indices to select the original columns.
+
+\textbf{(c)} There are exactly three pivots, so
+$\boxed{\rank(A)=3}$.
+
+\textbf{(d)} Rank--nullity gives $\dim(\ker(A))=5-3=2$.
+Thus $\boxed{\operatorname{nullity}(A)=2}$, agreeing with the
+two basis vectors found in part (a).
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the matrices
+\[
+A=\begin{pmatrix}1&2&3\\0&1&2\\0&0&1\end{pmatrix},
+\qquad
+B=\begin{pmatrix}1&0&0\\3&1&0\\-1&-1&1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Compute $C=AB$.
+\item[(b)] Compute $A^{-1}$ or explain why it does not exist.
+\item[(c)] Compute $B^{-1}$ or explain why it does not exist.
+\item[(d)] Compute $C^{-1}$ or explain why it does not exist.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} Multiplying rows of $A$ by columns of $B$ gives
+\begin{align*}
+AB
+&=\begin{pmatrix}1+6-3&2-3&3\\3-2&1-2&2\\-1&-1&1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}4&-1&3\\1&-1&2\\-1&-1&1\end{pmatrix}.}
+\end{align*}
+
+\textbf{(b)} The matrix $A$ is upper triangular with unit
+diagonal, so $\det(A)=1$ and $A$ is invertible. Augment
+with the identity:
+\[
+[A\mid I]=\left(\begin{array}{ccc|ccc}
+1&2&3&1&0&0\\
+0&1&2&0&1&0\\
+0&0&1&0&0&1
+\end{array}\right).
+\]
+Apply $R_2\leftarrow R_2-2R_3$ and $R_1\leftarrow R_1-3R_3$:
+\[
+\left(\begin{array}{ccc|ccc}
+1&2&0&1&0&-3\\
+0&1&0&0&1&-2\\
+0&0&1&0&0&1
+\end{array}\right).
+\]
+Finally, $R_1\leftarrow R_1-2R_2$ gives
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&-2&1\\
+0&1&0&0&1&-2\\
+0&0&1&0&0&1
+\end{array}\right).
+\]
+Hence
+\[
+\boxed{A^{-1}=\begin{pmatrix}1&-2&1\\0&1&-2\\0&0&1\end{pmatrix}.}
+\]
+
+\textbf{(c)} The matrix $B$ is lower triangular with unit
+diagonal, so $\det(B)=1$ and $B^{-1}$ exists. Augment:
+\[
+[B\mid I]=\left(\begin{array}{ccc|ccc}
+1&0&0&1&0&0\\
+3&1&0&0&1&0\\
+-1&-1&1&0&0&1
+\end{array}\right).
+\]
+Apply $R_2\leftarrow R_2-3R_1$ and $R_3\leftarrow R_3+R_1$:
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&0&0\\
+0&1&0&-3&1&0\\
+0&-1&1&1&0&1
+\end{array}\right).
+\]
+Lastly, $R_3\leftarrow R_3+R_2$ gives
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&0&0\\
+0&1&0&-3&1&0\\
+0&0&1&-2&1&1
+\end{array}\right).
+\]
+Thus
+\[
+\boxed{B^{-1}=\begin{pmatrix}1&0&0\\-3&1&0\\-2&1&1\end{pmatrix}.}
+\]
+
+\textbf{(d)} Since both inverses are known, there is no need
+to row reduce $C$. Recall that inversion reverses the order:
+\[
+(AB)^{-1}=B^{-1}A^{-1}.
+\]
+Thus
+\begin{align*}
+C^{-1}
+&=\begin{pmatrix}1&0&0\\-3&1&0\\-2&1&1\end{pmatrix}
+\begin{pmatrix}1&-2&1\\0&1&-2\\0&0&1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}1&-2&1\\-3&7&-5\\-2&5&-3\end{pmatrix}.}
+\end{align*}
+In particular, $CC^{-1}=I_3$. The order matters:
+$A^{-1}B^{-1}$ would instead be the inverse of $BA$.
+\end{solution}
+
+\begin{problem}
+\textit{(20 points)} Determine whether each statement is true
+or false. Each item was worth two points in the original
+examination.
+\begin{enumerate}
+\item[(a)] If $A$ and $B$ are invertible matrices and $AB=BA$,
+then $A^{-1}B^{-1}=B^{-1}A^{-1}$.
+
+\item[(b)] If $v$ and $w$ are in the kernel of a linear
+transformation $T$, then $v+w$ is also in the kernel of $T$.
+
+\item[(c)] If two matrices have the same reduced row echelon
+form, then they have the same kernel.
+
+\item[(d)] If $V$ and $W$ are distinct two-dimensional
+subspaces of $\R^3$, then $V\cap W$ is a one-dimensional
+subspace of $\R^3$.
+
+\item[(e)] If a linear transformation is invertible, then
+its inverse is linear.
+
+\item[(f)] There exists a system of three linear equations
+in four variables that has a unique solution.
+
+\item[(g)] There exists a system of three linear equations
+in four variables that has no solutions.
+
+\item[(h)] The kernel of
+\[
+\begin{pmatrix}
+2&1&0&2\\
+1&0&0&3\\
+7&3&0&4\\
+1&1&1&1\\
+2&2&2&3
+\end{pmatrix}
+\]
+is a subspace of $\R^4$.
+
+\item[(i)] If $u,v,w,x$ are linearly independent vectors in
+$\R^n$, then $n\geq4$.
+
+\item[(j)] If $\{a_1,a_2,\ldots,a_k\}$ and
+$\{b_1,b_2,\ldots,b_\ell\}$ are bases of the same vector
+space, then $k=\ell$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) True.} Since $AB=BA$, taking inverses gives
+$(AB)^{-1}=(BA)^{-1}$. Using the product rule,
+\[
+B^{-1}A^{-1}=A^{-1}B^{-1}.
+\]
+Thus the inverses commute as well.
+
+\textbf{(b) True.} Since $T(v)=T(w)=0$, linearity implies
+\[
+T(v+w)=T(v)+T(w)=0.
+\]
+Hence $v+w\in\ker(T)$. This is the closure-under-addition
+property of the kernel subspace.
+
+\textbf{(c) True.} Suppose both matrices have the same reduced
+row echelon form $R$. Row operations correspond to multiplication
+on the left by invertible matrices, so $R=EA=FB$ for
+invertible $E,F$. Because $E$ is invertible, $Ax=0$ if and
+only if $Rx=0$, and similarly $Bx=0$ if and only if $Rx=0$.
+Consequently,
+\[
+\ker(A)=\ker(R)=\ker(B).
+\]
+Although row operations preserve null spaces, they need not
+preserve column spaces.
+
+\textbf{(d) True.} The dimension formula for subspaces gives
+\[
+\dim(V+W)=\dim(V)+\dim(W)-\dim(V\cap W).
+\]
+Since $V+W\subseteq\R^3$, its dimension is at most three.
+Therefore $\dim(V\cap W)=4-\dim(V+W)\geq1$.
+The intersection cannot have dimension two, since it would
+then equal both $V$ and $W$, contrary to their being distinct.
+Hence $\dim(V\cap W)=1$. Geometrically, two distinct planes
+through the origin intersect in a line through the origin.
+
+\textbf{(e) True.} Let $T:V\to W$ be invertible. For
+$y_1,y_2\in W$, let $x_i=T^{-1}(y_i)$ for $i=1,2$.
+For arbitrary scalars $\alpha,\beta$, linearity of $T$ gives
+\[
+T(\alpha x_1+\beta x_2)=\alpha y_1+\beta y_2.
+\]
+Applying $T^{-1}$,
+\[
+T^{-1}(\alpha y_1+\beta y_2)
+=\alpha T^{-1}(y_1)+\beta T^{-1}(y_2).
+\]
+Therefore its inverse is linear.
+
+\textbf{(f) False.} The coefficient matrix $A$ is $3\times4$,
+so $\rank(A)\leq3$. By rank--nullity,
+\[
+\dim(\ker(A))=4-\rank(A)\geq1.
+\]
+If a solution $x_*$ exists, choose a nonzero $v\in\ker(A)$.
+Then $x_*+tv$ is another solution for every real $t$.
+The system is either inconsistent or has infinitely many
+solutions; it cannot have a unique solution.
+
+\textbf{(g) True.} Consider the three equations in four
+variables
+\[
+\begin{cases}
+x_1+x_2=1,\\
+x_1+x_2=2,\\
+x_3+x_4=0.
+\end{cases}
+\]
+The first two equations contradict one another, so the
+system is inconsistent.
+
+\textbf{(h) True.} The matrix has five rows and four columns.
+Consequently it represents a linear transformation
+$\R^4\to\R^5$, and its kernel is a subspace of its domain,
+$\R^4$. No row reduction is required to answer this question.
+
+\textbf{(i) True.} A vector space of dimension $n$ cannot
+contain more than $n$ linearly independent vectors.
+Since the given list consists of four independent vectors,
+we must have $n\geq4$.
+
+\textbf{(j) True.} Every basis of a finite-dimensional
+vector space contains exactly as many vectors as the
+dimension of that space. Both collections are bases of the
+same space $V$, so $k=\dim(V)=\ell$.
+This is why dimension does not depend on the choice of basis.
+\end{solution}

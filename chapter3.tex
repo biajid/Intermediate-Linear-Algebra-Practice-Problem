@@ -1,0 +1,492 @@
+% !TeX root = main.tex
+\chapter{Problem Set 3}
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let $a,b,c$ be three vectors in three-dimensional Euclidean space. Suppose that they have equal lengths and that the angles between every pair of vectors are equal. Given
+\[
+a=(1,1,0),\qquad b=(0,1,1),
+\]
+find all possible vectors $c$.
+\end{problem}
+\begin{solution}
+First observe that
+\[
+\|a\|=\|b\|=\sqrt{2},\qquad a^Tb=1.
+\]
+Since all three vectors have the same length and all pairwise angles are equal, the cosine formula for the inner product implies
+\[
+a^Tc=b^Tc=a^Tb=1,\qquad \|c\|^2=2.
+\]
+Write $c=(x,y,z)$. These conditions give the system
+\[
+\begin{cases}x+y=1,\\y+z=1,\\x^2+y^2+z^2=2.\end{cases}
+\]
+The first two equations give $x=z=1-y$. Substituting into the third equation, we obtain
+\[
+2(1-y)^2+y^2=2
+\quad\Longleftrightarrow\quad y(3y-4)=0.
+\]
+Therefore $y=0$ or $y=4/3$. The two possible vectors are
+\[
+\boxed{c=(1,0,1)\quad\text{or}\quad c=\left(-\frac13,\frac43,-\frac13\right)}.
+\]
+Geometrically, the first two equations describe two planes whose intersection is a line. The length condition describes a sphere. The two solutions are precisely the points where this line intersects the sphere.
+\end{solution}
+
+\begin{problem}
+Suppose that
+\[
+A^{-1}=\begin{pmatrix}1&1&1\\1&2&1\\1&1&3\end{pmatrix}.
+\]
+Find the adjugate matrix $A^*=\adj A$.
+\end{problem}
+\begin{solution}
+Recall that for an invertible matrix $A$,
+\[
+A^*=(\det A)A^{-1}=\frac{1}{\det(A^{-1})}A^{-1}.
+\]
+Subtract the first row from each of the other two rows in the determinant of $A^{-1}$:
+\[
+\det(A^{-1})=\begin{vmatrix}1&1&1\\1&2&1\\1&1&3\end{vmatrix}
+=\begin{vmatrix}1&1&1\\0&1&0\\0&0&2\end{vmatrix}=2.
+\]
+Hence $\det A=1/2$, and the required adjugate is
+\[
+\boxed{A^*=\frac12\begin{pmatrix}1&1&1\\1&2&1\\1&1&3\end{pmatrix}
+=\begin{pmatrix}\tfrac12&\tfrac12&\tfrac12\\\tfrac12&1&\tfrac12\\\tfrac12&\tfrac12&\tfrac32\end{pmatrix}}.
+\]
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&0&1&-4\\1&3&4&2\\2&1&4&4\\2&3&-3&2\end{pmatrix}.
+\]
+Let $M_{ij}$ denote the minor obtained by deleting the $i$th row and the $j$th column of $A$. Evaluate $M_{31}-M_{32}+M_{33}$.
+\end{problem}
+\begin{solution}
+The cofactor in position $(i,j)$ is $C_{ij}=(-1)^{i+j}M_{ij}$. Consequently,
+\[
+M_{31}-M_{32}+M_{33}=C_{31}+C_{32}+C_{33}.
+\]
+The cofactors from row three are unchanged when the entries in that row are replaced, since the entire row is deleted in their computation. Thus, by cofactor expansion along the third row,
+\[
+M_{31}-M_{32}+M_{33}=
+\begin{vmatrix}1&0&1&-4\\1&3&4&2\\1&1&1&0\\2&3&-3&2\end{vmatrix}.
+\]
+Subtract the first row from the second and third rows, and twice the first row from the fourth row. Expanding along the first column yields
+\[
+\begin{vmatrix}1&0&1&-4\\0&3&3&6\\0&1&0&4\\0&3&-5&10\end{vmatrix}
+=\begin{vmatrix}3&3&6\\1&0&4\\3&-5&10\end{vmatrix}.
+\]
+Expanding this $3\times3$ determinant along its first row gives
+\[
+3(20)-3(10-12)+6(-5)=\boxed{36}.
+\]
+\end{solution}
+
+\begin{problem}
+Let
+\begin{align*}
+\alpha_1&=(1,2,3,4),&\alpha_2&=(2,3,4,5),\\
+\alpha_3&=(3,4,5,6),&\alpha_4&=(4,5,6,k).
+\end{align*}
+If the rank of the vector system $\{\alpha_1,\alpha_2,\alpha_3,\alpha_4\}$ is two, find $k$.
+\end{problem}
+\begin{solution}
+Arrange the vectors as rows of a matrix:
+\[
+M=\begin{pmatrix}1&2&3&4\\2&3&4&5\\3&4&5&6\\4&5&6&k\end{pmatrix}.
+\]
+Subtract the preceding row from each of rows four, three, and two, in that order, to obtain
+\[
+M\longrightarrow\begin{pmatrix}1&2&3&4\\1&1&1&1\\1&1&1&1\\1&1&1&k-6\end{pmatrix}
+\longrightarrow\begin{pmatrix}1&2&3&4\\1&1&1&1\\0&0&0&0\\0&0&0&k-7\end{pmatrix}.
+\]
+The first two rows are linearly independent. The last row contributes an additional independent row whenever $k-7\ne0$, since a linear combination of the first two rows having zeros in its first two positions must be the zero vector. Therefore $\rank M=2$ if and only if $\boxed{k=7}$.
+\end{solution}
+
+\begin{problem}
+Let $P_3[x]$ denote the real vector space of polynomials of degree at most three. Find the transition matrix $T$ from the ordered basis
+\[
+\mathcal B=\bigl(1,x,x(x-1),x(x-1)(x-2)\bigr)
+\]
+to the natural ordered basis $\mathcal E=(1,x,x^2,x^3)$.
+\end{problem}
+\begin{solution}
+Following the same convention as in Problem Set 2, the transition matrix is defined by the basis relation $\mathcal E=\mathcal B T$. First express the elements of $\mathcal B$ in the natural basis:
+\begin{align*}
+x(x-1)&=x^2-x,\\
+x(x-1)(x-2)&=x^3-3x^2+2x.
+\end{align*}
+Therefore $\mathcal B=\mathcal E M$, where
+\[
+M=\begin{pmatrix}1&0&0&0\\0&1&-1&2\\0&0&1&-3\\0&0&0&1\end{pmatrix}.
+\]
+Since $M$ is invertible, $\mathcal E=\mathcal B M^{-1}$ and therefore
+\[
+\boxed{T=M^{-1}=\begin{pmatrix}1&0&0&0\\0&1&1&1\\0&0&1&3\\0&0&0&1\end{pmatrix}}.
+\]
+We can also verify this matrix directly from the relations
+\[
+x^2=x+x(x-1),\qquad x^3=x+3x(x-1)+x(x-1)(x-2).
+\]
+\emph{Convention note.} If the desired matrix transforms coordinate column vectors rather than ordered basis elements, the answer is $M=T^{-1}$, since $[p]_{\mathcal E}=M[p]_{\mathcal B}$. The basis in this problem is an example of a falling-factorial polynomial basis.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}2&4&-3\\-1&3&2\\7&-1&-12\end{pmatrix},\qquad
+B=\begin{pmatrix}1&3&-1\\0&0&0\\2&-4&3\end{pmatrix}.
+\]
+Then $A$ and $B$ are not equivalent matrices.
+\end{problem}
+\begin{solution}
+\textbf{False.} The first two rows of $A$ are linearly independent, and the third row is twice the first row minus three times the second row:
+\[
+(7,-1,-12)=2(2,4,-3)-3(-1,3,2).
+\]
+Thus $\rank A=2$. The first and third rows of $B$ are independent, while the second row is zero, so $\rank B=2$.
+
+Two matrices of the same dimensions are equivalent precisely when they have equal rank. Therefore $A$ and $B$ are equivalent; both reduce under elementary row and column operations to $\operatorname{diag}(1,1,0)$.
+\end{solution}
+
+\begin{problem}
+Let $A$ and $B$ be $n\times n$ matrices. Then
+\[
+\begin{vmatrix}A&B\\B&A\end{vmatrix}=\det(A+B)\det(A-B).
+\]
+\end{problem}
+\begin{solution}
+\textbf{True.} Right-multiply the block matrix by a block unit triangular matrix:
+\[
+\begin{pmatrix}A&B\\B&A\end{pmatrix}
+\begin{pmatrix}I&0\\I&I\end{pmatrix}
+=\begin{pmatrix}A+B&B\\A+B&A\end{pmatrix}.
+\]
+Next, subtract its first block row from the second block row:
+\[
+\begin{pmatrix}I&0\\-I&I\end{pmatrix}
+\begin{pmatrix}A&B\\B&A\end{pmatrix}
+\begin{pmatrix}I&0\\I&I\end{pmatrix}
+=\begin{pmatrix}A+B&B\\0&A-B\end{pmatrix}.
+\]
+Both multiplying matrices have determinant one. Since the resulting matrix is block upper triangular, its determinant is the product of the determinants of the diagonal blocks. It follows that
+\[
+\boxed{\det\begin{pmatrix}A&B\\B&A\end{pmatrix}=\det(A+B)\det(A-B)}.
+\]
+In particular, the identity does not require $A$ and $B$ to commute.
+\end{solution}
+
+\begin{problem}
+A vector system $\alpha_1,\ldots,\alpha_n$ is linearly dependent if and only if every vector $\alpha_i$ can be expressed as a linear combination of the remaining $n-1$ vectors.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider the vector system $\{0,1\}$ in $\R$. It is linearly dependent because $1\cdot0+0\cdot1=0$ is a nontrivial linear relation. However, the vector $1$ cannot be expressed as a scalar multiple of the vector $0$.
+
+The correct characterization is that a finite vector system is linearly dependent if and only if \emph{at least one} of its vectors can be expressed as a linear combination of the remaining vectors. Indeed, if $\sum_{i=1}^n c_i\alpha_i=0$ with some $c_k\ne0$, then
+\[
+\alpha_k=-\sum_{i\ne k}\frac{c_i}{c_k}\alpha_i.
+\]
+Conversely, any such representation supplies a nontrivial linear relation. Linear dependence does not force this representation to exist for every vector.
+\end{solution}
+
+\begin{problem}
+Let $A$ and $B$ be any two nonzero matrices of compatible dimensions satisfying $AB=0$. Then the columns of $A$ and the rows of $B$ are both linearly dependent.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let $A\in\R^{m\times n}$ and $B\in\R^{n\times p}$, and write the columns of $A$ as $\alpha_1,\ldots,\alpha_n$. Since $B\ne0$, at least one column $b_j$ of $B$ is nonzero. Yet $Ab_j=0$, so
+\[
+\sum_{i=1}^n b_{ij}\alpha_i=0
+\]
+is a nontrivial linear relation among the columns of $A$.
+
+Similarly, since $A\ne0$, there exists a nonzero row $r_i^T$ of $A$. The equation $r_i^TB=0$ provides a nontrivial linear relation among the rows of $B$.
+
+Equivalently, $\operatorname{im}B\subseteq\ker A$ gives a nonzero vector in $\ker A$, while $B^TA^T=0$ and $A^T\ne0$ give a nonzero vector in $\ker B^T$.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a nonzero real $n\times n$ matrix. If $A^T=A^*$, where $A^*=\adj A$, then $A$ is invertible.
+\end{problem}
+\begin{solution}
+\textbf{True.} From the fundamental adjugate identity and the assumption, we have
+\[
+AA^*=(\det A)I_n\qquad\Longrightarrow\qquad AA^T=(\det A)I_n.
+\]
+Suppose, for a contradiction, that $A$ is singular. Then $\det A=0$ and $AA^T=0$. But the $i$th diagonal entry is
+\[
+(AA^T)_{ii}=\sum_{j=1}^n a_{ij}^2.
+\]
+Since the entries are real, a sum of squares is zero only if every term is zero. Hence all entries of $A$ must be zero. This contradicts the hypothesis that $A\ne0$. Consequently, $A$ is invertible.
+
+In fact, taking the trace of $AA^T=(\det A)I_n$ gives $\det A=\|A\|_F^2/n>0$, where $\|A\|_F^2=\sum_{i,j}a_{ij}^2$ is the squared Frobenius norm.
+\end{solution}
+
+\section{Written-Response Problems}
+\noindent The original examination labels these four problems 3 through 6.
+
+\begin{problem}[Original Question 3]
+For which values of the real parameter $\lambda$ is the linear system
+\[
+\begin{cases}
+2x_1-x_2+x_3+x_4=1,\\
+x_1+2x_2-x_3+4x_4=2,\\
+x_1+7x_2-4x_3+11x_4=\lambda
+\end{cases}
+\]
+consistent? Find its general solution whenever it is consistent.
+\end{problem}
+\begin{solution}
+Consider the augmented matrix. Applying $R_1\leftarrow R_1-2R_2$ and $R_3\leftarrow R_3-R_2$ gives
+\[
+\left(\begin{array}{cccc|c}
+2&-1&1&1&1\\1&2&-1&4&2\\1&7&-4&11&\lambda
+\end{array}\right)
+\longrightarrow
+\left(\begin{array}{cccc|c}
+0&-5&3&-7&-3\\1&2&-1&4&2\\0&5&-3&7&\lambda-2
+\end{array}\right).
+\]
+Then apply $R_3\leftarrow R_3+R_1$, giving
+\[
+\left(\begin{array}{cccc|c}
+0&-5&3&-7&-3\\1&2&-1&4&2\\0&0&0&0&\lambda-5
+\end{array}\right).
+\]
+The final row shows that the system is consistent if and only if $\boxed{\lambda=5}$. In this case, the two independent equations are
+\[
+-5x_2+3x_3-7x_4=-3,\qquad x_1+2x_2-x_3+4x_4=2.
+\]
+There are two free variables. Set $x_3=s$ and $x_4=t$. The first equation gives
+\[
+x_2=\frac35+\frac35s-\frac75t,
+\]
+and the second yields
+\[
+x_1=2-2x_2+s-4t=\frac45-\frac15s-\frac65t.
+\]
+Thus the general solution is
+\[
+\boxed{x=\begin{pmatrix}\tfrac45\\\tfrac35\\0\\0\end{pmatrix}
++s\begin{pmatrix}-\tfrac15\\\tfrac35\\1\\0\end{pmatrix}
++t\begin{pmatrix}-\tfrac65\\-\tfrac75\\0\\1\end{pmatrix},\qquad s,t\in\R.}
+\]
+The first vector is a particular solution, and the two direction vectors form a basis of the null space of the coefficient matrix. In particular, the solution set is a two-dimensional affine subspace of $\R^4$.
+
+\emph{Editorial note.} The source obtains the correct consistency condition and particular solution, but reverses the first two coordinates of each homogeneous direction vector. The corrected vectors above satisfy all three homogeneous equations.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $a>0$ and consider the $n\times n$ matrix
+\[
+A=\begin{pmatrix}
+1+a&1&\cdots&1\\
+1&1+a&\cdots&1\\
+\vdots&\vdots&\ddots&\vdots\\
+1&1&\cdots&1+a
+\end{pmatrix}.
+\]
+Find $\det A$ and $A^{-1}$.
+\end{problem}
+\begin{solution}
+Let $e=(1,\ldots,1)^T\in\R^n$ and $J=ee^T$. Then
+\[
+A=aI_n+ee^T=aI_n+J,\qquad e^Te=n.
+\]
+We first establish two general matrix identities, following the approach of the original solution.
+
+\medskip\noindent\textbf{Lemma 1 (Sylvester's determinant identity).} Let $U\in\mathbb F^{m\times n}$ and $V\in\mathbb F^{n\times m}$, where $\mathbb F$ is a field. Then
+\[
+\det(I_m-UV)=\det(I_n-VU).
+\]
+\textit{Proof.} Consider the block matrix
+\[
+K=\begin{pmatrix}I_m&U\\V&I_n\end{pmatrix}.
+\]
+Using two different elementary block row operations gives
+\[
+\begin{pmatrix}I_m&0\\-V&I_n\end{pmatrix}K
+=\begin{pmatrix}I_m&U\\0&I_n-VU\end{pmatrix},
+\]
+and
+\[
+\begin{pmatrix}I_m&-U\\0&I_n\end{pmatrix}K
+=\begin{pmatrix}I_m-UV&0\\V&I_n\end{pmatrix}.
+\]
+The multiplying matrices have determinant one. Taking determinants of both identities yields the desired result.
+
+\medskip\noindent\textbf{Lemma 2 (Inverse identity).} For $U,V$ as above, $I_m-UV$ is invertible if and only if $I_n-VU$ is invertible. In that case,
+\[
+(I_m-UV)^{-1}=I_m+U(I_n-VU)^{-1}V.
+\]
+\textit{Proof.} The equivalence of invertibility follows immediately from Lemma 1. Let $W=(I_n-VU)^{-1}$. Observe that
+\[
+(I_m-UV)U=U(I_n-VU).
+\]
+Therefore
+\begin{align*}
+(I_m-UV)(I_m+UWV)
+&=I_m-UV+(I_m-UV)UWV\\
+&=I_m-UV+U(I_n-VU)WV\\
+&=I_m-UV+UV=I_m.
+\end{align*}
+Thus $I_m+UWV$ is the required inverse. This proves Lemma 2.
+
+\medskip\noindent\textbf{(1) Determinant.} Since $a>0$, we may factor $a$ out of every row:
+\[
+\det A=a^n\det\left(I_n+\frac{1}{a}ee^T\right).
+\]
+Applying Lemma 1 to the rank-one product with $U=-e/a$ and $V=e^T$ yields
+\[
+\det A=a^n\left(1+\frac{e^Te}{a}\right)
+=a^n\left(1+\frac{n}{a}\right).
+\]
+Hence
+\[
+\boxed{\det A=a^{n-1}(a+n)}.
+\]
+In particular, $A$ is invertible.
+
+\medskip\noindent\textbf{(2) Inverse.} Applying Lemma 2 to the same $U,V$ gives
+\begin{align*}
+A^{-1}&=\frac1a\left(I_n+\frac1a ee^T\right)^{-1}\\
+&=\frac1a\left(I_n-\frac1a e\left(1+\frac na\right)^{-1}e^T\right)\\
+&=\frac1a\left(I_n-\frac{1}{a+n}ee^T\right).
+\end{align*}
+Thus
+\[
+\boxed{A^{-1}=\frac1a I_n-\frac1{a(a+n)}ee^T}.
+\]
+Writing $A^{-1}=(b_{ij})$, we obtain the entrywise expression
+\[
+\boxed{b_{ij}=\begin{cases}
+\dfrac{a+n-1}{a(a+n)},&i=j,\\[5pt]
+-\dfrac{1}{a(a+n)},&i\ne j.
+\end{cases}}
+\]
+
+\medskip\noindent\textbf{Alternative method: Spectral decomposition.} Since $Je=ne$ and $Jv=0$ for all $v$ orthogonal to $e$, the eigenvalues of $A$ are $a+n$ on $\operatorname{span}\{e\}$ and $a$ on its $(n-1)$-dimensional orthogonal complement. Their product gives the same determinant.
+
+The orthogonal projector onto $\operatorname{span}\{e\}$ is $P=ee^T/n$, and $I_n-P$ projects onto its orthogonal complement. Therefore
+\[
+A=(a+n)P+a(I_n-P),
+\qquad A^{-1}=\frac{1}{a+n}P+\frac1a(I_n-P),
+\]
+which simplifies to the same inverse formula. This argument shows that inversion simply rescales the two mutually orthogonal eigenspaces.
+
+\emph{Editorial note.} The original statement of Lemma 2 interchanges the sizes of the identity matrices in its invertibility condition. The dimensions are corrected here, and the lemma is proved directly.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Let
+\[
+A=\begin{pmatrix}0&1&0\\1&0&-1\\0&-1&0\end{pmatrix},
+\]
+and let $V$ denote the set of all real symmetric $3\times3$ matrices that commute with $A$:
+\[
+V=\{B\in\R^{3\times3}:B^T=B,\ AB=BA\}.
+\]
+\begin{enumerate}
+\item Prove that $V$ is a real vector space under matrix addition and scalar multiplication.
+\item Find the dimension of $V$ and a basis for $V$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Vector space property.} The zero matrix is symmetric and commutes with $A$, so $0\in V$. Let $B,C\in V$. Then
+\[
+(B+C)^T=B^T+C^T=B+C,
+\]
+and
+\[
+A(B+C)=AB+AC=BA+CA=(B+C)A.
+\]
+Thus $B+C\in V$. Let $\lambda\in\R$. We have
+\[
+(\lambda B)^T=\lambda B^T=\lambda B,
+\qquad A(\lambda B)=\lambda AB=\lambda BA=(\lambda B)A.
+\]
+Hence $\lambda B\in V$. This proves that $V$ is a subspace of $\R^{3\times3}$ and therefore a real vector space.
+
+Equivalently, $V$ is the kernel of the linear map $B\mapsto AB-BA$ restricted to the vector space of real symmetric $3\times3$ matrices.
+
+\medskip\noindent\textbf{(2) Dimension and basis. Method 1: Direct computation.} Write an arbitrary real symmetric matrix as
+\[
+B=\begin{pmatrix}a&b&c\\b&d&e\\c&e&f\end{pmatrix}.
+\]
+Matrix multiplication gives
+\[
+AB=\begin{pmatrix}b&d&e\\a-c&b-e&c-f\\-b&-d&-e\end{pmatrix},\qquad
+BA=\begin{pmatrix}b&a-c&-b\\d&b-e&-d\\e&c-f&-e\end{pmatrix}.
+\]
+Comparing entries, the condition $AB=BA$ is equivalent to the three equations
+\[
+b+e=0,\qquad a-c-d=0,\qquad c+d-f=0.
+\]
+Hence $e=-b$ and $a=f=c+d$. Letting $t_1=c$, $t_2=d$ and $t_3=-b$, we obtain
+\[
+B=\begin{pmatrix}t_1+t_2&-t_3&t_1\\-t_3&t_2&t_3\\t_1&t_3&t_1+t_2\end{pmatrix}
+=t_1M_1+t_2M_2+t_3M_3,
+\]
+where
+\[
+M_1=\begin{pmatrix}1&0&1\\0&0&0\\1&0&1\end{pmatrix},\qquad
+M_2=\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix},\qquad
+M_3=\begin{pmatrix}0&-1&0\\-1&0&1\\0&1&0\end{pmatrix}.
+\]
+These matrices span $V$. To show that they are linearly independent, suppose $t_1M_1+t_2M_2+t_3M_3=0$. Comparing the $(1,3)$, $(2,2)$, and $(1,2)$ entries in turn gives $t_1=t_2=t_3=0$. Therefore
+\[
+\boxed{\dim V=3,\qquad \{M_1,M_2,M_3\}\text{ is a basis of }V.}
+\]
+
+\medskip\noindent\textbf{Method 2: A spectral interpretation.} Since $A$ is real symmetric, it is orthogonally diagonalizable. Its characteristic polynomial is
+\[
+\det(\lambda I_3-A)=\lambda(\lambda^2-2),
+\]
+so its eigenvalues $0,\sqrt{2},-\sqrt{2}$ are distinct. Write $A=Q\Lambda Q^T$, with $Q$ orthogonal, and set $D=Q^TBQ$. Then $AB=BA$ is equivalent to $\Lambda D=D\Lambda$. In entries, this means
+\[
+(\lambda_i-\lambda_j)d_{ij}=0\quad\text{for every }i,j.
+\]
+Because the eigenvalues are pairwise distinct, $d_{ij}=0$ for $i\ne j$. Thus every commuting matrix is diagonal in this eigenbasis, and every such real matrix is automatically symmetric. The space of diagonal $3\times3$ matrices has dimension three, confirming the result.
+
+An alternative basis is $\{I_3,A,A^2\}$. These matrices are symmetric and commute with $A$. If $c_0I_3+c_1A+c_2A^2=0$, then the polynomial $p(t)=c_0+c_1t+c_2t^2$ vanishes at all three distinct eigenvalues of $A$. A nonzero polynomial of degree at most two cannot have three distinct roots, so $c_0=c_1=c_2=0$. The matrices are independent, and since $\dim V=3$, they form a basis.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A\in\mathbb F^{m\times n}$ and $B\in\mathbb F^{n\times p}$. Prove that
+\[
+\rank(AB)=\rank(B)
+\]
+if and only if every solution of the homogeneous system $ABx=0$ is also a solution of the homogeneous system $Bx=0$.
+\end{problem}
+\begin{solution}
+Let
+\[
+V_1=\ker(AB)=\{x\in\mathbb F^p:ABx=0\},\qquad
+V_2=\ker B=\{x\in\mathbb F^p:Bx=0\}.
+\]
+Observe first that $V_2\subseteq V_1$, because $Bx=0$ implies $ABx=A(Bx)=0$. By the rank--nullity theorem,
+\[
+\dim V_1=p-\rank(AB),\qquad \dim V_2=p-\rank B.
+\]
+
+\medskip\noindent\textbf{Forward implication ($\Rightarrow$).} Suppose $\rank(AB)=\rank B$. The rank--nullity identities give $\dim V_1=\dim V_2$. Since $V_2\subseteq V_1$ and the two subspaces have equal finite dimension, we conclude that $V_1=V_2$. In particular, every solution of $ABx=0$ is also a solution of $Bx=0$.
+
+\medskip\noindent\textbf{Reverse implication ($\Leftarrow$).} Suppose every solution of $ABx=0$ is a solution of $Bx=0$. This is precisely the statement $V_1\subseteq V_2$. Combined with the always-valid inclusion $V_2\subseteq V_1$, it follows that $V_1=V_2$. Thus $\dim V_1=\dim V_2$, and rank--nullity gives
+\[
+p-\rank(AB)=p-\rank B.
+\]
+Consequently,
+\[
+\boxed{\rank(AB)=\rank B\quad\Longleftrightarrow\quad\ker(AB)=\ker B}.
+\]
+
+\medskip\noindent\textbf{Geometric interpretation.} Since $\operatorname{im}(AB)=A(\operatorname{im}B)$, the restriction $A|_{\operatorname{im}B}$ is a linear map from $\operatorname{im}B$ to $\mathbb F^m$, with kernel $\operatorname{im}B\cap\ker A$. Applying rank--nullity to this restriction yields the useful identity
+\[
+\rank(AB)=\rank B-\dim(\operatorname{im}B\cap\ker A).
+\]
+In particular, multiplication by $A$ preserves the rank of $B$ precisely when $A$ is injective on the column space of $B$, or equivalently when $\operatorname{im}B\cap\ker A=\{0\}$.
+\end{solution}

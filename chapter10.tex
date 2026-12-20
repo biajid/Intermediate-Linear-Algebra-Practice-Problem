@@ -1,0 +1,462 @@
+% !TeX root = main.tex
+\chapter{Problem Set 10}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&2&3&4\\2&3&4&5\end{pmatrix}.
+\]
+Find $\rank(A^TA)$.
+\end{problem}
+\begin{solution}
+The two rows of $A$ are linearly independent, since the minor
+\[
+\begin{vmatrix}1&2\\2&3\end{vmatrix}=-1
+\]
+is nonzero. Thus $\rank A=2$.
+
+For every real matrix $A$, the identity $\ker(A^TA)=\ker A$ follows because $Ax=0$ implies $A^TAx=0$, and conversely $A^TAx=0$ implies $x^TA^TAx=\|Ax\|_2^2=0$, so $Ax=0$. By rank--nullity, $\rank(A^TA)=\rank A$. Hence the requested rank is $\boxed{2}$.
+\end{solution}
+
+\begin{problem}
+Let $\mathcal E=(e_1,e_2,e_3)$ be a basis of $\R^3$, where
+\[
+e_1=(2,1,0),\qquad e_2=(6,3,2),\qquad e_3=(1,0,5).
+\]
+Find the coordinates of $v=(2,-1,2)$ in this basis.
+\end{problem}
+\begin{solution}
+Seek coefficients $c_1,c_2,c_3$ satisfying $v=c_1e_1+c_2e_2+c_3e_3$. Arranging the basis vectors as columns gives
+\[
+\begin{pmatrix}2&6&1\\1&3&0\\0&2&5\end{pmatrix}\begin{pmatrix}c_1\\c_2\\c_3\end{pmatrix}=\begin{pmatrix}2\\-1\\2\end{pmatrix}.
+\]
+Equivalently,
+\[
+\begin{cases}2c_1+6c_2+c_3=2,\\c_1+3c_2=-1,\\2c_2+5c_3=2.\end{cases}
+\]
+Subtracting twice the second equation from the first yields $c_3=4$. The third equation then gives $2c_2=2-20=-18$, so $c_2=-9$. Finally, $c_1=-1-3(-9)=26$. Therefore
+\[
+\boxed{[v]_{\mathcal E}=\begin{pmatrix}26\\-9\\4\end{pmatrix}}.
+\]
+As a check, $26(2,1,0)-9(6,3,2)+4(1,0,5)=(2,-1,2)$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&1&1\\1&2&1\\1&1&3\end{pmatrix}.
+\]
+Find the adjugate $(A^{-1})^*$ of its inverse matrix.
+\end{problem}
+\begin{solution}
+Subtracting the first row from each of the second and third rows yields
+\[
+\det A=\begin{vmatrix}1&1&1\\0&1&0\\0&0&2\end{vmatrix}=2.
+\]
+Thus $A$ is invertible. Applying the adjugate formula to $A^{-1}$ gives
+\[
+\adj(A^{-1})=\det(A^{-1})(A^{-1})^{-1}=\frac{A}{\det A}.
+\]
+Consequently,
+\[
+\boxed{(A^{-1})^*=\frac12 A=\begin{pmatrix}\tfrac12&\tfrac12&\tfrac12\\\tfrac12&1&\tfrac12\\\tfrac12&\tfrac12&\tfrac32\end{pmatrix}}.
+\]
+Notice that it is unnecessary to compute the inverse of $A$ explicitly.
+\end{solution}
+
+\begin{problem}
+The vectors
+\[
+\alpha_1=(1,2,-1,1),\qquad \alpha_2=(2,0,t,0),\qquad \alpha_3=(0,-4,5,-2)
+\]
+in $\R^4$ are linearly dependent. Find $t$.
+\end{problem}
+\begin{solution}
+Take the vectors in the order $\alpha_1,\alpha_3,\alpha_2$ as rows of a matrix and apply elementary row operations:
+\[
+\begin{pmatrix}1&2&-1&1\\0&-4&5&-2\\2&0&t&0\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&2&-1&1\\0&-4&5&-2\\0&-4&t+2&-2\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&2&-1&1\\0&-4&5&-2\\0&0&t-3&0\end{pmatrix}.
+\]
+The first two rows are independent. Therefore the three original vectors are linearly dependent if and only if the third row above vanishes, that is, $\boxed{t=3}$. Indeed, when $t=3$, the explicit dependence relation is $\alpha_2=2\alpha_1+\alpha_3$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&1&0\\0&1&-1\\0&0&1\end{pmatrix}.
+\]
+For a positive integer $n$, evaluate $A^n$.
+\end{problem}
+\begin{solution}
+Write $A=I_3+N$, where
+\[
+N=\begin{pmatrix}0&1&0\\0&0&-1\\0&0&0\end{pmatrix},\qquad N^2=\begin{pmatrix}0&0&-1\\0&0&0\\0&0&0\end{pmatrix},\qquad N^3=0.
+\]
+Since $I_3$ commutes with $N$, the binomial theorem applies, and all terms involving $N^k$ for $k\ge3$ vanish. Hence
+\[
+A^n=(I_3+N)^n=I_3+nN+\binom n2N^2.
+\]
+Therefore
+\[
+\boxed{A^n=\begin{pmatrix}1&n&-\frac{n(n-1)}2\\0&1&-n\\0&0&1\end{pmatrix}}.
+\]
+The quadratic term in the upper-right entry reflects the fact that $N^2\ne0$ but $N^3=0$.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+If the nonhomogeneous linear system $Ax=b$ has a unique solution, then the associated homogeneous system $Ax=0$ has only the zero solution.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let $x_p$ denote the unique solution of $Ax=b$. Suppose there exists a nonzero vector $z\in\ker A$. Then
+\[
+A(x_p+z)=Ax_p+Az=b+0=b.
+\]
+Since $z\ne0$, the vector $x_p+z$ differs from $x_p$, contradicting uniqueness. Thus $\ker A=\{0\}$.
+
+More generally, a consistent system $Ax=b$ has exactly one solution if and only if the associated homogeneous system has only the zero solution. Consistency cannot be omitted in the reverse implication, as demonstrated in earlier problem sets.
+\end{solution}
+
+\begin{problem}
+If both products $AB$ and $BA$ are defined, then $\det(AB)=\det(BA)$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Take
+\[
+A=\begin{pmatrix}1&0\end{pmatrix},\qquad B=\begin{pmatrix}1\\0\end{pmatrix}.
+\]
+Both products are defined and square, but
+\[
+AB=(1),\qquad BA=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+Consequently $\det(AB)=1$ and $\det(BA)=0$. Equality is guaranteed when $A$ and $B$ are square of the same order, but not for arbitrary rectangular matrices.
+\end{solution}
+
+\begin{problem}
+If $\beta$ cannot be expressed as a linear combination of $\alpha_1,\ldots,\alpha_s$, then the vector system $\beta,\alpha_1,\ldots,\alpha_s$ is linearly independent.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider $\beta=1$ and $\alpha_1=0$ in the vector space $\R$. The vector $\beta$ is outside the span of $\alpha_1$, but the enlarged system $\{1,0\}$ is dependent because it contains the zero vector.
+
+The correct statement requires the additional hypothesis that $\alpha_1,\ldots,\alpha_s$ are themselves linearly independent. Under that hypothesis, if
+\[
+c_0\beta+\sum_{i=1}^s c_i\alpha_i=0,
+\]
+then $c_0\ne0$ would express $\beta$ as a combination of the $\alpha_i$, a contradiction. Thus $c_0=0$, and independence of the original vectors forces all other coefficients to be zero.
+
+Without the extra hypothesis, adding a vector outside the span increases the rank by one but cannot remove linear relations already present in the original system.
+\end{solution}
+
+\begin{problem}
+Let $W$ denote the set of all real $n\times n$ matrices whose determinants are zero. Then $W$ is a linear subspace of $\R^{n\times n}$.
+\end{problem}
+\begin{solution}
+\textbf{False in general.} For $n=2$, the matrices
+\[
+A=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad B=\begin{pmatrix}0&0\\0&1\end{pmatrix}
+\]
+are both singular, but $A+B=I_2$ and $\det(A+B)=1$. Therefore $W$ is not closed under addition.
+
+For any $n\ge2$, let $A=\operatorname{diag}(1,0,\ldots,0)$ and $B=\operatorname{diag}(0,1,\ldots,1)$. The same reasoning proves nonclosure. When $n=1$, the singular matrices comprise only the zero matrix, so in that exceptional dimension $W=\{0\}$ is indeed a subspace.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Consider the real linear system
+\[
+\begin{cases}
+\lambda x_1+x_2+x_3=\lambda-3,\\
+x_1+\lambda x_2+x_3=-2,\\
+x_1+x_2+\lambda x_3=-2.
+\end{cases}
+\]
+\begin{enumerate}
+\item Determine the values of $\lambda$ for which the system has no solution, a unique solution, or infinitely many solutions.
+\item Find the general solution in the case of infinitely many solutions.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Subtracting the second equation from the first and the third from the second, we obtain
+\[
+(\lambda-1)(x_1-x_2)=\lambda-1,\qquad
+(\lambda-1)(x_2-x_3)=0.
+\]
+
+\medskip\noindent\textbf{(1) Classification.} If $\lambda\ne1$, these equations imply $x_1=x_2+1$ and $x_3=x_2$. Substituting into the second original equation gives
+\[
+(\lambda+2)x_2=-3.
+\]
+If $\lambda=-2$, this is inconsistent. Otherwise,
+\[
+x_2=x_3=-\frac{3}{\lambda+2},\qquad
+x_1=\frac{\lambda-1}{\lambda+2}.
+\]
+These values satisfy all three original equations, and the elimination shows that no other solution exists.
+
+If $\lambda=1$, all three original equations reduce to $x_1+x_2+x_3=-2$, which has infinitely many solutions. In summary,
+\[
+\boxed{
+\begin{array}{ll}
+\lambda=-2 & \text{No solution},\\
+\lambda=1 & \text{Infinitely many solutions},\\
+\lambda\notin\{-2,1\} & \text{Unique solution}.
+\end{array}}
+\]
+
+\medskip\noindent\textbf{(2) General solution.} When $\lambda=1$, the solution set is the affine plane $x_1+x_2+x_3=-2$. A particular solution is $(-2,0,0)^T$, and the vectors $(1,-1,0)^T$ and $(1,0,-1)^T$ form a basis of the corresponding homogeneous solution space. Hence
+\[
+\boxed{
+x=\begin{pmatrix}-2\\0\\0\end{pmatrix}
++s\begin{pmatrix}1\\-1\\0\end{pmatrix}
++t\begin{pmatrix}1\\0\\-1\end{pmatrix},
+\qquad s,t\in\R.}
+\]
+
+\medskip\noindent\textbf{Spectral interpretation.} Let $e=(1,1,1)^T$. The coefficient matrix is $A=(\lambda-1)I_3+ee^T$. Since $ee^Te=3e$ and $ee^Tx=0$ for every $x\perp e$, the eigenvalues of $A$ are $\lambda+2$ and $\lambda-1$ (twice). Thus
+\[
+\det A=(\lambda+2)(\lambda-1)^2.
+\]
+This explains why only $\lambda=-2$ and $\lambda=1$ need special consideration.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let
+\[
+A=\begin{pmatrix}
+2&1&1&\cdots&1\\
+1&3&1&\cdots&1\\
+1&1&4&\cdots&1\\
+\vdots&\vdots&\vdots&\ddots&\vdots\\
+1&1&1&\cdots&n+1
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item Compute $\det A$.
+\item Compute $A^{-1}$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+The key observation is that this matrix is a diagonal matrix plus a rank-one matrix. Define
+\[
+D=\operatorname{diag}(1,2,\ldots,n),\qquad
+e=(1,1,\ldots,1)^T,\qquad A=D+ee^T.
+\]
+Since $D$ is invertible,
+\[
+D^{-1}=\operatorname{diag}\left(1,\frac12,\ldots,\frac1n\right).
+\]
+For convenience, denote the $n$th harmonic number by
+\[
+H_n=\sum_{k=1}^n\frac1k=e^TD^{-1}e.
+\]
+
+\medskip\noindent\textbf{(1) Determinant.} Recall the rank-one determinant identity
+\[
+\det(I_n+uv^T)=1+v^Tu.
+\]
+To see this, expand the determinant by multilinearity in the columns. Terms using two or more columns from $uv^T$ vanish, since all such columns are multiples of $u$. The term using no such column equals $1$, and the term using only column $j$ equals $v_ju_j$. Adding gives the stated identity.
+
+Now factor $A=D(I_n+D^{-1}ee^T)$. Then
+\begin{align*}
+\det A
+&=\det D\,\det(I_n+D^{-1}ee^T)\\
+&=n!\left(1+e^TD^{-1}e\right).
+\end{align*}
+Therefore
+\[
+\boxed{\det A=n!\left(1+\sum_{k=1}^n\frac1k\right)=n!(1+H_n)}.
+\]
+In particular, $A$ is invertible for every positive integer $n$.
+
+\medskip\noindent\textbf{(2) Inverse.} Rather than performing elimination on an $n\times n$ matrix, solve $Ax=b$ for arbitrary $b\in\R^n$. Let $s=e^Tx$. Then
+\[
+Dx+es=b
+\quad\Longrightarrow\quad
+x=D^{-1}b-D^{-1}es.
+\]
+Multiplying this equation by $e^T$ yields
+\[
+s=e^TD^{-1}b-H_ns,
+\qquad
+s=\frac{e^TD^{-1}b}{1+H_n}.
+\]
+Substituting back,
+\[
+x=\left(D^{-1}-\frac{D^{-1}ee^TD^{-1}}{1+H_n}\right)b.
+\]
+Because the equation holds for every $b$, we conclude
+\[
+\boxed{A^{-1}=D^{-1}-\frac{D^{-1}ee^TD^{-1}}{1+H_n}}.
+\]
+Since the $i$th entry of $D^{-1}e$ equals $1/i$, the individual entries are
+\[
+\boxed{(A^{-1})_{ij}=\frac{\delta_{ij}}{i}
+-\frac{1}{(1+H_n)ij}},
+\]
+where $\delta_{ij}$ is the Kronecker delta. Equivalently,
+\[
+(A^{-1})_{ij}=
+\begin{cases}
+\displaystyle\frac1i-\frac{1}{(1+H_n)i^2},&i=j,\\[6pt]
+\displaystyle-\frac{1}{(1+H_n)ij},&i\ne j.
+\end{cases}
+\]
+
+\medskip\noindent\textbf{Connection with general matrix identities.}
+The two formulas used here are special cases of the matrix determinant lemma and the Sherman--Morrison formula. More generally, if $U\in\R^{m\times n}$ and $V\in\R^{n\times m}$, then
+\[
+\det(I_m-UV)=\det(I_n-VU).
+\]
+This follows by computing the determinant of the block matrix
+$\begin{pmatrix}I_m&U\\V&I_n\end{pmatrix}$ using block elimination in either order. Consequently, $I_m-UV$ is invertible if and only if $I_n-VU$ is invertible. When these matrices are invertible,
+\[
+(I_m-UV)^{-1}=I_m+U(I_n-VU)^{-1}V,
+\]
+as may be checked by direct multiplication. Taking $U=-D^{-1}e$ and $V=e^T$ recovers the rank-one inverse formula above.
+
+\medskip\noindent\textbf{Positive definiteness.} For every nonzero $x\in\R^n$,
+\[
+x^TAx=\sum_{i=1}^n i x_i^2+(e^Tx)^2>0.
+\]
+Thus $A$ is symmetric positive definite, giving an independent reason for its invertibility.
+
+\emph{Editorial note.} The second auxiliary lemma in the source reverses the sizes of the identity matrices in its invertibility statement. The dimensionally correct identities are given above.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+In the real vector space $\R^{2\times2}$, consider the ordered vector system $\mathcal A=(A_1,A_2,A_3,A_4)$, where
+\[
+A_1=\begin{pmatrix}5&0\\0&0\end{pmatrix},\quad
+A_2=\begin{pmatrix}2&1\\0&0\end{pmatrix},\quad
+A_3=\begin{pmatrix}0&0\\8&5\end{pmatrix},\quad
+A_4=\begin{pmatrix}0&0\\3&2\end{pmatrix}.
+\]
+\begin{enumerate}
+\item Prove that these matrices form a basis of $\R^{2\times2}$.
+\item Given the second ordered basis $\mathcal B=(B_1,B_2,B_3,B_4)$, where
+\[
+B_1=\begin{pmatrix}9&0\\0&0\end{pmatrix},\quad
+B_2=\begin{pmatrix}0&2\\0&0\end{pmatrix},\quad
+B_3=\begin{pmatrix}0&1\\2&0\end{pmatrix},\quad
+B_4=\begin{pmatrix}1&0\\1&1\end{pmatrix},
+\]
+find the transition matrix from $\mathcal A$ to $\mathcal B$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Basis property.} Let $\mathcal E=(E_{11},E_{12},E_{21},E_{22})$ be the natural ordered basis of $\R^{2\times2}$. The coordinate vectors of $A_1,A_2,A_3,A_4$ in this basis are the columns of
+\[
+M=\begin{pmatrix}5&2&0&0\\0&1&0&0\\0&0&8&3\\0&0&5&2\end{pmatrix}
+=\begin{pmatrix}M_1&0\\0&M_2\end{pmatrix},
+\]
+where
+\[
+M_1=\begin{pmatrix}5&2\\0&1\end{pmatrix},\qquad M_2=\begin{pmatrix}8&3\\5&2\end{pmatrix}.
+\]
+The matrix $M$ is block diagonal. Since $\det M_1=5$ and $\det M_2=16-15=1$, we have $\det M=5\ne0$. Consequently, the four coordinate vectors are linearly independent. Because $\dim\R^{2\times2}=4$, the four matrices in $\mathcal A$ form a basis.
+
+\medskip\noindent\textbf{(2) Change of basis.} Similarly, the natural coordinates of the elements of $\mathcal B$ form the columns of
+\[
+N=\begin{pmatrix}9&0&0&1\\0&2&1&0\\0&0&2&1\\0&0&0&1\end{pmatrix}.
+\]
+This matrix is upper triangular with nonzero diagonal entries, so it is invertible, confirming that $\mathcal B$ is also a basis.
+
+Following our convention, $\mathcal A=\mathcal E M$ and $\mathcal B=\mathcal E N$. The desired matrix $T$ satisfies $\mathcal B=\mathcal A T$. Consequently,
+\[
+\mathcal E N=\mathcal E MT\quad\Longrightarrow\quad MT=N\quad\Longrightarrow\quad T=M^{-1}N.
+\]
+Using the block-diagonal structure of $M$, we can invert each diagonal block separately:
+\[
+M^{-1}=\begin{pmatrix}\tfrac15&-\tfrac25&0&0\\0&1&0&0\\0&0&2&-3\\0&0&-5&8\end{pmatrix}.
+\]
+Therefore
+\[
+\boxed{T=M^{-1}N=\begin{pmatrix}\tfrac95&-\tfrac45&-\tfrac25&\tfrac15\\0&2&1&0\\0&0&4&-1\\0&0&-10&3\end{pmatrix}}.
+\]
+Every column of $T$ specifies the coordinates of a vector in the new ordered basis $\mathcal B$ with respect to the old ordered basis $\mathcal A$. Thus $[X]_{\mathcal A}=T[X]_{\mathcal B}$, while $[X]_{\mathcal B}=T^{-1}[X]_{\mathcal A}$.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $\mathbb F$ be a field of numbers (in particular, of characteristic zero). Suppose $A\in\mathbb F^{n\times n}$ satisfies $A^2=I_n$.
+\begin{enumerate}
+\item Prove that $\rank(A+I_n)+\rank(A-I_n)=n$.
+\item Define
+\[
+W_+=\{x\in\mathbb F^n:Ax=x\},\qquad W_-=\{x\in\mathbb F^n:Ax=-x\}.
+\]
+Prove that $W_+$ and $W_-$ are linear subspaces of $\mathbb F^n$, and that the union of any basis of $W_+$ with any basis of $W_-$ forms a basis of $\mathbb F^n$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Rank identity.} Since $A^2=I_n$,
+\[
+(A+I_n)(A-I_n)=A^2-I_n=0.
+\]
+Applying Sylvester's rank inequality to the product gives
+\[
+\rank(A+I_n)+\rank(A-I_n)\le n+\rank(0)=n.
+\]
+On the other hand, subadditivity of rank and the identity $(A+I_n)-(A-I_n)=2I_n$ imply
+\[
+\rank(A+I_n)+\rank(A-I_n)\ge\rank(2I_n)=n.
+\]
+The last equality uses the fact that $2\ne0$ in $\mathbb F$. Combining both inequalities yields
+\[
+\boxed{\rank(A+I_n)+\rank(A-I_n)=n}.
+\]
+
+\medskip\noindent\textbf{(2) Subspaces and direct sum.} Observe that
+\[
+W_+=\ker(A-I_n),\qquad W_-=\ker(A+I_n).
+\]
+Each is the kernel of a linear map, so each is a vector subspace. Rank--nullity and part (1) give
+\begin{align*}
+\dim W_++\dim W_-&=2n-\rank(A-I_n)-\rank(A+I_n)\\
+&=n.
+\end{align*}
+If $x\in W_+\cap W_-$, then $Ax=x$ and $Ax=-x$. Thus $2x=0$, so $x=0$. Therefore $W_+\cap W_-=\{0\}$. Using the dimension formula yields
+\[
+\dim(W_++W_-)=\dim W_++\dim W_-=n.
+\]
+As a consequence,
+\[
+\boxed{\mathbb F^n=W_+\oplus W_-}.
+\]
+
+Let $\{u_1,\ldots,u_r\}$ be any basis of $W_+$ and $\{v_1,\ldots,v_{n-r}\}$ be any basis of $W_-$. Their union spans $\mathbb F^n$. To prove independence directly, suppose
+\[
+\sum_{i=1}^r c_i u_i+\sum_{j=1}^{n-r}d_j v_j=0.
+\]
+Applying $A$ to this equation and using its action on the two eigenspaces gives
+\[
+\sum_{i=1}^r c_i u_i-\sum_{j=1}^{n-r}d_j v_j=0.
+\]
+Adding and subtracting the equations yields $\sum_i c_i u_i=0$ and $\sum_j d_j v_j=0$. Independence of the two original bases forces all coefficients to be zero. Hence their union is a basis of $\mathbb F^n$.
+
+\medskip\noindent\textbf{Alternative constructive argument: Spectral projectors.} Define
+\[
+P_+=\frac12(I_n+A),\qquad P_-=\frac12(I_n-A).
+\]
+The equation $A^2=I_n$ implies
+\[
+P_+^2=P_+,\qquad P_-^2=P_-,\qquad P_+P_-=P_-P_+=0,\qquad P_++P_-=I_n.
+\]
+Moreover, $AP_+=P_+$ and $AP_-=-P_-$. Thus for every $x\in\mathbb F^n$,
+\[
+x=P_+x+P_-x=\frac{x+Ax}{2}+\frac{x-Ax}{2},
+\]
+where the first summand belongs to $W_+$ and the second to $W_-$. This gives an explicit and unique decomposition into the two eigenspaces. The ranks of $P_+$ and $P_-$ equal their image dimensions, yielding the rank identity of part (1) as well.
+
+\medskip\noindent\textbf{Spectral interpretation.} A matrix with $A^2=I_n$ is called an involution. In the combined eigenbasis just constructed, its matrix becomes
+\[
+\boxed{S^{-1}AS=\begin{pmatrix}I_r&0\\0&-I_{n-r}\end{pmatrix}},
+\]
+where the columns of $S$ are the basis vectors and $r=\dim W_+$. Thus $A$ is diagonalizable with eigenvalues belonging to $\{1,-1\}$. Equivalently, its minimal polynomial divides $(t-1)(t+1)$, which has distinct roots over a field of characteristic other than two.
+
+\emph{Editorial note.} The original remark incorrectly describes the diagonal form as $\operatorname{diag}(I_r,0)$, which is the typical form for an idempotent matrix. For an involution, the second diagonal block is $-I_{n-r}$, as shown above.
+\end{solution}

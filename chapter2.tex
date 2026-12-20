@@ -1,0 +1,521 @@
+% !TeX root = main.tex
+\chapter{Problem Set 2}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Suppose the vectors
+\[
+a_1=(1,1,1),\qquad a_2=(1,2,3),\qquad a_3=(2,4,a)
+\]
+are linearly dependent. Find $a$.
+\end{problem}
+\begin{solution}
+Arrange the vectors as rows of a matrix and perform elementary row operations:
+\[
+\begin{pmatrix}1&1&1\\1&2&3\\2&4&a\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&1&1\\0&1&2\\0&2&a-2\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&1&1\\0&1&2\\0&0&a-6\end{pmatrix}.
+\]
+The vectors are dependent if and only if the rank is less than three, which occurs precisely when $a-6=0$. Therefore $\boxed{a=6}$. In this case, $a_3=2a_2$.
+\end{solution}
+
+\begin{problem}
+Solve the matrix equation
+\[
+\begin{pmatrix}2&3\\4&5\end{pmatrix}X=
+\begin{pmatrix}1&2\\3&4\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+The matrix multiplying $X$ has determinant $-2$ and is invertible. Left-multiplying the equation by its inverse gives
+\[
+X=\begin{pmatrix}2&3\\4&5\end{pmatrix}^{-1}
+\begin{pmatrix}1&2\\3&4\end{pmatrix}
+=\begin{pmatrix}-\tfrac52&\tfrac32\\2&-1\end{pmatrix}
+\begin{pmatrix}1&2\\3&4\end{pmatrix}
+=\boxed{\begin{pmatrix}2&1\\-1&0\end{pmatrix}}.
+\]
+\end{solution}
+
+\begin{problem}
+Let
+\[
+a_1=(1,3,5),\quad a_2=(2,4,6),\quad a_3=(3,2,1).
+\]
+Find the coordinates of $b=(13,32,52)$ with respect to $a_1,a_2,a_3$.
+\end{problem}
+\begin{solution}
+\textbf{As written, the problem has no solution.} The three given vectors satisfy
+\[
+a_3=-4a_1+\tfrac72a_2,
+\]
+so they are linearly dependent and do not form a basis of $\R^3$. Moreover, each satisfies the equation $v_1-2v_2+v_3=0$. Consequently every linear combination of the three vectors satisfies this equation. However,
+\[
+13-2(32)+52=1\ne0.
+\]
+Thus $b$ does not even lie in their span.
+
+\medskip\noindent\textbf{Corrected version.} The compiler proposes replacing $a_3$ with $(2,2,1)$. With this replacement, seek numbers $c_1,c_2,c_3$ such that $b=c_1a_1+c_2a_2+c_3a_3$. Writing the basis vectors as \emph{columns}, we get
+\[
+\begin{pmatrix}1&2&2\\3&4&2\\5&6&1\end{pmatrix}
+\begin{pmatrix}c_1\\c_2\\c_3\end{pmatrix}
+=\begin{pmatrix}13\\32\\52\end{pmatrix}.
+\]
+Subtracting twice the second equation from the sum of the first and third equations yields $-c_3=1$, hence $c_3=-1$. The first two equations then reduce to
+\[
+c_1+2c_2=15,\qquad 3c_1+4c_2=34.
+\]
+Solving yields $c_1=4$ and $c_2=11/2$. Therefore, for the corrected basis,
+\[
+\boxed{[b]_{(a_1,a_2,a_3)}=\begin{pmatrix}4\\11/2\\-1\end{pmatrix}}.
+\]
+Indeed, $4(1,3,5)+\frac{11}{2}(2,4,6)-(2,2,1)=(13,32,52)$.
+
+\emph{Editorial note.} The original compiler correctly identifies the invalid basis, but then uses the rows of the matrix rather than its columns to solve the corrected coordinate problem. The calculation above corrects that additional error.
+\end{solution}
+
+\begin{problem}
+Find the canonical form under matrix equivalence of
+\[
+A=\begin{pmatrix}1&0&1&-4\\-1&-3&-4&-2\\2&-1&4&4\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Two matrices of the same dimensions are equivalent if and only if they have the same rank. Elementary row operations give
+\[
+A\longrightarrow
+\begin{pmatrix}1&0&1&-4\\0&-3&-3&-6\\0&-1&2&12\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&0&1&-4\\0&-3&-3&-6\\0&0&3&14\end{pmatrix}.
+\]
+There are three nonzero pivots, so $\rank A=3$. Hence the canonical form under elementary row and column operations is
+\[
+\boxed{\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\end{pmatrix}}.
+\]
+Notice that matrix equivalence allows column operations as well as row operations, unlike row equivalence alone.
+\end{solution}
+
+\begin{problem}
+Let $P_2[x]$ be the real vector space of polynomials of degree at most two. Find the transition matrix from the ordered basis
+\[
+\mathcal B=\bigl((1-x)^2,\,2x(1-x),\,x^2\bigr)
+\]
+to the natural ordered basis $\mathcal E=(1,x,x^2)$.
+\end{problem}
+\begin{solution}
+Following the convention of the original text, the transition matrix is defined by $\mathcal E=\mathcal B P$, interpreting the ordered bases as rows of basis elements. We have
+\begin{align*}
+1&=(1-x)^2+2x(1-x)+x^2,\\
+x&=\tfrac12\bigl(2x(1-x)\bigr)+x^2,\\
+x^2&=x^2.
+\end{align*}
+Therefore
+\[
+(1,x,x^2)=\bigl((1-x)^2,2x(1-x),x^2\bigr)
+\underbrace{\begin{pmatrix}1&0&0\\1&\tfrac12&0\\1&1&1\end{pmatrix}}_{P},
+\]
+so the requested transition matrix in this convention is
+\[
+\boxed{P=\begin{pmatrix}1&0&0\\1&\tfrac12&0\\1&1&1\end{pmatrix}}.
+\]
+\emph{Convention note.} If ``from $\mathcal B$ to $\mathcal E$'' means the transformation of \emph{coordinate column vectors}, the required matrix is instead
+\[
+P^{-1}=\begin{pmatrix}1&0&0\\-2&2&0\\1&-2&1\end{pmatrix},
+\qquad [p]_{\mathcal E}=P^{-1}[p]_{\mathcal B}.
+\]
+The distinction is that changing the basis and changing the coordinates of a fixed vector are inverse operations.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&-1\end{pmatrix},\quad
+P=\begin{pmatrix}2&0&2\\3&1&1\\2&5&7\end{pmatrix},\qquad B=P^{-1}AP.
+\]
+Find $PB^{2023}P^{-1}-A^2$.
+\end{problem}
+\begin{solution}
+The matrix $P$ is invertible ($\det P=30$). Similarity is preserved under powers, since adjacent factors $PP^{-1}$ cancel:
+\[
+B^{2023}=(P^{-1}AP)^{2023}=P^{-1}A^{2023}P.
+\]
+It follows that $PB^{2023}P^{-1}-A^2=A^{2023}-A^2$. Direct multiplication gives
+\[
+A^2=\begin{pmatrix}-1&0&0\\0&-1&0\\0&0&1\end{pmatrix},\qquad
+A^3=\begin{pmatrix}0&1&0\\-1&0&0\\0&0&-1\end{pmatrix},\qquad A^4=I_3.
+\]
+Since $2023=4(505)+3$, we have $A^{2023}=A^3$. Thus
+\[
+\boxed{PB^{2023}P^{-1}-A^2=\begin{pmatrix}1&1&0\\-1&1&0\\0&0&-2\end{pmatrix}}.
+\]
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+For $n\ge2$, the vectors
+\[
+\alpha_1-\alpha_2,\ \alpha_2-\alpha_3,\ \ldots,\
+\alpha_{n-1}-\alpha_n,\ 2(\alpha_n-\alpha_1)
+\]
+are always linearly dependent.
+\end{problem}
+\begin{solution}
+\textbf{True.} The telescoping sum
+\[
+\sum_{i=1}^{n-1}(\alpha_i-\alpha_{i+1})
++\tfrac12\bigl(2(\alpha_n-\alpha_1)\bigr)=0
+\]
+is a nontrivial linear combination of the given vectors with zero result. Therefore they are linearly dependent, regardless of the choice of the $\alpha_i$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&2&3\\5&5&5\\6&7&8\end{pmatrix},\qquad
+B=\begin{pmatrix}4&9&2\\3&5&7\\8&1&6\end{pmatrix}.
+\]
+Then $A$ and $B$ are not equivalent matrices.
+\end{problem}
+\begin{solution}
+\textbf{True.} The third row of $A$ is the sum of the first two rows, which are linearly independent. Hence $\rank A=2$. On the other hand,
+\[
+\det B=4(30-7)-9(18-56)+2(3-40)=360\ne0,
+\]
+so $\rank B=3$. Matrices of the same size are equivalent precisely when their ranks agree. Therefore $A$ and $B$ are not equivalent.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a nonzero real $3\times3$ matrix, and let $A^*=\adj A$ denote its adjugate. If $A^*=-A^T$, then $\det A<0$.
+\end{problem}
+\begin{solution}
+\textbf{True.} We give two arguments, corresponding to the two methods in the source.
+
+\medskip\noindent\textbf{Method 1: Rank of the adjugate.} For a $3\times3$ matrix,
+\[
+\rank(\adj A)=\begin{cases}3,&\rank A=3,\\1,&\rank A=2,\\0,&\rank A\le1.\end{cases}
+\]
+To see the rank-two case, at least one $2\times2$ minor is nonzero, so $\adj A\ne0$; also $A\adj A=0$ forces its image to lie in the one-dimensional kernel of $A$. For rank at most one all $2\times2$ minors vanish. In the invertible case the adjugate is itself invertible.
+
+Since $A^*=-A^T$, we must have $\rank(A^*)=\rank A$. Since $A\ne0$, this forces $\rank A=3$, so $A$ is invertible. Taking determinants on both sides of $A^*=-A^T$ gives
+\[
+(\det A)^2=\det(A^*)=(-1)^3\det(A)=-\det(A).
+\]
+Dividing by the nonzero determinant gives $\boxed{\det A=-1<0}$.
+
+\medskip\noindent\textbf{Method 2: A quadratic-form argument.} Using the adjugate identity $A^*A=(\det A)I_3$, the assumption gives
+\[
+(\det A)I_3=-A^TA.
+\]
+Since $A\ne0$, there exists $x\in\R^3$ with $Ax\ne0$. Premultiplying by $x^T$ and postmultiplying by $x$ yields
+\[
+(\det A)\|x\|_2^2=-\|Ax\|_2^2,
+\qquad\text{hence}\qquad
+\det A=-\frac{\|Ax\|_2^2}{\|x\|_2^2}<0.
+\]
+In particular $A$ is invertible, and the determinant identity from Method 1 again gives $\det A=-1$. In fact, the displayed matrix identity now also implies $A^TA=I_3$.
+\end{solution}
+
+\begin{problem}
+Let $A=(a_1\ a_2\ a_3\ a_4)$ be a $6\times4$ matrix, where the $a_i$ are its column vectors. Suppose
+\[
+x_1=\begin{pmatrix}6\\5\\8\\3\end{pmatrix},\qquad x_2=\begin{pmatrix}2\\0\\2\\3\end{pmatrix}
+\]
+form a basis for the solution space of $Ax=0$. Then $a_4$ cannot be expressed as a linear combination of $a_2$ and $a_3$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Since $Ax_1=0$ and $Ax_2=0$, we have
+\begin{align*}
+6a_1+5a_2+8a_3+3a_4&=0,\\
+2a_1+2a_3+3a_4&=0.
+\end{align*}
+Subtracting three times the second equation from the first eliminates $a_1$:
+\[
+5a_2+2a_3-6a_4=0.
+\]
+Thus
+\[
+\boxed{a_4=\tfrac56 a_2+\tfrac13 a_3}.
+\]
+In fact, the opposite of the stated claim always holds under the given hypotheses. The assumptions are realizable: take $a_2=e_1$, $a_3=e_2$ in $\R^6$, set $a_4=\tfrac56 e_1+\tfrac13 e_2$ and $a_1=-a_3-\tfrac32 a_4$. The resulting matrix has rank two, and the two independent vectors $x_1,x_2$ belong to its two-dimensional kernel, so they form a basis.
+
+\emph{Editorial note.} The source attempts to disprove the claim by a counterexample, but its displayed construction has dimensional and algebraic inconsistencies. The direct elimination above establishes the stronger result without relying on that construction.
+\end{solution}
+
+\section{Written-Response Problems}
+\noindent The original examination labels these four problems III through VI, with point values retained below.
+
+\begin{problem}[Original Question III; 18 points]
+Consider the following linear system with real parameter $\lambda$:
+\[
+\begin{cases}
+x_1+3x_2-x_3=1,\\
+2x_1+2\lambda x_2-10x_3=0,\\
+3x_1+8x_2+(\lambda-3)x_3=4.
+\end{cases}
+\]
+\begin{enumerate}
+\item For which values of $\lambda$ does the system have no solution?
+\item For which values of $\lambda$ does the system have infinitely many solutions? Find the general solution in this case.
+\item For which values of $\lambda$ does the system have a unique solution?
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Apply elementary row operations to the augmented matrix. First subtract twice the first row from the second, and three times the first row from the third:
+\[
+\left(\begin{array}{ccc|c}
+1&3&-1&1\\2&2\lambda&-10&0\\3&8&\lambda-3&4
+\end{array}\right)
+\longrightarrow
+\left(\begin{array}{ccc|c}
+1&3&-1&1\\0&2\lambda-6&-8&-2\\0&-1&\lambda&1
+\end{array}\right).
+\]
+Now add three times the third row to the first row, and add $(2\lambda-6)$ times the third row to the second:
+\[
+\longrightarrow
+\left(\begin{array}{ccc|c}
+1&0&3\lambda-1&4\\0&0&2(\lambda-4)(\lambda+1)&2(\lambda-4)\\0&-1&\lambda&1
+\end{array}\right).
+\]
+The second equation in this representation is
+\[
+2(\lambda-4)(\lambda+1)x_3=2(\lambda-4).
+\]
+
+\medskip\noindent\textbf{(1) No solution.} If $\lambda=-1$, this equation becomes $0=-10$, a contradiction. For every other parameter value the system is consistent, as shown below. Therefore the system has no solution precisely when $\boxed{\lambda=-1}$.
+
+\medskip\noindent\textbf{(2) Infinitely many solutions.} If $\lambda=4$, the second row becomes zero. The remaining equations are
+\[
+x_1+11x_3=4,\qquad -x_2+4x_3=1.
+\]
+Let $x_3=t$ be free. Consequently, for $\boxed{\lambda=4}$,
+\[
+\boxed{\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+=\begin{pmatrix}4\\-1\\0\end{pmatrix}
++t\begin{pmatrix}-11\\4\\1\end{pmatrix},\qquad t\in\R.}
+\]
+
+\medskip\noindent\textbf{(3) Unique solution.} When $\lambda\ne-1,4$, the coefficient matrix has three pivots and is invertible. Hence the solution is unique precisely when $\boxed{\lambda\notin\{-1,4\}}$. Although not required in the original question, its explicit formula follows by back substitution:
+\[
+x_3=\frac1{\lambda+1},\qquad x_2=-\frac1{\lambda+1},\qquad x_1=\frac{\lambda+5}{\lambda+1}.
+\]
+\end{solution}
+
+\begin{problem}[Original Question IV; 12 points]
+Let
+\[
+A=\begin{pmatrix}
+4+x&4&4&4\\3&3+x&3&3\\2&2&2+x&2\\1&1&1&1+x
+\end{pmatrix},\qquad x>0.
+\]
+Find $\det A$ and $A^{-1}$.
+\end{problem}
+\begin{solution}
+The key observation is that $A$ is a rank-one perturbation of a scalar multiple of the identity:
+\[
+A=xI_4+uv^T,\qquad u=\begin{pmatrix}4\\3\\2\\1\end{pmatrix},\quad v=\begin{pmatrix}1\\1\\1\\1\end{pmatrix},\qquad v^Tu=10.
+\]
+Recall two useful matrix identities for compatible $M\in\R^{m\times n}$ and $N\in\R^{n\times m}$:
+\begin{enumerate}
+\item If $I_m-MN$ is invertible, then $I_n-NM$ is invertible and
+\[
+(I_n-NM)^{-1}=I_n+N(I_m-MN)^{-1}M.
+\]
+\item Sylvester's determinant identity in polynomial form is
+\[
+\lambda^n\det(\lambda I_m-MN)=\lambda^m\det(\lambda I_n-NM).
+\]
+Replacing $M$ by $-M$ gives the corresponding identities with plus signs.
+\end{enumerate}
+
+\medskip\noindent\textbf{(1) Determinant.} Apply the second identity with $M=-u$ and $N=v^T$. Then
+\[
+x\det(A)=x^4\det(x+v^Tu)=x^4(x+10).
+\]
+Since $x>0$, we obtain
+\[
+\boxed{\det A=x^3(x+10)}.
+\]
+In particular, $A$ is invertible.
+
+\medskip\noindent\textbf{(2) Inverse.} Factoring out $x$ and using the first identity in its rank-one form gives
+\begin{align*}
+A^{-1}&=\frac1x\left(I_4+\frac1x uv^T\right)^{-1}\\
+&=\frac1x\left(I_4-\frac{uv^T}{x+v^Tu}\right)\\
+&=\frac1x I_4-\frac{uv^T}{x(x+10)}.
+\end{align*}
+This formula can also be verified directly: $(uv^T)^2=u(v^Tu)v^T=10uv^T$, so multiplication by $A=xI_4+uv^T$ gives the identity.
+
+Writing out the entries, we obtain
+\[
+\boxed{A^{-1}=\frac1{x(x+10)}
+\begin{pmatrix}x+6&-4&-4&-4\\-3&x+7&-3&-3\\-2&-2&x+8&-2\\-1&-1&-1&x+9\end{pmatrix}}.
+\]
+The inverse formula is a special case of the Sherman--Morrison identity.
+
+\emph{Editorial note.} The original solution has a plus-sign typo in an intermediate expression for the inverse; the final matrix in the source is correct.
+\end{solution}
+
+\begin{problem}[Original Question V; 13 points]
+Let $P_{2n-1}[x]$ be the real vector space of all real polynomials of degree at most $2n-1$. Given distinct real numbers $x_1<x_2<\cdots<x_n$, it can be shown that, for each $1\le k\le n$, there exist polynomials $f_k,g_k\in P_{2n-1}[x]$ satisfying
+\[
+f_k(x_i)=\delta_{ik},\qquad f_k'(x_i)=0,\qquad
+ g_k(x_i)=0,\qquad g_k'(x_i)=\delta_{ik},
+\qquad i=1,\ldots,n,
+\]
+where $\delta_{ik}=1$ when $i=k$, and $0$ otherwise.
+\begin{enumerate}
+\item Prove that
+\[
+\mathcal S=\{f_1(x),\ldots,f_n(x),g_1(x),\ldots,g_n(x)\}
+\]
+is linearly independent, and hence is a basis of $P_{2n-1}[x]$.
+\item Find the coordinates of $q(x)=x^n+23$ with respect to the ordered basis $\mathcal S$.
+\item When $n=2$, determine the four cubic polynomials $f_1(x),f_2(x),g_1(x),g_2(x)$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Linear independence.} Assume that real coefficients $\lambda_i,\mu_i$ satisfy
+\[
+\sum_{i=1}^n\lambda_i f_i(x)+\sum_{i=1}^n\mu_i g_i(x)=0.
+\]
+Evaluating at $x=x_k$ gives, by the interpolation conditions,
+\[
+\sum_{i=1}^n\lambda_i f_i(x_k)+\sum_{i=1}^n\mu_i g_i(x_k)=\lambda_k=0.
+\]
+Now differentiate the polynomial identity and evaluate again at $x=x_k$:
+\[
+\sum_{i=1}^n\lambda_i f_i'(x_k)+\sum_{i=1}^n\mu_i g_i'(x_k)=\mu_k=0.
+\]
+This holds for every $k$, so every coefficient must vanish. Thus $\mathcal S$ is linearly independent. Because $\dim P_{2n-1}[x]=2n$ and $\mathcal S$ contains exactly $2n$ elements, it is a basis.
+
+\medskip\noindent\textbf{(2) Coordinates of $q$.} Write
+\[
+q(x)=\sum_{i=1}^n\lambda_i f_i(x)+\sum_{i=1}^n\mu_i g_i(x).
+\]
+Just as in part (1), evaluating at $x=x_k$ gives $\lambda_k=q(x_k)=x_k^n+23$, while differentiating and evaluating gives $\mu_k=q'(x_k)=nx_k^{n-1}$. Thus
+\[
+\boxed{[q]_{\mathcal S}=\begin{pmatrix}
+x_1^n+23\\\vdots\\x_n^n+23\\nx_1^{n-1}\\\vdots\\nx_n^{n-1}
+\end{pmatrix}}.
+\]
+More generally, for any $p\in P_{2n-1}[x]$, the coordinates in this basis consist simply of its values and first derivatives at the nodes:
+\[
+p(x)=\sum_{i=1}^n p(x_i) f_i(x)+\sum_{i=1}^n p'(x_i)g_i(x).
+\]
+This is the Hermite interpolation formula in its cardinal basis.
+
+\medskip\noindent\textbf{(3) Cubic basis functions for two nodes.} Put $h=x_2-x_1>0$ and $t=(x-x_1)/h$, so that $x=x_1$ corresponds to $t=0$ and $x=x_2$ corresponds to $t=1$.
+
+We first determine $f_1,f_2$. Since their derivatives are polynomials of degree at most two vanishing at both nodes, they have the form
+\[
+f_i'(x)=a_i(x-x_1)(x-x_2).
+\]
+Integrating gives
+\[
+f_i(x)=a_i\left(\frac{x^3}{3}-\frac{x_1+x_2}{2}x^2+x_1x_2x\right)+c_i.
+\]
+Equivalently, in the normalized coordinate $t$, the derivative with respect to $t$ is proportional to $t(t-1)$. Integrating and imposing $f_1(x_1)=1$, $f_1(x_2)=0$ gives
+\[
+f_1(x)=1-3t^2+2t^3=(1-t)^2(1+2t).
+\]
+Similarly, $f_2(x_1)=0$, $f_2(x_2)=1$ gives
+\[
+f_2(x)=3t^2-2t^3=t^2(3-2t).
+\]
+These are equivalent to the expanded cubic polynomials obtained in the original solution.
+
+Next consider $g_1$. Because it vanishes at both nodes and its derivative also vanishes at $x_2$, it has a double root at $x_2$. Thus
+\[
+g_1(x)=b_1(x-x_1)(x-x_2)^2.
+\]
+Using $g_1'(x_1)=1$ gives $b_1=1/(x_1-x_2)^2$. Analogously, $g_2$ has a double root at $x_1$ and $g_2'(x_2)=1$, which yields
+\[
+g_2(x)=\frac{(x-x_1)^2(x-x_2)}{(x_2-x_1)^2}.
+\]
+Collecting the results, the four Hermite cubic basis functions are
+\[
+\boxed{\begin{aligned}
+f_1(x)&=1-3t^2+2t^3,\\
+f_2(x)&=3t^2-2t^3,\\
+g_1(x)&=h(t-2t^2+t^3),\\
+g_2(x)&=h(-t^2+t^3),
+\end{aligned}\qquad t=\frac{x-x_1}{h},\quad h=x_2-x_1.}
+\]
+The factor $h$ in the last two functions is important: by the chain rule $d/dx=h^{-1}d/dt$, so it ensures the specified derivatives equal one, not $1/h$.
+\end{solution}
+
+\begin{problem}[Original Question VI; 7 points]
+Let $A,B,C$ be real $n\times n$ matrices. Prove the following:
+\begin{enumerate}
+\item If there exist matrices $X,Y$ satisfying $XA-3BY=C$, then the two block matrices
+\[
+\begin{pmatrix}A&0\\C&B\end{pmatrix}\qquad\text{and}\qquad
+\begin{pmatrix}A&0\\0&B\end{pmatrix}
+\]
+are equivalent.
+\item Prove the converse: if these two block matrices are equivalent, then there exist $X,Y$ satisfying $XA-3BY=C$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Forward implication.} Suppose $XA-3BY=C$. Multiplying the block-diagonal matrix on the left and right by invertible block triangular matrices gives
+\[
+\begin{pmatrix}I&0\\X&I\end{pmatrix}
+\begin{pmatrix}A&0\\0&B\end{pmatrix}
+\begin{pmatrix}I&0\\-3Y&I\end{pmatrix}
+=\begin{pmatrix}A&0\\XA-3BY&B\end{pmatrix}
+=\begin{pmatrix}A&0\\C&B\end{pmatrix}.
+\]
+Both multiplying matrices are invertible, with inverses obtained by negating their off-diagonal blocks. Therefore the two given matrices are equivalent.
+
+\medskip\noindent\textbf{(2) Converse implication.} We give a subspace-based proof, equivalent to the canonical-form argument in the source.
+
+Denote the block matrices by
+\[
+M=\begin{pmatrix}A&0\\C&B\end{pmatrix},\qquad D=\begin{pmatrix}A&0\\0&B\end{pmatrix}.
+\]
+Since $M$ and $D$ are equivalent, their ranks are equal:
+\[
+\rank M=\rank D=\rank A+\rank B.
+\]
+The image of $M$ consists of vectors of the form
+\[
+M\begin{pmatrix}u\\v\end{pmatrix}=\begin{pmatrix}Au\\Cu+Bv\end{pmatrix},\qquad u,v\in\R^n.
+\]
+Consider the projection $\pi:\operatorname{im}M\to\operatorname{im}A$ defined by $\pi(p,q)=p$. This is surjective. Its kernel consists precisely of the vectors
+\[
+\begin{pmatrix}0\\w\end{pmatrix},\qquad w\in C(\ker A)+\operatorname{im}B.
+\]
+Indeed, $Au=0$ forces $u\in\ker A$, and the second component is then $Cu+Bv$. By rank--nullity applied to $\pi$,
+\[
+\rank M=\rank A+\dim\bigl(C(\ker A)+\operatorname{im}B\bigr).
+\]
+Comparing with the equality of ranks gives
+\[
+\dim\bigl(C(\ker A)+\operatorname{im}B\bigr)=\rank B=\dim(\operatorname{im}B).
+\]
+Since the sum contains $\operatorname{im}B$, equality of dimensions implies
+\[
+C(\ker A)\subseteq\operatorname{im}B.
+\]
+This is the condition that makes the required decomposition possible.
+
+Choose a basis $u_1,\ldots,u_k$ of $\ker A$ and extend it to a basis $u_1,\ldots,u_n$ of $\R^n$. For each $i\le k$, the containment above guarantees that there exists $w_i\in\R^n$ with $Bw_i=Cu_i$. Define a linear operator $Y$ on this basis by
+\[
+Yu_i=-\tfrac13 w_i\quad(1\le i\le k),\qquad Yu_i=0\quad(k<i\le n).
+\]
+Then $C+3BY$ vanishes on $\ker A$. Define a linear map on $\operatorname{im}A$ by
+\[
+X(Au)=(C+3BY)u.
+\]
+This definition is well-defined: if $Au=Av$, then $u-v\in\ker A$ and $(C+3BY)(u-v)=0$. Extend $X$ linearly from $\operatorname{im}A$ to all of $\R^n$ by extending any basis of $\operatorname{im}A$ to a basis of $\R^n$. Its matrix is $n\times n$ and satisfies
+\[
+XA=C+3BY,
+\]
+which proves $\boxed{XA-3BY=C}$.
+
+\medskip\noindent\textbf{Interpretation.} The equivalence of the block matrices means that the off-diagonal block $C$ introduces no additional rank. The condition $C(\ker A)\subseteq\operatorname{im}B$ is precisely what allows the contribution of $C$ to be absorbed by $XA$ and $BY$.
+\end{solution}

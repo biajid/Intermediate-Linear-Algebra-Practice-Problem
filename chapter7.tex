@@ -1,0 +1,454 @@
+% !TeX root = main.tex
+\chapter{Problem Set 7}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let
+\[
+\alpha_1=\begin{pmatrix}2\\1\\3\\-1\end{pmatrix},\quad
+\alpha_2=\begin{pmatrix}3\\-1\\2\\0\end{pmatrix},\quad
+\alpha_3=\begin{pmatrix}4\\2\\6\\-2\end{pmatrix},\quad
+\alpha_4=\begin{pmatrix}4\\-3\\1\\1\end{pmatrix}.
+\]
+Find $\rank(\alpha_1,\alpha_2,\alpha_3,\alpha_4)$.
+\end{problem}
+\begin{solution}
+Notice that $\alpha_3=2\alpha_1$ and $\alpha_4=-\alpha_1+2\alpha_2$. Therefore
+\[
+\operatorname{span}\{\alpha_1,\alpha_2,\alpha_3,\alpha_4\}
+=\operatorname{span}\{\alpha_1,\alpha_2\}.
+\]
+The first two vectors are independent because they are nonzero and not scalar multiples of each other. For example, the minor formed from their first two coordinates is
+\[
+\begin{vmatrix}2&3\\1&-1\end{vmatrix}=-5\ne0.
+\]
+Hence the dimension of their span, and therefore the required rank, is $\boxed{2}$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}3&1\\-1&2\\2&1\end{pmatrix},\qquad
+B=\begin{pmatrix}1&4&-2\\3&0&1\end{pmatrix}.
+\]
+Find $\det(AB)$.
+\end{problem}
+\begin{solution}
+Observe the dimensions: $A$ is $3\times2$ and $B$ is $2\times3$, so their product $AB$ is a $3\times3$ matrix. However,
+\[
+\rank(AB)\le\min\{\rank A,\rank B\}\le2<3.
+\]
+Thus $AB$ is singular, so $\boxed{\det(AB)=0}$ without computing the product.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}3&0&4&0\\2&2&2&2\\0&-7&0&0\\5&3&-2&2\end{pmatrix}.
+\]
+Find the sum of the cofactors of the elements in the fourth row of $A$.
+\end{problem}
+\begin{solution}
+Let $C_{4j}$ denote the cofactor of the entry in position $(4,j)$. These cofactors are independent of the entries in the fourth row because that row is deleted in every corresponding minor. Replace it with a row of ones and expand along that row to obtain
+\[
+\sum_{j=1}^4 C_{4j}=\begin{vmatrix}3&0&4&0\\2&2&2&2\\0&-7&0&0\\1&1&1&1\end{vmatrix}.
+\]
+In the displayed determinant, the second row is twice the fourth row. Thus the row vectors are dependent and the determinant vanishes. Hence
+\[
+\boxed{C_{41}+C_{42}+C_{43}+C_{44}=0}.
+\]
+\emph{Editorial note.} The source constructs the correct determinant but evaluates it as $336$. The proportional second and fourth rows show immediately that its value is zero.
+\end{solution}
+
+\begin{problem}
+Suppose that the adjugate of a real $4\times4$ matrix $A$ is
+\[
+A^*=\begin{pmatrix}0&0&0&1\\0&0&2&0\\0&-1&0&0\\4&0&0&0\end{pmatrix}.
+\]
+Find $A$.
+\end{problem}
+\begin{solution}
+The nonzero entries of $A^*$ lie on the secondary diagonal. The reversal permutation of four elements has six inversions, hence its sign is positive. Therefore
+\[
+\det(A^*)=(-1)^6(1)(2)(-1)(4)=-8.
+\]
+Since $A^*$ is invertible, $A$ is also invertible. The identity $\det(A^*)=(\det A)^{4-1}$ gives
+\[
+(\det A)^3=-8 \quad\Longrightarrow\quad \det A=-2
+\]
+over the real numbers.
+
+Using $AA^*=(\det A)I_4$, we obtain $A=-2(A^*)^{-1}$. The inverse of the displayed anti-diagonal matrix is
+\[
+(A^*)^{-1}=\begin{pmatrix}0&0&0&\tfrac14\\0&0&-1&0\\0&\tfrac12&0&0\\1&0&0&0\end{pmatrix}.
+\]
+Consequently,
+\[
+\boxed{A=\begin{pmatrix}0&0&0&-\tfrac12\\0&0&2&0\\0&-1&0&0\\-2&0&0&0\end{pmatrix}}.
+\]
+\emph{Field convention.} The source takes the real cube root, so the problem is interpreted over $\R$. If complex matrices were permitted, each complex cube root $d$ of $-8$ would yield a distinct solution $A=d(A^*)^{-1}$.
+\end{solution}
+
+\begin{problem}
+Suppose the three real vectors
+\[
+\alpha_1=(a,0,c),\qquad\alpha_2=(b,c,0),\qquad\alpha_3=(0,a,b)
+\]
+are linearly independent. What conditions must $a,b,c$ satisfy?
+\end{problem}
+\begin{solution}
+The three vectors in $\R^3$ are independent if and only if the $3\times3$ matrix formed by taking them as its rows is invertible. Its determinant is
+\[
+\begin{vmatrix}a&0&c\\b&c&0\\0&a&b\end{vmatrix}
+=a(cb)+c(ab)=2abc.
+\]
+The determinant is nonzero exactly when $abc\ne0$. Hence the necessary and sufficient conditions are
+\[
+\boxed{a\ne0,\qquad b\ne0,\qquad c\ne0}.
+\]
+\emph{Editorial note.} The original explanation inadvertently says that independence requires a zero determinant, although its final condition is correct. The determinant must, of course, be nonzero.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Let $A\in\R^{3\times5}$ satisfy $\rank A=3$. Then there exists a vector $b\in\R^3$ such that $Ax=b$ has a unique solution.
+\end{problem}
+\begin{solution}
+\textbf{False.} The condition $\rank A=3$ means that the linear map $A:\R^5\to\R^3$ is surjective, so the system is consistent for every $b\in\R^3$. By rank--nullity, however,
+\[
+\dim\ker A=5-3=2.
+\]
+If $x_p$ is a particular solution of $Ax=b$, every solution has the form $x=x_p+z$ with $z\in\ker A$. Since the kernel has dimension two, every right-hand side gives infinitely many solutions, and no right-hand side gives a unique solution.
+
+For instance, with $A=(I_3\ \ 0_{3\times2})$, the first three unknowns are fixed by $b$, while the last two remain free. This explicitly exhibits the obstruction to uniqueness.
+\end{solution}
+
+\begin{problem}
+Let $A,B\in\R^{m\times n}$. If
+\[
+\operatorname{tr}\bigl((A-B)(A^T-B^T)\bigr)=0,
+\]
+then $A=B$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let $C=A-B$. Since $A^T-B^T=C^T$, the given condition says $\operatorname{tr}(CC^T)=0$. In terms of the entries $c_{ij}$ of $C$,
+\[
+\operatorname{tr}(CC^T)=\sum_{i=1}^m(CC^T)_{ii}=\sum_{i=1}^m\sum_{j=1}^n c_{ij}^2=\|C\|_F^2.
+\]
+The sum consists of nonnegative real numbers. If it is zero, every $c_{ij}$ must be zero. Thus $C=0$, or $A=B$.
+
+In particular, $\sqrt{\operatorname{tr}((A-B)(A-B)^T)}=\|A-B\|_F$ is the distance between the matrices induced by the Frobenius norm.
+\end{solution}
+
+\begin{problem}
+Suppose $\alpha_1,\ldots,\alpha_r$ are linearly independent and
+\[
+\beta=\lambda_1\alpha_1+\cdots+\lambda_r\alpha_r,\qquad \lambda_i\ne0\quad(i=1,\ldots,r).
+\]
+Then, for every $i$, the system obtained by replacing $\alpha_i$ with $\beta$, namely
+\[
+\alpha_1,\ldots,\alpha_{i-1},\beta,\alpha_{i+1},\ldots,\alpha_r,
+\]
+is linearly independent.
+\end{problem}
+\begin{solution}
+\textbf{True.} Fix $i\in\{1,\ldots,r\}$. Suppose
+\[
+c_i\beta+\sum_{j\ne i}c_j\alpha_j=0.
+\]
+Substitution of the expansion of $\beta$ yields
+\[
+c_i\lambda_i\alpha_i+\sum_{j\ne i}(c_j+c_i\lambda_j)\alpha_j=0.
+\]
+By independence of the original vector system, all coefficients vanish. In particular, $c_i\lambda_i=0$. Since $\lambda_i\ne0$, we obtain $c_i=0$, and then $c_j=0$ for every $j\ne i$. Hence the new vectors are independent.
+
+Alternatively, the change-of-basis matrix is the identity matrix with column $i$ replaced by $(\lambda_1,\ldots,\lambda_r)^T$. Its determinant is $\lambda_i\ne0$, so it is invertible.
+
+This is a basis-exchange result: for a particular $i$, only $\lambda_i\ne0$ is needed. The assumption that all coefficients are nonzero guarantees that any one of the original vectors can be replaced by $\beta$ without losing independence.
+\end{solution}
+
+\begin{problem}
+For arbitrary $A\in\R^{m\times n}$ and $B\in\R^{n\times m}$, the determinants satisfy $\det(AB)=\det(BA)$.
+\end{problem}
+\begin{solution}
+\textbf{False.} The matrices from Problem 2 of the fill-in-the-blank section provide a counterexample:
+\[
+A=\begin{pmatrix}3&1\\-1&2\\2&1\end{pmatrix},\qquad B=\begin{pmatrix}1&4&-2\\3&0&1\end{pmatrix}.
+\]
+As previously shown, $AB$ is a singular $3\times3$ matrix, so $\det(AB)=0$. On the other hand,
+\[
+BA=\begin{pmatrix}-5&7\\11&4\end{pmatrix},\qquad \det(BA)=-20-77=-97.
+\]
+Thus $\det(AB)\ne\det(BA)$.
+
+If $m=n$, ordinary determinant multiplicativity does imply equality. For rectangular matrices, the appropriate generalization is Sylvester's determinant identity,
+\[
+\det(I_m+AB)=\det(I_n+BA),
+\]
+which compares identity-shifted products rather than the bare products.
+\end{solution}
+
+\section{Written-Response Problems}
+\noindent The original examination labels these four problems 3 through 6.
+
+\begin{problem}[Original Question 3]
+Suppose the two linear systems
+\[
+\begin{cases}
+x_1+x_2-2x_4=-6,\\
+4x_1-x_2-x_3-x_4=1,\\
+3x_1-x_2-x_3=3
+\end{cases}
+\qquad\text{and}\qquad
+\begin{cases}
+x_1+ax_2-x_3-x_4=-5,\\
+bx_1-x_3-2x_4=-3,\\
+x_3-2x_4=1-c
+\end{cases}
+\]
+have exactly the same solution set. Find $a,b,c$.
+\end{problem}
+\begin{solution}
+We first solve the system on the left. Subtracting its third equation from its second equation gives $x_1-x_4=-2$. Letting $x_4=t$, we find
+\[
+x_1=t-2,\qquad x_2=-6-x_1+2x_4=t-4,
+\]
+and the third equation then gives
+\[
+x_3=3x_1-x_2-3=2t-5.
+\]
+Hence the full solution set of the first system is
+\[
+\boxed{x=\begin{pmatrix}-2\\-4\\-5\\0\end{pmatrix}+t\begin{pmatrix}1\\1\\2\\1\end{pmatrix},\qquad t\in\R.}
+\]
+If the second system has exactly the same solution set, substituting this expression into its three equations must give identities valid for every $t$. Substitution and simplification yield
+\[
+\begin{cases}
+(a-2)t=4a-8,\\
+(b-4)t=2b-8,\\
+0=6-c.
+\end{cases}
+\]
+Each equality must hold for all real values of $t$. Comparing the coefficients of $t$ and the constant terms gives
+\[
+\boxed{a=2,\qquad b=4,\qquad c=6}.
+\]
+
+We must also check sufficiency: requiring all solutions of the first system to satisfy the second only proves one inclusion of the solution sets. For the obtained values, the second system becomes
+\[
+\begin{cases}
+x_1+2x_2-x_3-x_4=-5,\\
+4x_1-x_3-2x_4=-3,\\
+x_3-2x_4=-5.
+\end{cases}
+\]
+Writing $x_4=t$, the last equation gives $x_3=2t-5$. Substitution into the second then gives $x_1=t-2$, and the first gives $x_2=t-4$. Thus the second system has exactly the same one-parameter solution set, proving the result in both directions.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $n\ge2$ and consider the $n\times n$ matrix
+\[
+A=\begin{pmatrix}
+0&1&1&\cdots&1\\
+1&2&0&\cdots&0\\
+1&0&2&\cdots&0\\
+\vdots&\vdots&\vdots&\ddots&\vdots\\
+1&0&0&\cdots&2
+\end{pmatrix}.
+\]
+Find $\det A$ and $A^{-1}$.
+\end{problem}
+\begin{solution}
+\emph{Editorial note.} The original explanation for this problem ends mid-sentence, after proposing an induction argument. The full derivation below is supplied independently. The condition $n\ge2$ is necessary for an inverse to exist, since $n=1$ would give $A=(0)$.
+
+Let $k=n-1$ and $e=(1,\ldots,1)^T\in\R^k$. The matrix has the block form
+\[
+A=\begin{pmatrix}0&e^T\\e&2I_k\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{(1) Determinant.} Subtract one half of every lower row from the first row. Equivalently, premultiply by the block unit triangular matrix
+\[
+\begin{pmatrix}1&-\tfrac12 e^T\\0&I_k\end{pmatrix}.
+\]
+This yields
+\[
+\begin{pmatrix}1&-\tfrac12e^T\\0&I_k\end{pmatrix}
+\begin{pmatrix}0&e^T\\e&2I_k\end{pmatrix}
+=\begin{pmatrix}-\tfrac12e^Te&0\\e&2I_k\end{pmatrix}
+=\begin{pmatrix}-\tfrac{k}{2}&0\\e&2I_k\end{pmatrix}.
+\]
+The premultiplying matrix has determinant one. The resultant block lower triangular matrix has determinant $(-k/2)2^k$. Hence
+\[
+\boxed{\det A=-(n-1)2^{n-2}}.
+\]
+In particular $A$ is invertible for $n\ge2$.
+
+\medskip\noindent\textbf{(2) Inverse.} Consider an arbitrary right-hand side, partitioned in conformity with the blocks of $A$:
+\[
+\begin{pmatrix}0&e^T\\e&2I_k\end{pmatrix}
+\begin{pmatrix}x_0\\z\end{pmatrix}
+=\begin{pmatrix}b_0\\w\end{pmatrix},\qquad z,w\in\R^k.
+\]
+The two block equations are $e^Tz=b_0$ and $ex_0+2z=w$. From the second equation,
+\[
+z=\frac12(w-ex_0).
+\]
+Substitute into the first equation and use $e^Te=k$:
+\[
+\frac12 e^Tw-\frac{k}2 x_0=b_0
+\quad\Longrightarrow\quad x_0=-\frac{2}{k}b_0+\frac1k e^Tw.
+\]
+Substituting back gives
+\[
+z=\frac1k eb_0+\frac12\left(I_k-\frac1k ee^T\right)w.
+\]
+These two formulas describe the linear map taking the right-hand side to the solution. Therefore
+\[
+\boxed{A^{-1}=\begin{pmatrix}
+-\dfrac{2}{n-1}&\dfrac{e^T}{n-1}\\[6pt]
+\dfrac{e}{n-1}&\dfrac12\left(I_{n-1}-\dfrac{ee^T}{n-1}\right)
+\end{pmatrix}}.
+\]
+In entrywise notation, if $A^{-1}=(b_{ij})$, then
+\[
+\boxed{b_{ij}=\begin{cases}
+-\dfrac{2}{n-1},&i=j=1,\\[4pt]
+\dfrac1{n-1},&i=1<j\text{ or }j=1<i,\\[4pt]
+\dfrac{n-2}{2(n-1)},&i=j\ge2,\\[4pt]
+-\dfrac1{2(n-1)},&i,j\ge2,\ i\ne j.
+\end{cases}}
+\]
+
+\medskip\noindent\textbf{Spectral interpretation.} For any $v\in\R^k$ with $e^Tv=0$, the vector $(0,v)^T$ is an eigenvector of $A$ with eigenvalue $2$. These vectors form an $(n-2)$-dimensional eigenspace. The remaining two-dimensional invariant subspace is spanned by the orthonormal vectors
+\[
+u_1=\begin{pmatrix}1\\0\end{pmatrix},\qquad u_2=\begin{pmatrix}0\\e/\sqrt{k}\end{pmatrix}.
+\]
+On this subspace, $A$ is represented by the symmetric matrix
+\[
+\begin{pmatrix}0&\sqrt{k}\\\sqrt{k}&2\end{pmatrix}.
+\]
+Its eigenvalues are $1\pm\sqrt{1+k}=1\pm\sqrt n$. Consequently the determinant is also the product
+\[
+2^{n-2}(1+\sqrt n)(1-\sqrt n)=-(n-1)2^{n-2}.
+\]
+The eigenvalue calculation shows that for $n\ge2$ the matrix is symmetric indefinite with exactly one negative eigenvalue.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Let $\R^{2\times2}$ be the real vector space of all $2\times2$ real matrices.
+\begin{enumerate}
+\item Prove that the following ordered set constitutes a basis:
+\[
+\mathcal S=\left(
+\begin{pmatrix}1&1\\1&1\end{pmatrix},
+\begin{pmatrix}-1&1\\-1&1\end{pmatrix},
+\begin{pmatrix}-1&1\\1&-1\end{pmatrix},
+\begin{pmatrix}-1&-1\\1&1\end{pmatrix}
+\right).
+\]
+\item Find the transition matrix $T$ from $\mathcal S$ to the natural ordered basis $\mathcal E=(E_{11},E_{12},E_{21},E_{22})$, where $E_{ij}$ has a single one in position $(i,j)$ and zeros elsewhere.
+\item Find the coordinates of $X=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ in the basis $\mathcal S$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Basis property.} Let the four elements of $\mathcal S$ be denoted by $S_1,S_2,S_3,S_4$. Since $\dim\R^{2\times2}=4$, it suffices to prove their linear independence.
+
+Represent a $2\times2$ matrix by its coordinate vector in the natural basis $\mathcal E$, placing the entries in row order. Arranging these four coordinate vectors as columns gives
+\[
+M=\begin{pmatrix}1&-1&-1&-1\\1&1&1&-1\\1&-1&1&1\\1&1&-1&1\end{pmatrix}.
+\]
+Subtract the first row from each of rows two, three and four, then subtract the new second row from the fourth row, and finally add the third row to the fourth row:
+\[
+M\longrightarrow\begin{pmatrix}1&-1&-1&-1\\0&2&2&0\\0&0&2&2\\0&2&0&2\end{pmatrix}
+\longrightarrow\begin{pmatrix}1&-1&-1&-1\\0&2&2&0\\0&0&2&2\\0&0&-2&2\end{pmatrix}
+\longrightarrow\begin{pmatrix}1&-1&-1&-1\\0&2&2&0\\0&0&2&2\\0&0&0&4\end{pmatrix}.
+\]
+The matrix has four nonzero pivots, so it is invertible. Hence the four matrices $S_i$ are independent and form a basis of $\R^{2\times2}$.
+
+\medskip\noindent\textbf{(2) Transition matrix.} In our basis convention, $\mathcal E=\mathcal S T$. Since $\mathcal S=\mathcal E M$, we seek $T=M^{-1}$.
+
+A useful additional observation simplifies the inverse. The columns of $M$ have entries $\pm1$, have squared Euclidean norm four, and are mutually orthogonal. Therefore
+\[
+M^TM=4I_4,
+\qquad\text{so}\qquad M^{-1}=\frac14M^T.
+\]
+Thus no further elimination is necessary, and the transition matrix is
+\[
+\boxed{T=\frac14\begin{pmatrix}1&1&1&1\\-1&1&-1&1\\-1&1&1&-1\\-1&-1&1&1\end{pmatrix}}.
+\]
+The inverse transition matrix is $T^{-1}=M$. In terms of coordinate vectors, $[X]_{\mathcal S}=T[X]_{\mathcal E}$.
+
+\medskip\noindent\textbf{(3) Coordinates.} The matrix $X$ has coordinates $(1,2,3,4)^T$ in $\mathcal E$. Therefore
+\[
+[X]_{\mathcal S}=T[X]_{\mathcal E}
+=\frac14\begin{pmatrix}1&1&1&1\\-1&1&-1&1\\-1&1&1&-1\\-1&-1&1&1\end{pmatrix}\begin{pmatrix}1\\2\\3\\4\end{pmatrix}
+=\boxed{\begin{pmatrix}\tfrac52\\\tfrac12\\0\\1\end{pmatrix}}.
+\]
+In particular, $X=\frac52 S_1+\frac12 S_2+S_4$.
+
+\medskip\noindent\textbf{Frobenius inner product interpretation.} The four matrices $S_i$ actually form an orthogonal basis under the Frobenius inner product $\langle X,Y\rangle_F=\operatorname{tr}(X^TY)$. Since $\langle S_i,S_j\rangle_F=4\delta_{ij}$, the coordinate coefficients can also be computed directly by orthogonal projection:
+\[
+c_i=\frac{\langle X,S_i\rangle_F}{\langle S_i,S_i\rangle_F}=\frac14\operatorname{tr}(X^TS_i),\qquad i=1,\ldots,4.
+\]
+This yields the same four coordinates and shows the connection between this particular change-of-basis problem and Fourier coefficients in an orthogonal basis.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A\in\mathbb F^{m\times n}$ and $B\in\mathbb F^{n\times m}$, where $\mathbb F$ is a field. Prove that
+\[
+n+\rank(I_m-AB)=m+\rank(I_n-BA).
+\]
+\end{problem}
+\begin{solution}
+\textbf{Method 1: Elementary block transformations.} Following the original solution, consider the common block matrix
+\[
+K=\begin{pmatrix}I_n&B\\A&I_m\end{pmatrix}.
+\]
+All four of the block triangular matrices used below are invertible. First, subtract $A$ times the first block row from the second and then subtract the first block column multiplied on the right by $B$ from the second block column. This gives
+\[
+\begin{pmatrix}I_n&0\\-A&I_m\end{pmatrix}K
+\begin{pmatrix}I_n&-B\\0&I_m\end{pmatrix}
+=\begin{pmatrix}I_n&0\\0&I_m-AB\end{pmatrix}.
+\]
+Hence $\rank K=n+\rank(I_m-AB)$.
+
+Alternatively, subtract $B$ times the second block row from the first and then subtract the second block column multiplied on the right by $A$ from the first block column. This gives
+\[
+\begin{pmatrix}I_n&-B\\0&I_m\end{pmatrix}K
+\begin{pmatrix}I_n&0\\-A&I_m\end{pmatrix}
+=\begin{pmatrix}I_n-BA&0\\0&I_m\end{pmatrix}.
+\]
+Therefore $\rank K=m+\rank(I_n-BA)$. Equating these two expressions for the rank proves
+\[
+\boxed{n+\rank(I_m-AB)=m+\rank(I_n-BA)}.
+\]
+
+\medskip\noindent\textbf{Method 2: An isomorphism between null spaces.} Let
+\[
+U=\ker(I_m-AB),\qquad W=\ker(I_n-BA).
+\]
+If $x\in U$, then $ABx=x$. Thus
+\[
+(I_n-BA)Bx=B(x-ABx)=0,
+\]
+so $Bx\in W$. Similarly, if $y\in W$, then $BAy=y$ and
+\[
+(I_m-AB)Ay=A(y-BAy)=0,
+\]
+so $Ay\in U$. Hence the restrictions
+\[
+B|_U:U\longrightarrow W,\qquad A|_W:W\longrightarrow U
+\]
+are well-defined linear maps. Moreover, they are inverse to one another, because $ABx=x$ for $x\in U$ and $BAy=y$ for $y\in W$. Therefore $U$ and $W$ are isomorphic and have the same dimension:
+\[
+\dim\ker(I_m-AB)=\dim\ker(I_n-BA).
+\]
+Applying rank--nullity to both maps gives
+\[
+m-\rank(I_m-AB)=n-\rank(I_n-BA).
+\]
+Rearrangement yields the same desired identity.
+
+\medskip\noindent\textbf{Spectral interpretation.} The proof establishes that $AB$ and $BA$ have isomorphic eigenspaces associated with the eigenvalue $1$. A similar argument applies to any nonzero eigenvalue $\lambda$, with $\lambda^{-1}A$ replacing $A$ in the inverse map. Thus their nonzero eigenvalues have equal geometric multiplicities, even though $AB$ and $BA$ may have different sizes. In particular, the rank identity implies that $I_m-AB$ is invertible if and only if $I_n-BA$ is invertible, agreeing with the inverse and determinant identities developed in earlier chapters.
+\end{solution}

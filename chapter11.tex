@@ -1,0 +1,538 @@
+% !TeX root = main.tex
+\chapter{Problem Set 11}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Consider the linear transformation $\mathcal A:\R^3\to\R^3$ defined by
+\[
+\mathcal A\begin{pmatrix}x\\y\\z\end{pmatrix}
+=\begin{pmatrix}-x+y+2z\\2x+2y-2z\\x+5y+z\end{pmatrix}.
+\]
+The image of $\R^3$ under $\mathcal A$ is a subspace of $\R^3$, denoted by $\operatorname{Im}(\mathcal A)$. Find a basis of this image space.
+\end{problem}
+\begin{solution}
+The matrix of $\mathcal A$ in the standard basis is
+\[
+A=\begin{pmatrix}-1&1&2\\2&2&-2\\1&5&1\end{pmatrix}
+=\begin{pmatrix}a_1&a_2&a_3\end{pmatrix}.
+\]
+The image is precisely the column space of $A$. Notice that $a_1,a_2$ are independent, since
+\[
+\begin{vmatrix}-1&1\\2&2\end{vmatrix}=-4\ne0.
+\]
+Moreover, $a_3=-\frac32a_1+\frac12a_2$. Consequently, the third column does not enlarge the span. A basis is
+\[
+\boxed{\left\{\begin{pmatrix}-1\\2\\1\end{pmatrix},
+\begin{pmatrix}1\\2\\5\end{pmatrix}\right\}}.
+\]
+In particular, $\dim\operatorname{Im}(\mathcal A)=2$. Since both coefficients in the relation for $a_3$ are nonzero, any two of the three columns also form a basis of the image.
+\end{solution}
+
+\begin{problem}
+Suppose $P^{-1}AP=\operatorname{diag}(1,2,3)$, where $P=(\alpha\ \beta\ \gamma)$. Let
+\[
+Q=(\alpha-\beta\ \ \beta\ \ \beta+\gamma).
+\]
+Find $Q^{-1}AQ$.
+\end{problem}
+\begin{solution}
+The given diagonalization implies
+\[
+A\alpha=\alpha,\qquad A\beta=2\beta,\qquad A\gamma=3\gamma.
+\]
+Write $q_1=\alpha-\beta$, $q_2=\beta$, and $q_3=\beta+\gamma$. Then
+\begin{align*}
+Aq_1&=\alpha-2\beta=q_1-q_2,\\
+Aq_2&=2q_2,\\
+Aq_3&=2\beta+3\gamma=-q_2+3q_3.
+\end{align*}
+These coefficients form the columns of the desired matrix:
+\[
+\boxed{Q^{-1}AQ=\begin{pmatrix}1&0&0\\-1&2&-1\\0&0&3\end{pmatrix}}.
+\]
+Indeed, $Q=PS$, where
+\[
+S=\begin{pmatrix}1&0&0\\-1&1&1\\0&0&1\end{pmatrix}
+\]
+has determinant $1$. Therefore $Q$ is invertible, and the answer may also be obtained as
+\[
+Q^{-1}AQ=S^{-1}\operatorname{diag}(1,2,3)S.
+\]
+\end{solution}
+
+\begin{problem}
+Suppose the matrices
+\[
+A=\begin{pmatrix}1&-1&1\\2&x&-2\\-2&-2&y\end{pmatrix},
+\qquad B=\begin{pmatrix}2&0&0\\0&z&0\\0&0&2\end{pmatrix}
+\]
+are similar. Find $z$.
+\end{problem}
+\begin{solution}
+Since $A$ is similar to the diagonal matrix $B$, the eigenspace of $A$ corresponding to the eigenvalue $2$ has dimension at least two. Hence
+\[
+\rank(A-2I_3)\le1.
+\]
+But
+\[
+A-2I_3=\begin{pmatrix}-1&-1&1\\2&x-2&-2\\-2&-2&y-2\end{pmatrix}.
+\]
+Its first row is nonzero. The second row must be $-2$ times the first, and the third row must be twice the first. Thus $x-2=2$ and $y-2=2$, giving $x=y=4$.
+
+Similar matrices have the same trace, so
+\[
+1+4+4=2+z+2.
+\]
+Therefore $\boxed{z=5}$.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a $3\times3$ matrix satisfying $\det(A+cI_3)=0$ for $c=1,2,3$. Find $\det(A+kI_3)$ for an arbitrary scalar $k$.
+\end{problem}
+\begin{solution}
+The hypotheses imply that $-1,-2,-3$ are eigenvalues of $A$. These three distinct values account for the entire spectrum of a $3\times3$ matrix. The eigenvalues of $A+kI_3$ are therefore $k-1,k-2,k-3$. Taking their product gives
+\[
+\boxed{\det(A+kI_3)=(k-1)(k-2)(k-3)}.
+\]
+Alternatively, $\det(A+kI_3)$ is a monic cubic polynomial in $k$ with roots $1,2,3$, and thus must equal the displayed product.
+\end{solution}
+
+\begin{problem}
+Let $V$ be a real inner product space whose Gram matrix with respect to the basis $(\alpha_1,\alpha_2,\alpha_3)$ is
+\[
+G=\begin{pmatrix}1&-1&0\\-1&2&1\\0&1&4\end{pmatrix}.
+\]
+Find the length of $\beta=\alpha_1+2\alpha_2-\alpha_3$.
+\end{problem}
+\begin{solution}
+The Gram matrix is defined by $G_{ij}=\langle\alpha_i,\alpha_j\rangle$. If $c=(1,2,-1)^T$ is the coordinate vector of $\beta$, then
+\[
+\|\beta\|^2=\langle\beta,\beta\rangle=c^TGc.
+\]
+We compute
+\[
+Gc=\begin{pmatrix}-1\\2\\-2\end{pmatrix},\qquad
+c^TGc=-1+4+2=5.
+\]
+Hence $\boxed{\|\beta\|=\sqrt5}$.
+
+Notice that the Euclidean norm of the coordinate vector, $\sqrt6$, is not the length of $\beta$ in this inner product space. The two coincide for an orthonormal basis, whose Gram matrix is the identity.
+\end{solution}
+
+\begin{problem}
+For which real values of $t$ is the quadratic form
+\[
+q(x)=x_1^2+2x_2^2+2x_3^2+tx_1x_2-x_1x_3+x_2x_3
+\]
+positive definite?
+\end{problem}
+\begin{solution}
+Write $q(x)=x^TAx$, where
+\[
+A=\begin{pmatrix}
+1&t/2&-1/2\\
+t/2&2&1/2\\
+-1/2&1/2&2
+\end{pmatrix}.
+\]
+The coefficients of the mixed terms are divided equally between the symmetric off-diagonal entries. By Sylvester's criterion, $A$ is positive definite if and only if all its leading principal minors are positive. They are
+\[
+\Delta_1=1,\qquad
+\Delta_2=2-\frac{t^2}{4},\qquad
+\Delta_3=\frac{26-2t-4t^2}{8}.
+\]
+The third inequality is equivalent to $4t^2+2t-26<0$. Solving the corresponding quadratic equation yields
+\[
+\frac{-1-\sqrt{105}}4<t<\frac{-1+\sqrt{105}}4.
+\]
+This interval lies strictly inside $(-2\sqrt2,2\sqrt2)$, so $\Delta_2>0$ is automatically satisfied there. Since $\Delta_1=1>0$, the answer is
+\[
+\boxed{\frac{-1-\sqrt{105}}4<t<\frac{-1+\sqrt{105}}4}.
+\]
+The endpoints are excluded because the determinant vanishes there.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+If $A$ is a real symmetric $n\times n$ matrix, then $A$ and its adjugate $A^*$ are necessarily congruent.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A=\operatorname{diag}(1,0,0).
+\]
+Every $2\times2$ minor of $A$ vanishes, so $A^*=0$. The ranks of $A$ and $A^*$ are $1$ and $0$, respectively. Since congruence by an invertible matrix preserves rank, they cannot be congruent.
+
+For real symmetric matrices, Sylvester's law of inertia gives a more complete criterion for congruence: the two matrices must have equal numbers of positive, negative, and zero eigenvalues, counting multiplicities.
+\end{solution}
+
+\begin{problem}
+Let $V$ be an $n$-dimensional vector space and let $\mathcal A:V\to V$ be a linear transformation. If its representing matrix is the same in every ordered basis of $V$, then $\mathcal A$ is a scalar multiplication transformation.
+\end{problem}
+\begin{solution}
+\textbf{True.} We show that $\mathcal A=c\,\mathcal I$ for some scalar $c$.
+
+Choose an ordered basis and let $A$ denote the representing matrix. The hypothesis implies
+\[
+P^{-1}AP=A\qquad\text{for every invertible }P,
+\]
+or equivalently $AP=PA$.
+
+For $n\ge2$, let $E_{ij}$ denote the matrix having a single $1$ in position $(i,j)$ and zeros elsewhere. For $i\ne j$, the matrix $P=I_n+E_{ij}$ is invertible, since $E_{ij}^2=0$. Therefore $AE_{ij}=E_{ij}A$.
+
+Writing $A=(a_{kl})$, comparison of entries gives
+\[
+a_{ki}\delta_{jl}=\delta_{ki}a_{jl}.
+\]
+Taking $l=j$ and $k\ne i$ shows that every off-diagonal entry of column $i$ is zero. Taking $k=i$ and $l=j$ gives $a_{ii}=a_{jj}$. Since $i,j$ may be any distinct indices, $A$ is diagonal and all its diagonal entries are equal. Hence $A=cI_n$. The case $n=1$ is immediate.
+
+Conversely, $P^{-1}(cI_n)P=cI_n$ for every invertible $P$, so scalar multiplication does have the required property.
+
+\emph{Editorial note.} The source concludes only that $A$ is diagonal. The equality of its diagonal entries is essential and has been established above.
+\end{solution}
+
+\begin{problem}
+Let $A,B$ be real orthogonal $n\times n$ matrices such that $\det A+\det B=0$. Then $\det(A+B)=0$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Orthogonal matrices have determinant $1$ or $-1$. The hypothesis therefore implies $\det A\det B=-1$.
+
+Using $A^TA=B^TB=I_n$, observe that
+\[
+B(B^T+A^T)A=A+B.
+\]
+Taking determinants,
+\begin{align*}
+\det(A+B)
+&=\det B\,\det(B^T+A^T)\,\det A\\
+&=-\det((A+B)^T)\\
+&=-\det(A+B).
+\end{align*}
+Therefore $\boxed{\det(A+B)=0}$.
+
+\medskip\noindent\textbf{Geometric interpretation.} The orthogonal matrix $A^TB$ has determinant $-1$. Its nonreal eigenvalues occur in conjugate pairs of modulus one, so it must have at least one eigenvalue $-1$. For a corresponding nonzero eigenvector $v$, $Bv=-Av$, which means $(A+B)v=0$. Thus $A+B$ is singular.
+\end{solution}
+
+\begin{problem}
+Suppose the block matrix
+\[
+M=\begin{pmatrix}A&B\\B^T&D\end{pmatrix}
+\]
+is real symmetric positive definite, where $A$ and $D$ are $n\times n$ matrices. Then
+\[
+\det M\le\det A\,\det D,
+\]
+with equality if and only if $B=0$.
+\end{problem}
+\begin{solution}
+\textbf{True.} Because $M$ is positive definite, its principal blocks $A$ and $D$ are positive definite and hence invertible. Define
+\[
+L=\begin{pmatrix}I_n&0\\-B^TA^{-1}&I_n\end{pmatrix}.
+\]
+Direct block multiplication gives
+\[
+LML^T=\begin{pmatrix}A&0\\0&D-B^TA^{-1}B\end{pmatrix}.
+\]
+Congruence by an invertible matrix preserves positive definiteness. Hence the Schur complement $S=D-B^TA^{-1}B$ is positive definite. Also $\det L=1$, so
+\[
+\det M=\det A\,\det S.
+\]
+Set $C=B^TA^{-1}B$. It is positive semidefinite, because
+\[
+x^TCx=(Bx)^TA^{-1}(Bx)\ge0.
+\]
+In particular, $S=D-C$. To compare the two determinants, use the positive-definite square root $D^{1/2}$ and set
+\[
+K=D^{-1/2}CD^{-1/2}.
+\]
+The matrix $K$ is symmetric positive semidefinite, while
+\[
+I_n-K=D^{-1/2}SD^{-1/2}
+\]
+is positive definite. Thus the eigenvalues $\mu_i$ of $K$ satisfy $0\le\mu_i<1$. Since $S=D^{1/2}(I_n-K)D^{1/2}$,
+\[
+\det S=\det D\prod_{i=1}^n(1-\mu_i)\le\det D.
+\]
+Multiplying by $\det A>0$ establishes the desired inequality.
+
+Equality holds exactly when all $\mu_i$ vanish. Since $K$ is symmetric, this is equivalent to $K=0$, and therefore to $C=0$. But $C=0$ implies $(Bx)^TA^{-1}(Bx)=0$ for every $x$. Positive definiteness of $A^{-1}$ forces $Bx=0$ for every $x$, hence $B=0$. Conversely, if $B=0$, then $M$ is block diagonal and equality holds.
+
+\medskip\noindent\textbf{Conclusion.} We have proved Fischer's determinant inequality in this two-block case:
+\[
+\boxed{\det M\le\det A\det D,\quad
+\text{equality}\iff B=0}.
+\]
+
+\emph{Editorial note.} The source assumes that $B^TA^{-1}B$ can always be transformed by congruence into $I_n$. This fails if $B$ is singular, since the product can have rank smaller than $n$. The argument above applies to all $B$, including the equality case.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+The linear transformation $\mathcal A:\R^3\to\R^3$ maps
+\[
+\alpha_1=\begin{pmatrix}0\\0\\1\end{pmatrix},\quad
+\alpha_2=\begin{pmatrix}0\\1\\1\end{pmatrix},\quad
+\alpha_3=\begin{pmatrix}1\\1\\1\end{pmatrix}
+\]
+to
+\[
+\beta_1=\begin{pmatrix}-3\\1\\0\end{pmatrix},\quad
+\beta_2=\begin{pmatrix}-3\\-1\\0\end{pmatrix},\quad
+\beta_3=\begin{pmatrix}5\\1\\4\end{pmatrix},
+\]
+respectively.
+\begin{enumerate}
+\item Find the matrix $A$ of $\mathcal A$ in the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$.
+\item Find another basis $(\xi_1,\xi_2,\xi_3)$ of $\R^3$ in which the matrix of $\mathcal A$ is diagonal, and write down the diagonal matrix $C$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Matrix representation.} Put
+\[
+P=(\alpha_1\ \alpha_2\ \alpha_3)
+=\begin{pmatrix}0&0&1\\0&1&1\\1&1&1\end{pmatrix},
+\qquad
+B=(\beta_1\ \beta_2\ \beta_3)
+=\begin{pmatrix}-3&-3&5\\1&-1&1\\0&0&4\end{pmatrix}.
+\]
+Each column of $A$ consists of the coordinates of $\beta_j$ in the given basis, so $PA=B$. Since $\det P=-1$, $P$ is invertible. Therefore
+\begin{align*}
+A&=P^{-1}B\\
+&=\begin{pmatrix}0&-1&1\\-1&1&0\\1&0&0\end{pmatrix}
+\begin{pmatrix}-3&-3&5\\1&-1&1\\0&0&4\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-1&1&3\\4&2&-4\\-3&-3&5\end{pmatrix}}.
+\end{align*}
+
+\medskip\noindent\textbf{(2) Diagonalization.} The characteristic polynomial is
+\[
+\det(\lambda I_3-A)=\lambda^3-6\lambda^2-4\lambda+24
+=(\lambda-6)(\lambda-2)(\lambda+2).
+\]
+Solving each equation $(A-\lambda I_3)v=0$ gives the following eigenvectors in the $\alpha$-coordinate system:
+\[
+\begin{array}{c|c}
+\lambda&v\\\hline
+6&(1,-2,3)^T\\
+2&(1,0,1)^T\\
+-2&(-1,1,0)^T
+\end{array}
+\]
+For instance, when $\lambda=6$, the third equation becomes $-3v_1-3v_2-v_3=0$. Combining it with the first equation gives $v_2=-2v_1$ and $v_3=3v_1$. The other eigenspaces similarly follow by elimination. Each listed vector is nonzero and satisfies its eigenvalue equation.
+
+It is important to distinguish these coordinate vectors from the actual vectors in the standard coordinates of $\R^3$. In standard coordinates, the eigenvectors of the transformation are
+\begin{align*}
+\xi_1&=P\begin{pmatrix}1\\-2\\3\end{pmatrix}
+=\begin{pmatrix}3\\1\\2\end{pmatrix},&
+\xi_2&=P\begin{pmatrix}1\\0\\1\end{pmatrix}
+=\begin{pmatrix}1\\1\\2\end{pmatrix},&
+\xi_3&=P\begin{pmatrix}-1\\1\\0\end{pmatrix}
+=\begin{pmatrix}0\\1\\0\end{pmatrix}.
+\end{align*}
+The three eigenvalues are distinct, so the eigenvectors form a basis. The desired diagonal representation is
+\[
+\boxed{C=\operatorname{diag}(6,2,-2)}.
+\]
+If $T$ has the three coordinate eigenvectors $v$ as columns, then $T^{-1}AT=C$, and the columns of $PT$ give the actual new basis.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $V$ be the real vector space of all real symmetric $2\times2$ matrices, equipped with the inner product
+\[
+\langle A,B\rangle=\operatorname{tr}(AB).
+\]
+\begin{enumerate}
+\item Extend the matrices
+\[
+A_1=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad
+A_2=\begin{pmatrix}0&1\\1&1\end{pmatrix}
+\]
+to a basis $\Gamma_1$ of $V$.
+\item Apply the Gram--Schmidt process to $\Gamma_1$ to obtain an orthonormal basis $\Gamma_2$ of $V$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+For symmetric matrices, the given inner product agrees with the Frobenius inner product:
+\[
+\operatorname{tr}(AB)=\operatorname{tr}(A^TB)
+=\sum_{i,j}a_{ij}b_{ij}.
+\]
+In particular, the squared norm equals the sum of squares of all entries, counting the two off-diagonal entries separately.
+
+\medskip\noindent\textbf{(1) Basis extension.} Since a symmetric $2\times2$ matrix is determined by three independent entries, $\dim V=3$. Choose
+\[
+A_3=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+If $c_1A_1+c_2A_2+c_3A_3=0$, comparing bottom-right entries gives $c_2=0$. Comparing off-diagonal entries gives $c_1=0$, and comparing top-left entries gives $c_3=0$. Thus
+\[
+\boxed{\Gamma_1=(A_1,A_2,A_3)}
+\]
+is a basis.
+
+\medskip\noindent\textbf{(2) Gram--Schmidt orthogonalization.} First, $\|A_1\|^2=3$, so
+\[
+C_1=\frac{A_1}{\|A_1\|}=\frac1{\sqrt3}
+\begin{pmatrix}1&1\\1&0\end{pmatrix}.
+\]
+Next $\langle A_2,C_1\rangle=2/\sqrt3$. Subtracting the projection onto $C_1$,
+\[
+B_2=A_2-\langle A_2,C_1\rangle C_1
+=\frac13\begin{pmatrix}-2&1\\1&3\end{pmatrix}.
+\]
+Its squared norm is $(4+1+1+9)/9=15/9$. Normalizing gives
+\[
+C_2=\frac1{\sqrt{15}}\begin{pmatrix}-2&1\\1&3\end{pmatrix}.
+\]
+Finally,
+\[
+\langle A_3,C_1\rangle=\frac1{\sqrt3},\qquad
+\langle A_3,C_2\rangle=-\frac2{\sqrt{15}}.
+\]
+Subtracting the projections onto both $C_1$ and $C_2$,
+\begin{align*}
+B_3&=A_3-\langle A_3,C_1\rangle C_1-\langle A_3,C_2\rangle C_2\\
+&=\begin{pmatrix}1&0\\0&0\end{pmatrix}
+-\frac13\begin{pmatrix}1&1\\1&0\end{pmatrix}
++\frac2{15}\begin{pmatrix}-2&1\\1&3\end{pmatrix}\\
+&=\frac15\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+\end{align*}
+Since $\|B_3\|^2=10/25$, the third normalized matrix is
+\[
+C_3=\frac1{\sqrt{10}}\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+\]
+Therefore
+\[
+\boxed{\Gamma_2=\left(
+\frac1{\sqrt3}\begin{pmatrix}1&1\\1&0\end{pmatrix},
+\frac1{\sqrt{15}}\begin{pmatrix}-2&1\\1&3\end{pmatrix},
+\frac1{\sqrt{10}}\begin{pmatrix}2&-1\\-1&2\end{pmatrix}
+\right)}.
+\]
+Direct computation confirms that $\operatorname{tr}(C_iC_j)=\delta_{ij}$.
+
+\emph{Editorial note.} The standard Gram--Schmidt procedure produces a unique ordered orthonormal basis for a fixed ordered input basis when positive normalization is used. Other choices of $A_3$ or of the input order may lead to different results; orthonormal bases of $V$ are not unique in general.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Consider the quadric surface
+\[
+x^2-y^2-4xz-4yz+2y+z=0.
+\]
+\begin{enumerate}
+\item Use a rotation and a translation to put this equation into standard form. Specify the transformations, give the resulting equation, and identify the type of surface.
+\item Determine the rotation axis and rotation angle of the rotation used in part (1).
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Principal-axis transformation.} Let $X=(x,y,z)^T$. The equation is $X^TAX+b^TX=0$, where
+\[
+A=\begin{pmatrix}1&0&-2\\0&-1&-2\\-2&-2&0\end{pmatrix},
+\qquad b=\begin{pmatrix}0\\2\\1\end{pmatrix}.
+\]
+The symmetric matrix $A$ has characteristic polynomial
+\[
+\det(\lambda I_3-A)=\lambda(\lambda-3)(\lambda+3).
+\]
+The respective eigenvectors for eigenvalues $3,-3,0$ may be chosen as
+\[
+v_1=\begin{pmatrix}2\\1\\-2\end{pmatrix},\quad
+v_2=\begin{pmatrix}1\\2\\2\end{pmatrix},\quad
+v_3=\begin{pmatrix}2\\-2\\1\end{pmatrix}.
+\]
+Each has norm $3$, and they are pairwise orthogonal. Consequently,
+\[
+P=\frac13\begin{pmatrix}2&1&2\\1&2&-2\\-2&2&1\end{pmatrix}
+\]
+satisfies
+\[
+P^TP=I_3,\qquad P^TAP=\operatorname{diag}(3,-3,0).
+\]
+Moreover, $\det P=1$, so this is a proper orthogonal matrix and corresponds to a rotation, not a reflection.
+
+Introduce the rotated coordinates by
+\[
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=P\begin{pmatrix}\bar x\\\bar y\\\bar z\end{pmatrix}.
+\]
+Since $P^Tb=(0,2,-1)^T$, the original equation becomes
+\[
+3\bar x^2-3\bar y^2+2\bar y-\bar z=0.
+\]
+Completing the square,
+\[
+3\bar x^2-3\left(\bar y-\frac13\right)^2
+-\left(\bar z-\frac13\right)=0.
+\]
+Now translate the rotated coordinates:
+\[
+u=\bar x,\qquad v=\bar y-\frac13,\qquad w=\bar z-\frac13.
+\]
+The final standard form is
+\[
+\boxed{w=3u^2-3v^2}.
+\]
+This is a \emph{hyperbolic paraboloid}, commonly called a saddle surface. Its sections in the $v=0$ and $u=0$ planes are parabolas opening in opposite directions.
+
+The entire change of variables may be written as
+\[
+X=P\begin{pmatrix}u\\v+1/3\\w+1/3\end{pmatrix}
+=P\begin{pmatrix}u\\v\\w\end{pmatrix}
++\begin{pmatrix}1/3\\0\\1/3\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{(2) Rotation axis and angle.} In three dimensions, a proper orthogonal matrix fixes a rotation axis: a nonzero vector along that axis satisfies $Pa=a$. Solving
+\[
+(P-I_3)a=0
+\]
+gives $a=(1,1,0)^T$ up to a nonzero scalar. Thus the rotation axis has direction
+\[
+\boxed{\widehat a=\frac1{\sqrt2}(1,1,0)^T}.
+\]
+The restriction of $P$ to the plane perpendicular to its axis is a two-dimensional rotation. Its eigenvalues are therefore $1,e^{i\theta},e^{-i\theta}$, so
+\[
+\operatorname{tr}P=1+2\cos\theta.
+\]
+Here $\operatorname{tr}P=5/3$. Hence
+\[
+\cos\theta=\frac{\operatorname{tr}P-1}{2}=\frac13,
+\qquad
+\boxed{\theta=\arccos\left(\frac13\right)}.
+\]
+In radians this is approximately $1.231$, or $70.53^\circ$.
+
+For the active rotation represented by $P$, the positive angle is taken about the oriented axis $\widehat a$: indeed,
+\[
+\begin{pmatrix}P_{32}-P_{23}\\P_{13}-P_{31}\\P_{21}-P_{12}\end{pmatrix}
+=\begin{pmatrix}4/3\\4/3\\0\end{pmatrix}
+=2\sin\theta\,\widehat a.
+\]
+If one instead describes the coordinate map $X\mapsto P^TX$, it is the inverse rotation and has the opposite signed angle about the same oriented axis. The unoriented axis and the magnitude of the angle are unchanged.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A=\operatorname{diag}(a_1,a_2,\ldots,a_n)$, where
+\[
+a_1>a_2>\cdots>a_n>0.
+\]
+Suppose $P$ and $Q$ are orthogonal $n\times n$ matrices satisfying $PA=AQ$. Prove that $P=Q$.
+\end{problem}
+\begin{solution}
+Since $A=A^T$ and $P,Q$ are orthogonal, taking products with the transpose on both sides of $PA=AQ$ yields
+\begin{align*}
+(PA)(PA)^T&=(AQ)(AQ)^T,\\
+PA^2P^T&=AQQ^TA=A^2.
+\end{align*}
+Right-multiplying by $P$ gives $PA^2=A^2P$. Write $P=(p_{ij})$. Comparing the $(i,j)$ entries,
+\[
+p_{ij}a_j^2=a_i^2p_{ij},
+\qquad (a_j^2-a_i^2)p_{ij}=0.
+\]
+The numbers $a_1^2,\ldots,a_n^2$ are pairwise distinct because the $a_i$ are positive and strictly decreasing. Thus $p_{ij}=0$ whenever $i\ne j$. Consequently, $P$ is diagonal. Orthogonality then forces its diagonal entries to be $\pm1$.
+
+Because $P$ and $A$ are both diagonal, $PA=AP$. The given equation becomes $AP=AQ$. Finally, $A$ is invertible, so multiplication by $A^{-1}$ gives
+\[
+\boxed{P=Q}.
+\]
+
+\medskip\noindent\textbf{Connection with the singular value decomposition.} The equation $PA=AQ$ is equivalent to $PAQ^T=A$. This describes an orthogonal transformation of the left and right singular vectors that leaves the diagonal singular-value matrix unchanged. Since the singular values are positive and distinct, the only such changes are simultaneous sign changes of corresponding left and right singular vectors. Repeated singular values would also permit rotations within the repeated singular-value subspaces, but the strict inequalities exclude that possibility here.
+\end{solution}

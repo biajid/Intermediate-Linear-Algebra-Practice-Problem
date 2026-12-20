@@ -1,0 +1,526 @@
+% !TeX root = main.tex
+\chapter{Problem Set 19}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+The nonhomogeneous linear system
+\[
+\begin{cases}
+\lambda x_1+x_2+x_3=1,\\
+x_1+\lambda x_2+x_3=\lambda,\\
+x_1+x_2+\lambda x_3=\lambda^2
+\end{cases}
+\]
+has infinitely many solutions. Find $\lambda$.
+\end{problem}
+\begin{solution}
+For infinitely many solutions, the coefficient matrix must be singular and the system must be consistent. Let $e=(1,1,1)^T$. Since the coefficient matrix is
+\[
+A=(\lambda-1)I_3+ee^T,
+\]
+its eigenvalue in the direction of $e$ is $\lambda+2$, and its eigenvalue on the two-dimensional subspace $e^\perp$ is $\lambda-1$. Consequently,
+\[
+\det A=(\lambda+2)(\lambda-1)^2.
+\]
+Thus the only possibilities are $\lambda=-2$ and $\lambda=1$.
+
+When $\lambda=-2$, summing the three equations yields $0=1-2+4=3$, a contradiction. Hence the system is inconsistent.
+
+When $\lambda=1$, the three equations all reduce to $x_1+x_2+x_3=1$, which has two free variables and infinitely many solutions. Therefore
+\[
+\boxed{\lambda=1}.
+\]
+This problem repeats the parameter-dependent system in Chapter 18; it is included again to preserve the original examination.
+\end{solution}
+
+\begin{problem}
+Suppose
+\[
+\alpha_1=(1,1,1),\qquad \alpha_2=(1,2,3),\qquad
+\alpha_3=(2,3,t)
+\]
+span a two-dimensional subspace of $\R^3$. Find $t$.
+\end{problem}
+\begin{solution}
+The vectors $\alpha_1$ and $\alpha_2$ are linearly independent, since they are not scalar multiples. The three vectors span a two-dimensional space precisely when $\alpha_3$ is a linear combination of the first two.
+
+Equivalently, place the vectors in the rows of a matrix and perform elementary row operations:
+\[
+\begin{pmatrix}1&1&1\\1&2&3\\2&3&t\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&1&1\\0&1&2\\0&1&t-2\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&1&1\\0&1&2\\0&0&t-4\end{pmatrix}.
+\]
+There are always two pivots in the first two rows. Rank two therefore requires $t-4=0$. Hence
+\[
+\boxed{t=4}.
+\]
+At this value, the explicit relation is $\alpha_3=\alpha_1+\alpha_2$.
+\end{solution}
+
+\begin{problem}
+Suppose the eigenvalues of a $3\times3$ matrix $A$ are $1,-3,-4$. Find $\det(I_3+A)$.
+\end{problem}
+\begin{solution}
+For an eigenvector $v$ satisfying $Av=\lambda v$,
+\[
+(I_3+A)v=(1+\lambda)v.
+\]
+Therefore $I_3+A$ has eigenvalues $2,-2,-3$. Their product gives
+\[
+\boxed{\det(I_3+A)=2(-2)(-3)=12}.
+\]
+\end{solution}
+
+\begin{problem}
+Let $\mathcal M_1=(\alpha_1,\alpha_2,\alpha_3)$ and $\mathcal M_2=(\beta_1,\beta_2,\beta_3)$ be two ordered bases of a vector space $V$, where
+\[
+\beta_1=\alpha_1+\alpha_2,\qquad
+\beta_2=\alpha_2,\qquad
+\beta_3=\alpha_1+\alpha_2+3\alpha_3.
+\]
+If $[\alpha]_{\mathcal M_1}=(1,0,1)^T$, find $[\alpha]_{\mathcal M_2}$.
+\end{problem}
+\begin{solution}
+The old coordinates imply $\alpha=\alpha_1+\alpha_3$. To find the new coordinates, write
+\[
+\alpha=c_1\beta_1+c_2\beta_2+c_3\beta_3.
+\]
+Expanding in the original basis gives
+\[
+\alpha=(c_1+c_3)\alpha_1+(c_1+c_2+c_3)\alpha_2+3c_3\alpha_3.
+\]
+Comparing the coordinates,
+\[
+c_1+c_3=1,\qquad c_1+c_2+c_3=0,\qquad 3c_3=1.
+\]
+Solving gives $c_3=1/3$, $c_1=2/3$, and $c_2=-1$. Therefore
+\[
+\boxed{[\alpha]_{\mathcal M_2}=\begin{pmatrix}2/3\\-1\\1/3\end{pmatrix}}.
+\]
+Indeed,
+\[
+\frac23\beta_1-\beta_2+\frac13\beta_3
+=\alpha_1+\alpha_3.
+\]
+
+\emph{Editorial note.} The source gives the coordinate vector $(1/2,-1,1/2)^T$. Substitution into the stated basis produces $\alpha_1+\tfrac32\alpha_3$, rather than $\alpha_1+\alpha_3$. The corrected coordinates are given above.
+\end{solution}
+
+\begin{problem}
+The vectors
+\[
+\alpha_1=\begin{pmatrix}a\\0\\-1\end{pmatrix},\quad
+\alpha_2=\begin{pmatrix}1\\b\\1\end{pmatrix},\quad
+\alpha_3=\begin{pmatrix}c\\1\\2\end{pmatrix}
+\]
+are eigenvectors corresponding to three distinct eigenvalues of a real symmetric $3\times3$ matrix $A$. If $B=(\alpha_1\ \alpha_2\ \alpha_3)$, find $\det B$.
+\end{problem}
+\begin{solution}
+Eigenvectors of a real symmetric matrix belonging to distinct eigenvalues are orthogonal. Taking the three pairwise inner products yields
+\[
+\alpha_1^T\alpha_2=a-1=0,\qquad
+\alpha_1^T\alpha_3=ac-2=0,
+\]
+and
+\[
+\alpha_2^T\alpha_3=c+b+2=0.
+\]
+Consequently, $a=1$, $c=2$, and $b=-4$. Thus
+\[
+B=\begin{pmatrix}1&1&2\\0&-4&1\\-1&1&2\end{pmatrix}.
+\]
+Expanding along the first row,
+\[
+\det B=(-8-1)-1+2(-4)=-18.
+\]
+Hence
+\[
+\boxed{\det B=-18}.
+\]
+
+As a check on the magnitude, the columns are mutually orthogonal and have norms $\sqrt2,\sqrt{18},3$. Thus $|\det B|=\sqrt2\sqrt{18}\cdot3=18$, consistent with the calculation; the negative sign encodes the orientation of this ordered basis.
+\end{solution}
+
+\begin{problem}
+For which real values of $t$ is the quadratic form
+\[
+Q(x)=t(x_1^2+x_2^2+x_3^2)+2x_1x_2
+\]
+positive definite?
+\end{problem}
+\begin{solution}
+The symmetric matrix of the quadratic form is
+\[
+A=\begin{pmatrix}t&1&0\\1&t&0\\0&0&t\end{pmatrix}.
+\]
+The lower coordinate direction $e_3$ has eigenvalue $t$, and the leading $2\times2$ block has eigenvalues $t+1$ and $t-1$. Thus the eigenvalues of $A$ are
+\[
+t+1,\quad t-1,\quad t.
+\]
+All three are positive if and only if
+\[
+\boxed{t>1}.
+\]
+Alternatively, Sylvester's criterion gives $t>0$, $t^2-1>0$, and $t(t^2-1)>0$, which are equivalent to the same condition.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+The matrices
+\[
+A=\begin{pmatrix}1&1&1\\0&2&0\\0&0&1\end{pmatrix},
+\qquad
+B=\begin{pmatrix}1&0&0\\0&1&0\\0&0&2\end{pmatrix}
+\]
+are similar.
+\end{problem}
+\begin{solution}
+\textbf{False.} Both matrices have characteristic polynomial $(\lambda-1)^2(\lambda-2)$. However, the eigenvalue $1$ has algebraic multiplicity two for $A$, whereas
+\[
+A-I_3=\begin{pmatrix}0&1&1\\0&1&0\\0&0&0\end{pmatrix}.
+\]
+This matrix has rank two, so the eigenspace of $A$ for the eigenvalue $1$ has dimension one, with basis $(1,0,0)^T$. Hence $A$ is not diagonalizable.
+
+The matrix $B$ is already diagonal, so it cannot be similar to $A$.
+
+Equivalently, $\rank(A-I_3)=2$ but $\rank(B-I_3)=1$. These ranks must be equal for similar matrices, giving a direct contradiction.
+\end{solution}
+
+\begin{problem}
+Let $V$ be the real vector space of polynomials of degree at most two. Define
+\[
+\langle f,g\rangle=f(0)g(0)+f(1)g(1)+f(2)g(2)
+\qquad(f,g\in V).
+\]
+This defines an inner product on $V$.
+\end{problem}
+\begin{solution}
+\textbf{True.} The evaluation of a polynomial at a fixed point is a linear functional, so the displayed expression is bilinear and symmetric. Moreover,
+\[
+\langle f,f\rangle=f(0)^2+f(1)^2+f(2)^2\ge0.
+\]
+If $\langle f,f\rangle=0$, then each squared term is zero:
+\[
+f(0)=f(1)=f(2)=0.
+\]
+A nonzero polynomial of degree at most two cannot have three distinct zeros. Therefore $f=0$. This proves positive definiteness and hence the inner product property.
+
+\medskip\noindent\textbf{Connection with polynomial interpolation.} The evaluation map
+\[
+E:V\longrightarrow\R^3,\qquad E(f)=(f(0),f(1),f(2))^T
+\]
+has matrix
+\[
+S=\begin{pmatrix}1&0&0\\1&1&1\\1&2&4\end{pmatrix}
+\]
+relative to the polynomial basis $(1,x,x^2)$ and standard coordinates in $\R^3$. Since $\det S=2\ne0$, this map is an isomorphism. The inner product is simply the Euclidean dot product of these evaluation vectors:
+\[
+\langle f,g\rangle=E(f)^TE(g).
+\]
+For example, the three Lagrange interpolation polynomials at the nodes $0,1,2$,
+\[
+\frac{(x-1)(x-2)}2,\qquad -x(x-2),\qquad \frac{x(x-1)}2,
+\]
+constitute an orthonormal basis in this discrete inner product.
+\end{solution}
+
+\begin{problem}
+Let $(\alpha_1,\ldots,\alpha_n)$ be a basis of the Euclidean space $\R^n$. If a nonzero vector $\beta$ is orthogonal to $\alpha_1,\ldots,\alpha_{n-1}$, then $\beta$ and $\alpha_n$ are linearly dependent.
+\end{problem}
+\begin{solution}
+\textbf{False.} In $\R^2$, take
+\[
+\alpha_1=\begin{pmatrix}1\\0\end{pmatrix},\qquad
+\alpha_2=\begin{pmatrix}1\\1\end{pmatrix},\qquad
+\beta=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+The vectors $\alpha_1,\alpha_2$ form a basis, and $\beta$ is perpendicular to $\alpha_1$. Nevertheless, $\beta$ and $\alpha_2$ are not proportional, so they are independent.
+
+The distinction is that the given basis need not be orthogonal. If
+\[
+W=\operatorname{span}\{\alpha_1,\ldots,\alpha_{n-1}\},
+\]
+then $\beta$ spans the one-dimensional orthogonal complement $W^\perp$. The vector $\alpha_n$ is outside $W$, but it need not belong to $W^\perp$. The conclusion would be valid if the original basis were an orthogonal basis.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}A_1&B\\C&A_2\end{pmatrix}
+\]
+be a real symmetric matrix, where $A_1$ and $A_2$ are square blocks. If $A$ is positive definite, then both $A_1$ and $A_2$ are positive definite.
+\end{problem}
+\begin{solution}
+\textbf{True.} Since $A$ is symmetric, its diagonal blocks $A_1,A_2$ are symmetric as well. For any nonzero vector $u$ of the appropriate dimension,
+\[
+u^TA_1u=\begin{pmatrix}u\\0\end{pmatrix}^T
+A\begin{pmatrix}u\\0\end{pmatrix}>0,
+\]
+by positive definiteness of $A$. Likewise, for any nonzero vector $v$ of the dimension corresponding to $A_2$,
+\[
+v^TA_2v=\begin{pmatrix}0\\v\end{pmatrix}^T
+A\begin{pmatrix}0\\v\end{pmatrix}>0.
+\]
+Therefore $A_1$ and $A_2$ are positive definite.
+
+The same argument shows that every principal submatrix of a real symmetric positive-definite matrix is itself positive definite.
+
+\emph{Editorial note.} The source uses a block congruence that incorrectly omits the inverse $A_1^{-1}$ in its elimination factors. The direct principal-submatrix argument above does not require that congruence and works also when the two diagonal blocks have different sizes.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Let $A=(\alpha_1\ \alpha_2\ \alpha_3\ \alpha_4)$ be a real matrix. Suppose the general solution of the nonhomogeneous system $Ax=b$ is
+\[
+x=\begin{pmatrix}1\\1\\1\\1\end{pmatrix}
++k\begin{pmatrix}1\\-1\\0\\2\end{pmatrix},
+\qquad k\in\R.
+\]
+\begin{enumerate}
+\item Can $\alpha_1$ be expressed as a linear combination of $\alpha_2,\alpha_3,\alpha_4$?
+\item Can $\alpha_3$ be expressed as a linear combination of $\alpha_1,\alpha_2,\alpha_4$?
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Let
+\[
+x_p=\begin{pmatrix}1\\1\\1\\1\end{pmatrix},
+\qquad v=\begin{pmatrix}1\\-1\\0\\2\end{pmatrix}.
+\]
+The given general solution is $x=x_p+kv$. Taking the difference of any two solutions yields a vector in $\ker A$. Since the given expression is the entire solution set, we have
+\[
+\ker A=\operatorname{span}\{v\},\qquad \dim\ker A=1.
+\]
+In particular, $\rank A=4-1=3$.
+
+\medskip\noindent\textbf{(1) Yes.} The identity $Av=0$ means
+\[
+\alpha_1-\alpha_2+2\alpha_4=0.
+\]
+Rearranging yields the required linear representation:
+\[
+\boxed{\alpha_1=\alpha_2-2\alpha_4}.
+\]
+
+\medskip\noindent\textbf{(2) No.} Suppose, to the contrary, that
+\[
+\alpha_3=c_1\alpha_1+c_2\alpha_2+c_4\alpha_4
+\]
+for some real scalars $c_1,c_2,c_4$. Then
+\[
+A\begin{pmatrix}c_1\\c_2\\-1\\c_4\end{pmatrix}
+=c_1\alpha_1+c_2\alpha_2-\alpha_3+c_4\alpha_4=0.
+\]
+Consequently, the vector $(c_1,c_2,-1,c_4)^T$ belongs to $\ker A$. Its third component is $-1$, whereas every vector of $\ker A=\operatorname{span}\{(1,-1,0,2)^T\}$ has third component zero. This is a contradiction. Thus
+\[
+\boxed{\alpha_3\notin\operatorname{span}\{\alpha_1,\alpha_2,\alpha_4\}}.
+\]
+
+\medskip\noindent\textbf{General principle.} A column $\alpha_j$ is a linear combination of the other columns if and only if there exists $x\in\ker A$ with $x_j\ne0$. Indeed, the relation $Ax=0$ can then be rearranged to express $\alpha_j$ in terms of the other columns by dividing by $x_j$. Here the kernel is one-dimensional, and all its vectors have a zero third coordinate, making the second conclusion immediate.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $\sigma:\R^3\to\R^3$ be a linear transformation whose matrix with respect to the ordered basis $\mathcal M_1=(\alpha_1,\alpha_2,\alpha_3)$ is
+\[
+A=\begin{pmatrix}
+15&-11&5\\
+20&-15&8\\
+-8&-7&6
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item Find the matrix of $\sigma$ in the ordered basis $\mathcal M_2=(\beta_1,\beta_2,\beta_3)$, where
+\begin{align*}
+\beta_1&=2\alpha_1+3\alpha_2+3\alpha_3,\\
+\beta_2&=3\alpha_1+4\alpha_2+\alpha_3,\\
+\beta_3&=\alpha_1+2\alpha_2+2\alpha_3.
+\end{align*}
+\item Let $\xi=\alpha_1+6\alpha_2-\alpha_3$ and $\eta=\beta_1-\beta_2+\beta_3$. Find the coordinate vectors of $\sigma(\xi)$ and $\sigma(\eta)$ in the basis $\mathcal M_1$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Change of basis.} The transition matrix $T$ satisfies
+\[
+(\beta_1\ \beta_2\ \beta_3)=(\alpha_1\ \alpha_2\ \alpha_3)T,
+\]
+so
+\[
+T=\begin{pmatrix}2&3&1\\3&4&2\\3&1&2\end{pmatrix}.
+\]
+Since $\det T=3\ne0$, the three new vectors form a basis. Let $B$ denote the matrix of $\sigma$ in this new basis. From the coordinate transformation,
+\[
+[\sigma(x)]_{\mathcal M_1}=A[x]_{\mathcal M_1}
+=AT[x]_{\mathcal M_2},
+\]
+and also
+\[
+[\sigma(x)]_{\mathcal M_1}=T[\sigma(x)]_{\mathcal M_2}
+=TB[x]_{\mathcal M_2}.
+\]
+As these equalities hold for every $x$, we obtain $AT=TB$, hence $B=T^{-1}AT$. Computing
+\[
+T^{-1}=\frac13\begin{pmatrix}
+6&-5&2\\0&1&-1\\-9&7&-1
+\end{pmatrix},
+\]
+we get
+\[
+\boxed{B=\frac13\begin{pmatrix}
+-61&-96&-32\\38&54&16\\44&48&25
+\end{pmatrix}}.
+\]
+Equivalently,
+\[
+B=\begin{pmatrix}
+-61/3&-32&-32/3\\
+38/3&18&16/3\\
+44/3&16&25/3
+\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{(2) Coordinates of the images.} The vector $\xi$ has coordinates $(1,6,-1)^T$ in the old basis. Therefore
+\[
+[\sigma(\xi)]_{\mathcal M_1}
+=A\begin{pmatrix}1\\6\\-1\end{pmatrix}
+=\boxed{\begin{pmatrix}-56\\-78\\-56\end{pmatrix}}.
+\]
+
+For $\eta$, the given coordinates are in the new basis:
+\[
+[\eta]_{\mathcal M_2}=\begin{pmatrix}1\\-1\\1\end{pmatrix}.
+\]
+Converting to the old basis,
+\[
+[\eta]_{\mathcal M_1}
+=T\begin{pmatrix}1\\-1\\1\end{pmatrix}
+=\begin{pmatrix}0\\1\\4\end{pmatrix}.
+\]
+In other words, $\eta=\alpha_2+4\alpha_3$. Thus
+\[
+[\sigma(\eta)]_{\mathcal M_1}
+=A\begin{pmatrix}0\\1\\4\end{pmatrix}
+=\boxed{\begin{pmatrix}9\\17\\17\end{pmatrix}}.
+\]
+Alternatively, one can compute $[\sigma(\eta)]_{\mathcal M_1}=TB[\eta]_{\mathcal M_2}$, obtaining the same result. The matrix of the transformation and the coordinate vector on which it acts must always refer to the same basis.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Consider the real quadratic form
+\[
+Q(x,y,z)=x^2+y^2+z^2+4xy+4xz+4yz.
+\]
+\begin{enumerate}
+\item Find an orthogonal transformation reducing $Q$ to its diagonal standard form.
+\item Identify the quadric surface represented by $Q(x,y,z)=1$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Orthogonal reduction.} Let $X=(x,y,z)^T$. Then $Q(X)=X^TAX$, where
+\[
+A=\begin{pmatrix}
+1&2&2\\2&1&2\\2&2&1
+\end{pmatrix}.
+\]
+Setting $e=(1,1,1)^T$, we recognize $A=2ee^T-I_3$. Therefore
+\[
+Ae=5e,\qquad Av=-v\quad(v\perp e).
+\]
+The eigenvalues are $5,-1,-1$. An orthonormal eigenbasis can be constructed by taking
+\[
+u_1=\frac1{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix},\quad
+u_2=\frac1{\sqrt2}\begin{pmatrix}-1\\0\\1\end{pmatrix},\quad
+u_3=\frac1{\sqrt6}\begin{pmatrix}-1\\2\\-1\end{pmatrix}.
+\]
+The latter two vectors are mutually perpendicular and both belong to $e^\perp$, so the three listed vectors are indeed orthonormal.
+
+Define
+\[
+\boxed{P=\begin{pmatrix}
+1/\sqrt3&-1/\sqrt2&-1/\sqrt6\\
+1/\sqrt3&0&2/\sqrt6\\
+1/\sqrt3&1/\sqrt2&-1/\sqrt6
+\end{pmatrix}}.
+\]
+Then $P^TP=I_3$ and
+\[
+P^TAP=\operatorname{diag}(5,-1,-1).
+\]
+The orthogonal transformation $X=P(u,v,w)^T$, or $(u,v,w)^T=P^TX$, reduces the form to
+\[
+\boxed{Q=5u^2-v^2-w^2}.
+\]
+Explicitly,
+\[
+u=\frac{x+y+z}{\sqrt3},\qquad
+v=\frac{-x+z}{\sqrt2},\qquad
+w=\frac{-x+2y-z}{\sqrt6}.
+\]
+
+\medskip\noindent\textbf{(2) Classification of the quadric.} In the new coordinates, the equation is
+\[
+\boxed{\frac{u^2}{1/5}-v^2-w^2=1}.
+\]
+This is a \emph{two-sheeted hyperboloid}. Indeed,
+\[
+v^2+w^2=5u^2-1\ge0
+\quad\Longleftrightarrow\quad |u|\ge\frac1{\sqrt5}.
+\]
+The surface has two separated components on opposite sides of the plane $u=0$. Its axis in the original coordinates has direction $(1,1,1)^T$. The vertices of the two sheets occur at $(u,v,w)=(\pm1/\sqrt5,0,0)$, corresponding in the original coordinates to the points $\pm(1,1,1)^T/\sqrt{15}$.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A$ be an $n\times n$ real symmetric matrix satisfying
+\[
+A^2+3A+2I_n=0.
+\]
+\begin{enumerate}
+\item Determine all possible distinct eigenvalues of $A$.
+\item Prove that if $n$ is odd, the adjugate $A^*=\adj(A)$ is positive definite.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Possible eigenvalues.} Suppose $Av=\lambda v$, where $v\ne0$. Applying the given polynomial equation to $v$ yields
+\[
+0=(A^2+3A+2I_n)v=(\lambda^2+3\lambda+2)v.
+\]
+Since $v$ is nonzero,
+\[
+(\lambda+1)(\lambda+2)=0.
+\]
+Therefore the only possible eigenvalues are
+\[
+\boxed{\lambda=-1\quad\text{or}\quad\lambda=-2}.
+\]
+Both values are possible, but a given matrix need not contain both: for example, $A=-I_n$ or $A=-2I_n$ satisfies the polynomial identity.
+
+\medskip\noindent\textbf{(2) Positive definiteness of the adjugate.} All eigenvalues of $A$ are strictly negative, so $A$ is negative definite and invertible. Since $A$ is real symmetric, the spectral theorem gives an orthogonal matrix $U$ such that
+\[
+A=UDU^T,\qquad D=\operatorname{diag}(\lambda_1,\ldots,\lambda_n),
+\quad \lambda_i\in\{-1,-2\}.
+\]
+By the adjugate identity for an invertible matrix,
+\[
+A^*=\det(A)A^{-1}
+=U\operatorname{diag}\left(\frac{\det A}{\lambda_1},\ldots,
+\frac{\det A}{\lambda_n}\right)U^T.
+\]
+Thus the adjugate is real symmetric, with eigenvalues $\det(A)/\lambda_i$.
+
+When $n$ is odd, the product of the $n$ negative eigenvalues of $A$ is negative:
+\[
+\det A=\prod_{i=1}^n\lambda_i<0.
+\]
+Because each $\lambda_i<0$, each eigenvalue of $A^*$ is strictly positive:
+\[
+\frac{\det A}{\lambda_i}>0.
+\]
+It follows from the spectral characterization of positive definiteness that
+\[
+\boxed{A^*\text{ is positive definite when }n\text{ is odd}.}
+\]
+
+\medskip\noindent\textbf{Additional observation.} The eigenvalue $\det(A)/\lambda_i$ is also the product of the other $n-1$ eigenvalues of $A$. This product is positive when $n$ is odd and negative when $n$ is even. Hence, under the hypotheses, $\adj(A)$ is actually negative definite when $n$ is even. This parity effect holds for the adjugate of any real symmetric negative-definite matrix.
+\end{solution}

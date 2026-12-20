@@ -1,0 +1,543 @@
+% !TeX root = main.tex
+\chapter{Problem Set 16}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let $\alpha,\beta\in\R^3$ satisfy $\alpha^T\beta=2$. Find the eigenvalues of $\beta\alpha^T$.
+\end{problem}
+\begin{solution}
+Set $A=\beta\alpha^T$. Since $\alpha^T\beta=2$, neither vector is zero and $A$ has rank one. Also,
+\[
+A\beta=\beta(\alpha^T\beta)=2\beta,
+\]
+so $2$ is an eigenvalue with eigenvector $\beta$. The kernel of $A$ is
+\[
+\ker A=\{x\in\R^3:\alpha^Tx=0\},
+\]
+which has dimension two. Thus the remaining eigenvalue is zero with multiplicity two. The spectrum is
+\[
+\boxed{2,\quad0,\quad0}.
+\]
+In particular, $A^2=2A$, and $A/2$ is a projection onto $\operatorname{span}\{\beta\}$ along $\ker(\alpha^T)$. It need not be an orthogonal projection, since $\alpha$ and $\beta$ need not be proportional.
+\end{solution}
+
+\begin{problem}
+Let $A$ and $B$ be similar $4\times4$ matrices. If the eigenvalues of $A$ are $1,2,3,4$, find $\det(B^{-1}-I_4)$.
+\end{problem}
+\begin{solution}
+Similar matrices have the same eigenvalues, so $B$ has eigenvalues $1,2,3,4$. In particular, $B$ is invertible. If $Bv=\lambda v$ for some nonzero $v$, then
+\[
+B^{-1}v=\lambda^{-1}v.
+\]
+Hence the eigenvalues of $B^{-1}-I_4$ are
+\[
+0,\quad-\frac12,\quad-\frac23,\quad-\frac34.
+\]
+Their product is zero, so
+\[
+\boxed{\det(B^{-1}-I_4)=0}.
+\]
+More directly, since $1$ is an eigenvalue of $B$, the matrix $B-I_4$ is singular. The factorization $B^{-1}-I_4=B^{-1}(I_4-B)$ proves the result immediately.
+\end{solution}
+
+\begin{problem}
+Suppose the matrices
+\[
+A=\begin{pmatrix}-2&0&0\\2&a&2\\3&1&1\end{pmatrix},
+\qquad B=\begin{pmatrix}-1&0&0\\0&2&0\\0&0&b\end{pmatrix}
+\]
+are similar. Find $a+b$.
+\end{problem}
+\begin{solution}
+Expanding the characteristic determinant of $A$ along its first row gives
+\[
+\det(\lambda I_3-A)
+=(\lambda+2)\bigl((\lambda-a)(\lambda-1)-2\bigr).
+\]
+Thus $-2$ is an eigenvalue of $A$, and consequently also of $B$. Since $B$ is diagonal, this forces $b=-2$.
+
+Equality of traces gives $a-1=b+1$, so $a=0$. At these parameter values,
+\[
+\det(\lambda I_3-A)=(\lambda+2)(\lambda-2)(\lambda+1).
+\]
+The three eigenvalues are distinct, confirming that both matrices are diagonalizable with the same spectrum. The answer is
+\[
+\boxed{a+b=-2}.
+\]
+\end{solution}
+
+\begin{problem}
+Given
+\[
+A=\begin{pmatrix}1&0&2\\0&1&0\\0&0&1\end{pmatrix},
+\]
+find $A^{-1}$.
+\end{problem}
+\begin{solution}
+Write $A=I_3+N$, where $N=2E_{13}$ and $E_{13}$ is the elementary matrix with its only nonzero entry in position $(1,3)$. Since $N^2=0$,
+\[
+(I_3+N)(I_3-N)=I_3-N^2=I_3.
+\]
+Therefore
+\[
+\boxed{A^{-1}=I_3-N=\begin{pmatrix}1&0&-2\\0&1&0\\0&0&1\end{pmatrix}}.
+\]
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}2&-3&1\\1&a&1\\5&0&3\end{pmatrix},
+\]
+and suppose $\rank A=2$. Find $a$.
+\end{problem}
+\begin{solution}
+Since $A$ is a $3\times3$ matrix of rank two, its determinant must vanish. Perform the row operations $R_1\leftarrow R_1-2R_2$ and $R_3\leftarrow R_3-5R_2$:
+\[
+A\longrightarrow\begin{pmatrix}0&-3-2a&-1\\1&a&1\\0&-5a&-2\end{pmatrix}.
+\]
+Expanding along the first column,
+\[
+\det A=-(6+4a-5a)=a-6.
+\]
+Consequently $a=6$. To verify that the rank is exactly two at this value, note that the minor
+\[
+\begin{vmatrix}2&1\\1&1\end{vmatrix}=1
+\]
+formed by the first two rows and columns $1,3$ is nonzero for every $a$. The rank is therefore always at least two; at $a=6$, the determinant vanishes. Hence
+\[
+\boxed{a=6}.
+\]
+\end{solution}
+
+\begin{problem}
+Let $A=(a_{ij})$ be a real $3\times3$ matrix satisfying $\adj(A)=A^T$ and $a_{11}=a_{12}=a_{13}$. Find all possible values of $a_{11}$.
+\end{problem}
+\begin{solution}
+The adjugate identity $A\adj(A)=\det(A)I_3$ gives
+\[
+AA^T=\det(A)I_3.
+\]
+Let $d=\det(A)$. Taking determinants,
+\[
+d^2=d^3,
+\]
+so $d=0$ or $d=1$.
+
+If $d=0$, then $AA^T=0$. Since $A$ is real, each diagonal entry of $AA^T$ is a sum of squares of the entries of the corresponding row. All rows must vanish, so $A=0$ and $a_{11}=0$.
+
+If $d=1$, then $AA^T=I_3$. In particular, the first row has squared norm one. Writing $a=a_{11}=a_{12}=a_{13}$ gives
+\[
+3a^2=1,
+\qquad a=\pm\frac1{\sqrt3}.
+\]
+Every one of these possibilities is attained. The zero matrix realizes $a=0$. For either sign of $a$, the unit vector $(a,a,a)$ can be extended to an orthonormal row basis, reversing the sign of one of the other rows if necessary to obtain determinant one. The resulting matrix satisfies $\adj(A)=\det(A)A^{-1}=A^T$.
+
+Hence
+\[
+\boxed{a_{11}\in\left\{0,\ \frac1{\sqrt3},\ -\frac1{\sqrt3}\right\}}.
+\]
+
+\emph{Editorial note.} The source considers the zero and nonzero cases but makes an unjustified positivity assumption in its nonzero case. Both signs are possible; the determinant identity proves the complete result without such an assumption.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Consider the real symmetric matrices
+\[
+A=\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix},
+\qquad B=\begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}.
+\]
+Determine whether $A$ and $B$ are similar, and whether they are congruent.
+\end{problem}
+\begin{solution}
+Let $e=(1,1,1)^T$. Then $A=3I_3-ee^T$. Thus $Ae=0$, and $Av=3v$ for every $v\perp e$. Hence the eigenvalues of $A$ are $3,3,0$, while those of $B$ are $1,1,0$.
+
+The spectra are different, so $A$ and $B$ are not similar. However, both matrices have inertia $(2,0,1)$, in the order (positive, negative, zero). By Sylvester's law of inertia, they are congruent. Therefore
+\[
+\boxed{\text{Not similar, but congruent.}}
+\]
+For an explicit congruence, let $q_1,q_2$ be an orthonormal basis of $e^\perp$ and $q_3=e/\sqrt3$. With $Q=(q_1\ q_2\ q_3)$,
+\[
+Q^TAQ=\operatorname{diag}(3,3,0).
+\]
+Taking $P=Q\operatorname{diag}(1/\sqrt3,1/\sqrt3,1)$ gives $P^TAP=B$.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{m\times n}$ and $B\in\R^{n\times m}$ satisfy $AB=I_m$. Must $\rank A=\rank B$?
+\end{problem}
+\begin{solution}
+\textbf{Yes.} The rank inequality gives
+\[
+m=\rank I_m=\rank(AB)\le\min\{\rank A,\rank B\}.
+\]
+Since $A$ has $m$ rows and $B$ has $m$ columns, both ranks are at most $m$. Hence
+\[
+\boxed{\rank A=\rank B=m}.
+\]
+In particular, $m\le n$. Viewed as linear maps, $A:\R^n\to\R^m$ is surjective and $B:\R^m\to\R^n$ is injective. Also $BA$ is a rank-$m$ projection, because $(BA)^2=B(AB)A=BA$.
+\end{solution}
+
+\begin{problem}
+Let $a_{ij}=i/j$ for $1\le i,j\le n$. Is the signature (positive inertia index minus negative inertia index) of the quadratic form
+\[
+f(x_1,\ldots,x_n)=\sum_{i=1}^n\left(\sum_{j=1}^n a_{ij}x_j\right)^2
+\]
+equal to $n$?
+\end{problem}
+\begin{solution}
+\textbf{No, in general.} Let $u=(1,2,\ldots,n)^T$ and $v=(1,1/2,\ldots,1/n)^T$. The matrix $A=(a_{ij})$ satisfies $A=uv^T$, so
+\[
+f(x)=\|Ax\|_2^2=(u^Tu)(v^Tx)^2.
+\]
+Its symmetric matrix is $A^TA=(u^Tu)vv^T$, a nonzero positive semidefinite matrix of rank one. Thus the positive inertia index is one, the negative inertia index is zero, and the zero index is $n-1$. Hence
+\[
+\boxed{\text{Signature}=1}.
+\]
+The proposed signature $n$ holds only in the exceptional case $n=1$.
+
+For $n\ge2$, any nonzero vector orthogonal to $v$, such as $(1,-2,0,\ldots,0)^T$, makes $f(x)=0$, so the quadratic form is not positive definite.
+\end{solution}
+
+\begin{problem}
+Suppose the sum of the entries in each row of a square matrix $A$ is $1$. Must the sum of the entries in each row of $A^5$ also equal $1$?
+\end{problem}
+\begin{solution}
+\textbf{Yes.} Let $e=(1,\ldots,1)^T$. The condition that the row sums of $A$ all equal one is exactly $Ae=e$. Consequently,
+\[
+A^ke=e
+\]
+for every nonnegative integer $k$, by induction. Taking $k=5$ proves the statement.
+
+This result depends only on the row-sum property. If $A$ additionally has nonnegative entries, it is row-stochastic and represents a transition matrix of a finite Markov chain. The powers $A^k$ then retain both nonnegativity and the row-sum property.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 1]
+Let $A$ be a real symmetric orthogonal $3\times3$ matrix that is not negative definite. Suppose $\det A=-1$ and $e=(1,1,1)^T$ is an eigenvector corresponding to the eigenvalue $-1$. Find $A$.
+\end{problem}
+\begin{solution}
+Since $A$ is symmetric and orthogonal, $A^2=A^TA=I_3$. Thus all its eigenvalues belong to $\{1,-1\}$. Since $\det A=-1$, there are either one or three eigenvalues equal to $-1$. The assumption that $A$ is not negative definite excludes the latter possibility. Hence its eigenvalues are $-1,1,1$.
+
+By symmetry, the eigenspace corresponding to $1$ is the orthogonal complement of $e$. For any $x\in\R^3$, write the orthogonal decomposition
+\[
+x=\frac{ee^T}{e^Te}x+\left(I_3-\frac{ee^T}{e^Te}\right)x.
+\]
+The first component is negated by $A$, whereas the second is unchanged. Consequently,
+\[
+Ax=-\frac{ee^T}{3}x+\left(I_3-\frac{ee^T}{3}\right)x.
+\]
+Therefore the unique matrix satisfying the hypotheses is
+\[
+\boxed{A=I_3-\frac23ee^T
+=\begin{pmatrix}
+1/3&-2/3&-2/3\\
+-2/3&1/3&-2/3\\
+-2/3&-2/3&1/3
+\end{pmatrix}}.
+\]
+This is a Householder reflection across the plane $x_1+x_2+x_3=0$.
+
+\emph{Translation note.} The source intends the condition that $A$ is not negative definite, as confirmed by its subsequent proof. Interpreting it as positive semidefinite would make the hypotheses inconsistent with the eigenvalue $-1$.
+\end{solution}
+
+\begin{problem}[Original Question 2]
+Let
+\[
+A=\begin{pmatrix}
+1&1/2&0\\
+1/2&1&-1/2\\
+1/2&1/2&1/2
+\end{pmatrix},
+\qquad \alpha=\begin{pmatrix}3\\-1\\2\end{pmatrix}.
+\]
+Compute $\displaystyle\lim_{n\to\infty}\|A^n\alpha\|_2$.
+\end{problem}
+\begin{solution}
+The characteristic polynomial of $A$ is
+\[
+\det(\lambda I_3-A)=(\lambda-1)^2(\lambda-1/2).
+\]
+The eigenspace belonging to $1$ has dimension one, so $A$ is not diagonalizable. Nevertheless, the particular initial vector $\alpha$ can be expressed as a linear combination of two eigenvectors. Direct multiplication shows
+\[
+Av_1=v_1,\qquad Av_2=\frac12v_2,
+\quad\text{where}\quad
+v_1=\begin{pmatrix}1\\0\\1\end{pmatrix},\qquad
+v_2=\begin{pmatrix}1\\-1\\0\end{pmatrix}.
+\]
+Since $\alpha=2v_1+v_2$, for every nonnegative integer $n$,
+\begin{align*}
+A^n\alpha&=2A^nv_1+A^nv_2\\
+&=2v_1+2^{-n}v_2\\
+&=\begin{pmatrix}2+2^{-n}\\-2^{-n}\\2\end{pmatrix}.
+\end{align*}
+Thus
+\[
+\lim_{n\to\infty}A^n\alpha=\begin{pmatrix}2\\0\\2\end{pmatrix}.
+\]
+By continuity of the Euclidean norm,
+\[
+\boxed{\lim_{n\to\infty}\|A^n\alpha\|_2=2\sqrt2}.
+\]
+
+\medskip\noindent\textbf{Alternative induction.} The formula holds at $n=0$. Multiplying $(2+2^{-n},-2^{-n},2)^T$ by $A$ gives $(2+2^{-(n+1)},-2^{-(n+1)},2)^T$. This proves the formula without computing the spectrum.
+
+\medskip\noindent\textbf{Numerical linear algebra observation.} Although this particular sequence converges, $A^n$ does not converge as a matrix. The defective eigenvalue $1$ has a nontrivial Jordan block, so other initial vectors can produce terms growing linearly in $n$. The present initial vector lies in the invariant subspace spanned by actual eigenvectors.
+
+\emph{Editorial note.} The source calculates the limiting vector but does not explicitly evaluate its norm. The requested scalar limit is given above.
+\end{solution}
+
+\begin{problem}[Original Question 3]
+Let $T$ be a linear transformation on an $n$-dimensional vector space $V$, where $n>1$. Suppose $\alpha\in V$ satisfies
+\[
+T^n\alpha=0,\qquad T^{n-1}\alpha\ne0.
+\]
+\begin{enumerate}
+\item Prove that the vectors $\alpha,T\alpha,\ldots,T^{n-1}\alpha$ are linearly independent.
+\item Prove that $T$ is not diagonalizable.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Linear independence.} Suppose
+\[
+c_0\alpha+c_1T\alpha+\cdots+c_{n-1}T^{n-1}\alpha=0.
+\]
+Applying $T^{n-1}$ to both sides eliminates all terms except the first, since every power of $T$ of order at least $n$ annihilates $\alpha$. We obtain $c_0T^{n-1}\alpha=0$, so $c_0=0$.
+
+With this coefficient removed, apply $T^{n-2}$ to obtain $c_1T^{n-1}\alpha=0$, hence $c_1=0$. Continuing in this way, at stage $k$ we apply $T^{n-1-k}$ after establishing $c_0=\cdots=c_{k-1}=0$. It follows that $c_k=0$ for every $k=0,\ldots,n-1$. Thus the vectors are independent and, since there are $n$ of them, form a basis of $V$.
+
+\medskip\noindent\textbf{(2) Nondiagonalizability.} On every vector of this basis, $T^n$ vanishes:
+\[
+T^n(T^k\alpha)=T^k(T^n\alpha)=0,
+\qquad k=0,\ldots,n-1.
+\]
+Therefore $T^n=0$ on all of $V$. The operator $T$ is nilpotent, but $T\ne0$ since $n>1$ and $T^{n-1}\alpha\ne0$.
+
+If $T$ were diagonalizable, its diagonal representation would have all diagonal entries zero, because every eigenvalue $\lambda$ satisfies $\lambda^n=0$. A diagonalizable operator with all eigenvalues zero is the zero operator, contradicting $T\ne0$. Hence $T$ is not diagonalizable.
+
+\medskip\noindent\textbf{Jordan structure.} In the reversed ordered basis
+\[
+\mathcal B=(T^{n-1}\alpha,T^{n-2}\alpha,\ldots,T\alpha,\alpha),
+\]
+$T$ shifts each basis vector to the preceding one and annihilates the first vector. Its matrix is the single nilpotent Jordan block
+\[
+[T]_{\mathcal B}=
+\begin{pmatrix}
+0&1&0&\cdots&0\\
+0&0&1&\cdots&0\\
+\vdots&\vdots&\ddots&\ddots&\vdots\\
+0&0&\cdots&0&1\\
+0&0&\cdots&0&0
+\end{pmatrix}.
+\]
+The minimal polynomial is $t^n$, since $T^n=0$ but $T^{n-1}\ne0$.
+
+\emph{Editorial note.} The last step of the source's proof should use $T^nx=0$, not $Tx=0$. The induction and nilpotence arguments above establish the result rigorously.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let
+\[
+K=\{c_1+c_2x+c_3\cos x:c_1,c_2,c_3\in\R\}
+\]
+be a real vector space of functions, equipped with the inner product
+\[
+\langle f,g\rangle=\int_{-\pi}^{\pi}f(x)g(x)\,dx.
+\]
+Starting with the ordered system $(1,x,\cos x)$, construct an orthonormal basis of $K$.
+\end{problem}
+\begin{solution}
+The given generating functions are already pairwise orthogonal. By parity,
+\[
+\langle1,x\rangle=\int_{-\pi}^{\pi}x\,dx=0,
+\qquad
+\langle x,\cos x\rangle=\int_{-\pi}^{\pi}x\cos x\,dx=0.
+\]
+Also,
+\[
+\langle1,\cos x\rangle=\int_{-\pi}^{\pi}\cos x\,dx
+=[\sin x]_{-\pi}^{\pi}=0.
+\]
+Since all three functions are nonzero, their orthogonality proves linear independence, so they form a basis of $K$.
+
+Only normalization is required. Their squared norms are
+\[
+\|1\|^2=2\pi,\qquad
+\|x\|^2=\int_{-\pi}^{\pi}x^2\,dx=\frac{2\pi^3}{3},
+\]
+and
+\[
+\|\cos x\|^2=\int_{-\pi}^{\pi}\frac{1+\cos(2x)}2\,dx=\pi.
+\]
+Consequently, Gram--Schmidt produces the orthonormal basis
+\[
+\boxed{\left(
+\frac1{\sqrt{2\pi}},\quad
+\sqrt{\frac3{2\pi^3}}\,x,\quad
+\frac{\cos x}{\sqrt\pi}
+\right)}.
+\]
+When the input functions are already orthogonal, Gram--Schmidt simply divides each function by its norm.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Let
+\[
+A=\begin{pmatrix}
+10&1&2&3&3\\
+1&10&2&1&0\\
+2&2&10&3&x\\
+3&1&3&10&x\\
+3&0&x&x&10
+\end{pmatrix}.
+\]
+Prove that $\det A<10^5$ whenever $|x|<3$.
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Establish positive definiteness.} The matrix is real symmetric, and its diagonal entries all equal $10$. The sums of the absolute values of its off-diagonal entries, row by row, are
+\[
+9,\qquad 4,\qquad 7+|x|,\qquad7+|x|,\qquad3+2|x|.
+\]
+When $|x|<3$, all these sums are strictly less than $10$. Thus $A$ is strictly diagonally dominant.
+
+We use the following elementary fact: a real symmetric strictly diagonally dominant matrix with positive diagonal entries is positive definite. To prove this, let $C=(c_{ij})$ be such a matrix. For every $z\in\R^n$,
+\begin{align*}
+z^TCz
+&=\sum_i c_{ii}z_i^2+2\sum_{i<j}c_{ij}z_iz_j\\
+&\ge\sum_i c_{ii}z_i^2
+-\sum_{i<j}|c_{ij}|(z_i^2+z_j^2)\\
+&=\sum_i\left(c_{ii}-\sum_{j\ne i}|c_{ij}|\right)z_i^2.
+\end{align*}
+Every coefficient in the last sum is strictly positive. Hence $z^TCz>0$ for $z\ne0$, proving the fact. Applying it to $A$, we conclude that $A$ is positive definite.
+
+\medskip\noindent\textbf{Step 2: Apply the arithmetic mean--geometric mean inequality.} Since $A$ is symmetric positive definite, its eigenvalues $\lambda_1,\ldots,\lambda_5$ are positive. Its trace is $50$, so
+\[
+\det A=\prod_{i=1}^5\lambda_i
+\le\left(\frac{\lambda_1+\cdots+\lambda_5}{5}\right)^5
+=10^5.
+\]
+
+\medskip\noindent\textbf{Step 3: Exclude equality.} Equality in AM--GM requires $\lambda_1=\cdots=\lambda_5=10$. By symmetry, such an eigenvalue condition would force $A=10I_5$. But $a_{12}=1$, for example, so equality is impossible. Therefore
+\[
+\boxed{\det A<10^5\quad\text{when }|x|<3}.
+\]
+
+\medskip\noindent\textbf{Connection with Gershgorin's theorem.} The same positive-definiteness conclusion follows from Gershgorin's disk theorem: every eigenvalue lies in a disk centered at $10$ with radius strictly less than $10$. Since the eigenvalues are real, they must all be strictly positive.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+For the real parameter $t$, classify the quadric surface
+\[
+x_1^2+x_2^2+tx_3^2+4x_1x_2+2x_1x_3+x_3-10=0.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Complete the squares in the quadratic terms.} Observe that
+\begin{align*}
+x_1^2+x_2^2+4x_1x_2+2x_1x_3+tx_3^2
+&=(2x_1+x_2)^2
+-\left(\sqrt3\,x_1-\frac{x_3}{\sqrt3}\right)^2\\
+&\quad+\left(t+\frac13\right)x_3^2.
+\end{align*}
+Set
+\[
+u=2x_1+x_2,\qquad v=\sqrt3\,x_1-\frac{x_3}{\sqrt3},
+\qquad w=x_3,\qquad s=t+\frac13.
+\]
+This linear change of coordinates is invertible since its matrix has determinant $-\sqrt3\ne0$. The equation becomes
+\[
+u^2-v^2+sw^2+w-10=0.
+\]
+
+\medskip\noindent\textbf{Step 2: Classify according to $s$.}
+
+\medskip\noindent\textit{Case 1: $s>0$, or $t>-1/3$.} Completing the remaining square,
+\[
+u^2-v^2+s\left(w+\frac1{2s}\right)^2
+=10+\frac1{4s}.
+\]
+Let $C=10+1/(4s)>0$. The rescaled coordinates
+\[
+X=\frac u{\sqrt C},\quad Y=\sqrt{\frac{s}{C}}\left(w+\frac1{2s}\right),
+\quad Z=\frac v{\sqrt C}
+\]
+give $X^2+Y^2-Z^2=1$, a \emph{one-sheeted hyperboloid}.
+
+\medskip\noindent\textit{Case 2: $s=0$, or $t=-1/3$.} The equation becomes $u^2-v^2+w-10=0$. Taking $Z=10-w$ gives $Z=u^2-v^2$, a \emph{hyperbolic paraboloid}.
+
+\medskip\noindent\textit{Case 3: $s<0$, or $t<-1/3$.} We have
+\[
+u^2-v^2-(-s)\left(w+\frac1{2s}\right)^2=C,
+\qquad C=10+\frac1{4s}.
+\]
+When $s<0$, the equation $C=0$ is equivalent to
+\[
+s=-\frac1{40},\qquad t=-\frac13-\frac1{40}=-\frac{43}{120}.
+\]
+Moreover, $C>0$ for $s<-1/40$, and $C<0$ for $-1/40<s<0$.
+
+\medskip\noindent\textit{(a) $t<-43/120$.} Here $C>0$. Dividing by $C$ and rescaling gives $X^2-Y^2-Z^2=1$, a \emph{two-sheeted hyperboloid}.
+
+\medskip\noindent\textit{(b) $t=-43/120$.} Here $C=0$. Rescaling the shifted $w$ variable gives $X^2=Y^2+Z^2$, a nondegenerate \emph{double cone}.
+
+\medskip\noindent\textit{(c) $-43/120<t<-1/3$.} Here $C<0$. Multiplying by $-1$ and dividing by $-C>0$ produces the standard form $X^2+Y^2-Z^2=1$, a \emph{one-sheeted hyperboloid}.
+
+\medskip\noindent\textbf{Conclusion.} The complete classification is
+\[
+\boxed{
+\begin{array}{c|l}
+\text{Parameter range}&\text{Type of surface}\\\hline
+t<-43/120 & \text{Two-sheeted hyperboloid}\\
+t=-43/120 & \text{Double cone}\\
+-43/120<t<-1/3 & \text{One-sheeted hyperboloid}\\
+t=-1/3 & \text{Hyperbolic paraboloid}\\
+t>-1/3 & \text{One-sheeted hyperboloid}
+\end{array}}
+\]
+The coordinate changes are invertible affine transformations sufficient for classification. They need not preserve Euclidean lengths or angles; orthogonal principal-axis reduction would be required to find the actual metric semiaxes in the original Cartesian coordinates.
+\end{solution}
+
+\begin{problem}[Original Question 7]
+Let $K$ be the real vector space of polynomials of degree less than three. Define $T:K\to K$ by
+\[
+T(f)=f''-f.
+\]
+\begin{enumerate}
+\item Prove that $(1,x+2,x^2+x+3)$ is an ordered basis of $K$.
+\item Find the matrix representing $T$ in this basis.
+\item Find the eigenvectors of $T$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Basis property.} Let $p_1=1$, $p_2=x+2$, and $p_3=x^2+x+3$. Relative to the standard polynomial basis $(1,x,x^2)$, their coordinate matrix is
+\[
+S=\begin{pmatrix}1&2&3\\0&1&1\\0&0&1\end{pmatrix}.
+\]
+It is upper triangular with determinant one, so its columns are independent. Since $\dim K=3$, the polynomials constitute a basis.
+
+\medskip\noindent\textbf{(2) Matrix of the transformation.} Differentiating twice and subtracting the original polynomial,
+\begin{align*}
+T(p_1)&=-1=-p_1,\\
+T(p_2)&=-(x+2)=-p_2,\\
+T(p_3)&=2-(x^2+x+3)=2p_1-p_3.
+\end{align*}
+Therefore the representing matrix is
+\[
+\boxed{[T]_{(p_1,p_2,p_3)}=
+\begin{pmatrix}-1&0&2\\0&-1&0\\0&0&-1\end{pmatrix}}.
+\]
+
+\medskip\noindent\textbf{(3) Eigenvectors.} The upper triangular matrix has just one eigenvalue, $-1$, with algebraic multiplicity three. The eigenvector equation for $f$ is
+\[
+T(f)=-f\quad\Longleftrightarrow\quad f''=0.
+\]
+Hence the eigenspace is exactly the two-dimensional space of polynomials of degree at most one:
+\[
+\boxed{\ker(T+\mathcal I)=\operatorname{span}\{1,x\}}.
+\]
+All eigenvectors are the nonzero polynomials $f(x)=a+bx$, where $a,b\in\R$ are not both zero. The basis $(1,x+2)$ spans the same eigenspace.
+
+Since the algebraic multiplicity of $-1$ is three but its geometric multiplicity is two, $T$ is not diagonalizable. Equivalently, $T+\mathcal I$ is the nonzero nilpotent transformation $f\mapsto f''$ on $K$, whose square is zero.
+\end{solution}

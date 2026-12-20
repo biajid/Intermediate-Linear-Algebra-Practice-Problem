@@ -1,0 +1,421 @@
+% !TeX root = main.tex
+\chapter{Problem Set 4}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&1&1&2\\2&3&4&5\end{pmatrix}.
+\]
+Find $\rank(A^TA)$.
+\end{problem}
+\begin{solution}
+\textbf{Method 1: Direct computation.} Multiplying the matrices gives
+\[
+A^TA=\begin{pmatrix}5&7&9&12\\7&10&13&17\\9&13&17&22\\12&17&22&29\end{pmatrix}.
+\]
+The upper-left $2\times2$ minor has determinant $50-49=1$, so $\rank(A^TA)\ge2$. On the other hand, $\rank(A^TA)\le\rank A\le2$, since $A$ has two rows. Hence $\boxed{\rank(A^TA)=2}$.
+
+\medskip\noindent\textbf{Method 2: A general rank identity.} For every real matrix $A\in\R^{m\times n}$,
+\[
+\boxed{\rank(A^TA)=\rank A}.
+\]
+To prove this, it suffices by rank--nullity to show that $\ker(A^TA)=\ker A$.
+
+If $Ax=0$, then $A^TAx=A^T0=0$. This gives $\ker A\subseteq\ker(A^TA)$.
+
+Conversely, suppose $A^TAx=0$. Premultiplying by $x^T$ gives
+\[
+0=x^TA^TAx=(Ax)^T(Ax)=\|Ax\|_2^2.
+\]
+A real vector has zero squared norm only when it is zero; hence $Ax=0$. This proves the reverse inclusion. Therefore
+\[
+\rank(A^TA)=n-\dim\ker(A^TA)=n-\dim\ker A=\rank A.
+\]
+The rows of the given $A$ are independent, so $\rank A=2$, and the required rank is two.
+
+\emph{Remark.} As the original compiler points out, this useful identity is worth remembering: the expression $x^TA^TAx$ provides a natural connection to quadratic forms and positive semidefinite matrices. For complex matrices the corresponding identity uses the conjugate transpose rather than the ordinary transpose.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a $5\times8$ matrix satisfying $\rank A=3$. Find the dimension of the solution space of the homogeneous linear system $Ax=0$.
+\end{problem}
+\begin{solution}
+The domain has dimension eight, so by the rank--nullity theorem,
+\[
+\dim\ker A=8-\rank A=8-3=\boxed{5}.
+\]
+Thus the system has five free variables.
+\end{solution}
+
+\begin{problem}
+Let $a\ne0$. Find the inverse of
+\[
+A=\begin{pmatrix}0&a&0&0\\-a&0&a&0\\0&-a&0&a\\0&0&-a&0\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Factor out the nonzero scalar $a$ to write $A=aK$, where
+\[
+K=\begin{pmatrix}0&1&0&0\\-1&0&1&0\\0&-1&0&1\\0&0&-1&0\end{pmatrix}.
+\]
+We apply Gauss--Jordan elimination to $[K\mid I_4]$. Swap rows one and two, and rows three and four. Then add the new third row to the first and the new second row to the fourth:
+\[
+\left(\begin{array}{rrrr|rrrr}
+0&1&0&0&1&0&0&0\\-1&0&1&0&0&1&0&0\\0&-1&0&1&0&0&1&0\\0&0&-1&0&0&0&0&1
+\end{array}\right)
+\longrightarrow
+\left(\begin{array}{rrrr|rrrr}
+-1&0&1&0&0&1&0&0\\0&1&0&0&1&0&0&0\\0&0&-1&0&0&0&0&1\\0&-1&0&1&0&0&1&0
+\end{array}\right)
+\]
+\[
+\longrightarrow
+\left(\begin{array}{rrrr|rrrr}
+-1&0&0&0&0&1&0&1\\0&1&0&0&1&0&0&0\\0&0&-1&0&0&0&0&1\\0&0&0&1&1&0&1&0
+\end{array}\right)
+\longrightarrow
+\left(\begin{array}{rrrr|rrrr}
+1&0&0&0&0&-1&0&-1\\0&1&0&0&1&0&0&0\\0&0&1&0&0&0&0&-1\\0&0&0&1&1&0&1&0
+\end{array}\right).
+\]
+The final matrix is $[I_4\mid K^{-1}]$, which proves that $K$ and hence $A$ are invertible. Since $(aK)^{-1}=a^{-1}K^{-1}$, the required inverse is
+\[
+\boxed{A^{-1}=\frac1a\begin{pmatrix}0&-1&0&-1\\1&0&0&0\\0&0&0&-1\\1&0&1&0\end{pmatrix}}.
+\]
+Notice that $K^T=-K$. As expected, its inverse is also skew-symmetric, because $(K^{-1})^T=(K^T)^{-1}=-K^{-1}$.
+\end{solution}
+
+\begin{problem}
+Let $A=(a\ b\ c)$ and $B=(2b\ c\ 2a)$ be $3\times3$ matrices, where $a,b,c$ are column vectors in $\R^3$. If $\det A=1$, find $\det B$.
+\end{problem}
+\begin{solution}
+By multilinearity of the determinant in the columns,
+\[
+\det B=\det(2b,c,2a)=4\det(b,c,a).
+\]
+The cyclic permutation $(a,b,c)\mapsto(b,c,a)$ is a composition of two column interchanges and therefore preserves the determinant. Consequently,
+\[
+\det B=4\det(a,b,c)=4\det A=\boxed{4}.
+\]
+\end{solution}
+
+\begin{problem}
+Let $A$ and $B$ be invertible $3\times3$ matrices satisfying $\det A=\lambda$ and $\det B=\mu$. Let
+\[
+M=\begin{pmatrix}0&2A^*\\ B&0\end{pmatrix},
+\]
+where $A^*=\adj A$. Find $\det M$.
+\end{problem}
+\begin{solution}
+Interchange the two block columns of $M$. This can be accomplished by the three individual column interchanges $C_1\leftrightarrow C_4$, $C_2\leftrightarrow C_5$, and $C_3\leftrightarrow C_6$. Each changes the sign of the determinant. Therefore
+\[
+\det M=(-1)^3\det\begin{pmatrix}2A^*&0\\0&B\end{pmatrix}=-\det(2A^*)\det B.
+\]
+Since $A^*$ is a $3\times3$ matrix and $A$ is invertible,
+\[
+\det(2A^*)=2^3\det(A^*)=8(\det A)^2=8\lambda^2.
+\]
+Here $\det(A^*)=(\det A)^2$ follows from $A^*=(\det A)A^{-1}$. Hence
+\[
+\boxed{\det M=-8\lambda^2\mu}.
+\]
+\emph{Remark.} The sign is determined by the sizes of the blocks, not simply by the fact that two block columns are exchanged. In general, for $n\times n$ blocks $C,D$,
+\[
+\det\begin{pmatrix}0&C\\D&0\end{pmatrix}=(-1)^n\det C\det D.
+\]
+For example, the sign would be positive for blocks of size four.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Every $2\times2$ matrix and its adjugate have the same determinant.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let
+\[
+A=\begin{pmatrix}a&b\\c&d\end{pmatrix},\qquad A^*=\begin{pmatrix}d&-b\\-c&a\end{pmatrix}.
+\]
+Then $\det(A^*)=da-(-b)(-c)=ad-bc=\det A$. This calculation is valid whether or not $A$ is invertible. More generally, for an $n\times n$ matrix with $n\ge2$, $\det(\adj A)=(\det A)^{n-1}$.
+\end{solution}
+
+\begin{problem}
+Let $A$ be an $m\times n$ matrix and $B$ be an $n\times m$ matrix. Then
+\[
+\rank(AB)=\rank(A^TB^T).
+\]
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A=\begin{pmatrix}1&0\end{pmatrix},\qquad B=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+Then
+\[
+AB=(0),\qquad A^TB^T=\begin{pmatrix}1\\0\end{pmatrix}\begin{pmatrix}0&1\end{pmatrix}
+=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+Their ranks are zero and one, respectively. Hence the proposed equality is false.
+
+The correct transposition identity is $(AB)^T=B^TA^T$, so $\rank(AB)=\rank(B^TA^T)$. On the other hand, $A^TB^T=(BA)^T$, whose rank equals $\rank(BA)$, which need not equal $\rank(AB)$.
+
+\emph{Editorial note.} The source gives the correct counterexample vectors but has an incorrect entry in the displayed product $A^TB^T$. The corrected product still has rank one.
+\end{solution}
+
+\begin{problem}
+Suppose $\alpha_1,\ldots,\alpha_s$ form a basis for the solution space of $Ax=0$, and $\beta$ is not a solution of $Ax=0$. Then $\beta,\alpha_1,\ldots,\alpha_s$ are linearly independent.
+\end{problem}
+\begin{solution}
+\textbf{True.} Suppose there is a linear relation
+\[
+c_0\beta+\sum_{i=1}^s c_i\alpha_i=0.
+\]
+Multiplying by $A$ yields
+\[
+c_0A\beta+\sum_{i=1}^s c_i A\alpha_i=c_0A\beta=0.
+\]
+Since $A\beta\ne0$, we must have $c_0=0$. The relation therefore reduces to $\sum_{i=1}^s c_i\alpha_i=0$. The vectors $\alpha_1,\ldots,\alpha_s$ are linearly independent, so all the remaining coefficients are zero. This proves linear independence.
+
+More generally, adjoining a vector outside the span of a linearly independent system preserves linear independence.
+\end{solution}
+
+\begin{problem}
+The set $W$ of all $n\times n$ matrices over a field $\mathbb F$ whose determinants are zero is a linear subspace of $\mathbb F^{n\times n}$.
+\end{problem}
+\begin{solution}
+\textbf{False in general.} Consider the $2\times2$ matrices
+\[
+A=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad B=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+\]
+Both have determinant zero, but $A+B=I_2$ has determinant one. Thus $W$ is not closed under addition when $n=2$.
+
+For any fixed $n\ge2$, the same phenomenon occurs with $A=\operatorname{diag}(1,0,\ldots,0)$ and $B=\operatorname{diag}(0,1,\ldots,1)$. Both matrices are singular, but their sum is $I_n$. Hence $W$ is not a subspace for any $n\ge2$.
+
+\emph{Special case.} If $n=1$, the set of singular matrices is just $\{0\}$, which is a subspace. The unqualified assertion in the question is nevertheless false.
+\end{solution}
+
+\section{Written-Response Problems}
+\noindent The original examination labels these four problems 3 through 6, with their point values retained below.
+
+\begin{problem}[Original Question 3; 10 points]
+Solve the system of linear equations
+\[
+\begin{cases}
+x_1-x_2=1,\\
+x_2-x_3=3,\\
+x_3-x_4=-2,\\
+x_1-x_4=2.
+\end{cases}
+\]
+\end{problem}
+\begin{solution}
+Observe that summing the first three equations gives the fourth:
+\[
+(x_1-x_2)+(x_2-x_3)+(x_3-x_4)=1+3-2=2.
+\]
+Thus the fourth equation is redundant, and the system is consistent. Let $x_4=t$ be the free variable. Successive substitution gives
+\[
+x_3=t-2,\qquad x_2=x_3+3=t+1,\qquad x_1=x_2+1=t+2.
+\]
+Hence the general solution is
+\[
+\boxed{x=\begin{pmatrix}2\\1\\-2\\0\end{pmatrix}+t\begin{pmatrix}1\\1\\1\\1\end{pmatrix},\qquad t\in\R.}
+\]
+The null space is one-dimensional: adding the same scalar to every unknown leaves their pairwise differences unchanged.
+\end{solution}
+
+\begin{problem}[Original Question 4; 15 points]
+Evaluate the $n$th-order tridiagonal determinant
+\[
+\Delta_n=\begin{vmatrix}
+1-a&-1&0&\cdots&0\\
+a&1-a&-1&\ddots&\vdots\\
+0&a&\ddots&\ddots&0\\
+\vdots&\ddots&\ddots&1-a&-1\\
+0&\cdots&0&a&1-a
+\end{vmatrix},
+\]
+where $a$ is a scalar and all entries outside the three indicated diagonals are zero.
+\end{problem}
+\begin{solution}
+\textbf{Method 1: Cofactor expansion and induction.} Expand the determinant along the first row (or equivalently along the first column, as in the source). For $n\ge2$, the first term is $(1-a)\Delta_{n-1}$. The entry $-1$ in position $(1,2)$ has cofactor sign $-1$; after deleting its row and column, expansion of the resulting minor along its first column yields $a\Delta_{n-2}$. Consequently,
+\[
+\boxed{\Delta_n=(1-a)\Delta_{n-1}+a\Delta_{n-2}},\qquad n\ge2.
+\]
+We use the initial conditions $\Delta_0=1$ (the empty determinant) and $\Delta_1=1-a$. For example,
+\begin{align*}
+\Delta_2&=(1-a)^2+a=1-a+a^2,\\
+\Delta_3&=(1-a)(1-a+a^2)+a(1-a)=1-a+a^2-a^3.
+\end{align*}
+These initial values suggest the formula
+\[
+\Delta_n=\sum_{i=0}^n(-a)^i.
+\]
+We prove it by induction. The cases $n=0,1$ follow directly from the initial conditions. Suppose the formula is true for $n-1$ and $n-2$. The recurrence gives
+\begin{align*}
+\Delta_n
+&=(1-a)\sum_{i=0}^{n-1}(-a)^i+a\sum_{i=0}^{n-2}(-a)^i\\
+&=\sum_{i=0}^{n-1}(-a)^i-a\left(\sum_{i=0}^{n-1}(-a)^i-\sum_{i=0}^{n-2}(-a)^i\right)\\
+&=\sum_{i=0}^{n-1}(-a)^i-a(-a)^{n-1}\\
+&=\sum_{i=0}^{n}(-a)^i.
+\end{align*}
+The formula now follows for every $n\ge1$. As a finite geometric series, it also has the closed form
+\[
+\boxed{\Delta_n=\begin{cases}
+\dfrac{1-(-a)^{n+1}}{1+a},&a\ne-1,\\[6pt]
+n+1,&a=-1.
+\end{cases}}
+\]
+The special case $a=-1$ must be treated separately because the rational expression has a zero denominator.
+
+\medskip\noindent\textbf{Method 2: Solving the recurrence.} The characteristic equation of the recurrence is
+\[
+r^2-(1-a)r-a=0\qquad\Longleftrightarrow\qquad(r-1)(r+a)=0.
+\]
+When $a\ne-1$, the roots are $1$ and $-a$. For $a\ne0,-1$, the general solution of this second-order recurrence is $\Delta_n=C_1+C_2(-a)^n$. From the two initial conditions,
+\[
+C_1+C_2=1,\qquad C_1-aC_2=1-a,
+\]
+so $C_1=1/(1+a)$ and $C_2=a/(1+a)$. Thus $\Delta_n=(1-(-a)^{n+1})/(1+a)$. If $a=0$, the recurrence immediately gives $\Delta_n=1$, agreeing with the same formula. If $a=-1$, the characteristic root $1$ is repeated and the recurrence is $\Delta_n=2\Delta_{n-1}-\Delta_{n-2}$; therefore $\Delta_n-\Delta_{n-1}=1$ and $\Delta_n=n+1$.
+
+This illustrates why determinants of tridiagonal matrices can be evaluated with a short scalar recurrence rather than by expanding all terms of a general determinant.
+\end{solution}
+
+\begin{problem}[Original Question 5; 20 points]
+Let $V$ be the set of all symmetric $2\times2$ real matrices:
+\[
+V=\left\{\begin{pmatrix}a&b\\b&c\end{pmatrix}:a,b,c\in\R\right\}.
+\]
+\begin{enumerate}
+\item Prove that $V$ is a linear subspace of $\R^{2\times2}$.
+\item Prove that the ordered set
+\[
+\mathcal S=\left(\begin{pmatrix}1&0\\0&1\end{pmatrix},\begin{pmatrix}1&0\\0&-1\end{pmatrix},\begin{pmatrix}3&1\\1&0\end{pmatrix}\right)
+\]
+is a basis of $V$.
+\item Find the transition matrix from $\mathcal S$ to the ordered basis
+\[
+\mathcal E=\left(\begin{pmatrix}1&0\\0&0\end{pmatrix},\begin{pmatrix}0&0\\0&1\end{pmatrix},\begin{pmatrix}0&1\\1&0\end{pmatrix}\right).
+\]
+\item Find the coordinates of $\begin{pmatrix}3&3\\3&4\end{pmatrix}$ with respect to $\mathcal S$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Subspace property.} The zero matrix belongs to $V$. Let
+\[
+A=\begin{pmatrix}a&b\\b&c\end{pmatrix},\qquad B=\begin{pmatrix}x&y\\y&z\end{pmatrix}
+\]
+be arbitrary elements of $V$. Their sum
+\[
+A+B=\begin{pmatrix}a+x&b+y\\b+y&c+z\end{pmatrix}
+\]
+is symmetric, so $A+B\in V$. Moreover, for any $\lambda\in\R$,
+\[
+\lambda A=\begin{pmatrix}\lambda a&\lambda b\\\lambda b&\lambda c\end{pmatrix}\in V.
+\]
+Hence $V$ satisfies the subspace conditions and is a linear subspace of $\R^{2\times2}$.
+
+\medskip\noindent\textbf{(2) Basis of $V$.} Write the elements of $\mathcal S$ as $S_1,S_2,S_3$, in the displayed order. Every element of $V$ has three independent entries, and the map $\begin{pmatrix}a&b\\b&c\end{pmatrix}\mapsto(a,c,b)^T$ is a linear isomorphism onto $\R^3$. Thus $\dim V=3$.
+
+To prove linear independence, suppose
+\[
+\lambda_1 S_1+\lambda_2 S_2+\lambda_3 S_3=
+\begin{pmatrix}\lambda_1+\lambda_2+3\lambda_3&\lambda_3\\\lambda_3&\lambda_1-\lambda_2\end{pmatrix}=0.
+\]
+The off-diagonal entries give $\lambda_3=0$. The diagonal entries then imply
+\[
+\lambda_1+\lambda_2=0,\qquad \lambda_1-\lambda_2=0,
+\]
+so $\lambda_1=\lambda_2=0$. The three matrices are independent, and since $\dim V=3$, $\mathcal S$ is a basis of $V$.
+
+\medskip\noindent\textbf{(3) Transition matrix.} Denote the elements of $\mathcal E$ by $E_1,E_2,E_3$. Following the convention used throughout this book, we seek $T$ such that $\mathcal E=\mathcal S T$. Directly,
+\begin{align*}
+E_1&=\tfrac12S_1+\tfrac12S_2,\\
+E_2&=\tfrac12S_1-\tfrac12S_2,\\
+E_3&=S_3-3E_1=-\tfrac32 S_1-\tfrac32 S_2+S_3.
+\end{align*}
+The coordinates of $E_1,E_2,E_3$ in $\mathcal S$ form the columns of the transition matrix:
+\[
+\boxed{T=\begin{pmatrix}\tfrac12&\tfrac12&-\tfrac32\\\tfrac12&-\tfrac12&-\tfrac32\\0&0&1\end{pmatrix}}.
+\]
+For any $M\in V$, $[M]_{\mathcal S}=T[M]_{\mathcal E}$, whereas the transformation of coordinate vectors in the opposite direction is given by
+\[
+T^{-1}=\begin{pmatrix}1&1&3\\1&-1&0\\0&0&1\end{pmatrix},\qquad [M]_{\mathcal E}=T^{-1}[M]_{\mathcal S}.
+\]
+
+\medskip\noindent\textbf{(4) Coordinates.} Let $M=\begin{pmatrix}3&3\\3&4\end{pmatrix}$. Its expansion in the basis $\mathcal E$ is $M=3E_1+4E_2+3E_3$. Hence
+\[
+[M]_{\mathcal S}=T[M]_{\mathcal E}=
+\begin{pmatrix}\tfrac12&\tfrac12&-\tfrac32\\\tfrac12&-\tfrac12&-\tfrac32\\0&0&1\end{pmatrix}
+\begin{pmatrix}3\\4\\3\end{pmatrix}=\boxed{\begin{pmatrix}-1\\-5\\3\end{pmatrix}}.
+\]
+Indeed, direct substitution gives $M=-S_1-5S_2+3S_3$.
+\end{solution}
+
+\begin{problem}[Original Question 6; 10 points]
+Let $A$ be an $n\times n$ matrix satisfying $A^2=0$.
+\begin{enumerate}
+\item Prove that $\rank A\le n/2$.
+\item For every positive integer $n$, construct an $n\times n$ matrix $A$ such that $A^2=0$ and $\rank A=\lfloor n/2\rfloor$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Rank bound. Method 1: Image and kernel.} The equation $A^2=0$ means that
+\[
+A(Ax)=0\qquad\text{for every }x.
+\]
+Thus every vector in $\operatorname{im}A$ is annihilated by $A$, and hence
+\[
+\operatorname{im}A\subseteq\ker A.
+\]
+Taking dimensions and using rank--nullity,
+\[
+\rank A=\dim(\operatorname{im}A)\le\dim\ker A=n-\rank A.
+\]
+Rearranging gives
+\[
+\boxed{\rank A\le\frac n2}.
+\]
+Since rank is an integer, this is equivalent to $\rank A\le\lfloor n/2\rfloor$. This also proves the claim through Sylvester's rank inequality: $\rank(A^2)\ge 2\rank A-n$.
+
+\medskip\noindent\textbf{Method 2: Block-matrix argument.} This is the alternative technique used in the original solution. Form the $2n\times2n$ matrix
+\[
+H=\begin{pmatrix}A&I_n\\0&A\end{pmatrix}.
+\]
+First subtract the second block column multiplied on the right by $A$ from the first block column. Next subtract $A$ times the first block row from the second block row:
+\[
+H\longrightarrow\begin{pmatrix}0&I_n\\-A^2&A\end{pmatrix}
+\longrightarrow\begin{pmatrix}0&I_n\\-A^2&0\end{pmatrix}
+=\begin{pmatrix}0&I_n\\0&0\end{pmatrix}.
+\]
+These operations preserve rank, so $\rank H=n$.
+
+On the other hand, let $r=\rank A$ and choose $r$ linearly independent columns of $A$. The corresponding columns from the first block column of $H$ remain linearly independent, since they have the form $(a_j,0)^T$. Choose the columns with the same indices from the second block column; their bottom components are the same independent columns of $A$. The combined $2r$ columns are linearly independent: inspecting the bottom block of any linear relation first forces all the second-block coefficients to vanish; the top block then forces the first-block coefficients to vanish. Thus $\rank H\ge2r$. Therefore
+\[
+2\rank A\le\rank H=n,
+\]
+which proves the bound again.
+
+\medskip\noindent\textbf{(2) Attaining the bound.} Define the $2\times2$ nilpotent Jordan block
+\[
+J=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+Clearly, $J^2=0$ and $\rank J=1$.
+
+If $n=2k$ is even, set
+\[
+A_{2k}=\operatorname{diag}(\underbrace{J,J,\ldots,J}_{k\text{ blocks}}).
+\]
+Since the square and rank of a block-diagonal matrix are obtained from its diagonal blocks,
+\[
+A_{2k}^2=0,\qquad \rank A_{2k}=\sum_{i=1}^k\rank J=k=\frac n2.
+\]
+If $n=2k+1$ is odd, take $A_{2k+1}=\operatorname{diag}(A_{2k},0)$; for $n=1$, take the $1\times1$ zero matrix. Then again $A_n^2=0$ and $\rank A_n=k=\lfloor n/2\rfloor$.
+
+Thus in every dimension the required maximum rank is achievable:
+\[
+\boxed{\max_{A\in\mathbb F^{n\times n},\ A^2=0}\rank A=\left\lfloor\frac n2\right\rfloor}.
+\]
+The condition $A^2=0$ means $A$ is nilpotent of index at most two. In its Jordan form, all blocks have size at most two; the above construction uses as many size-two blocks as the dimension permits.
+\end{solution}

@@ -1,0 +1,556 @@
+% !TeX root = main.tex
+\chapter{Problem Set 18}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Compute
+\[
+\begin{pmatrix}1&0&1\\0&2&0\\1&0&1\end{pmatrix}^4.
+\]
+\end{problem}
+\begin{solution}
+Write
+\[
+A=I_3+B,\qquad B=\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix}.
+\]
+The matrix $B$ interchanges the first and third coordinate vectors and fixes the second, so $B^2=I_3$. Since $B$ commutes with $I_3$, the binomial theorem gives
+\begin{align*}
+A^4&=I_3+4B+6B^2+4B^3+B^4\\
+&=8I_3+8B=8A.
+\end{align*}
+Therefore
+\[
+\boxed{A^4=\begin{pmatrix}8&0&8\\0&16&0\\8&0&8\end{pmatrix}}.
+\]
+More generally, $A^2=2A$, so $A^k=2^{k-1}A$ for every positive integer $k$. In fact, $A/2$ is the orthogonal projector onto the plane $x_1=x_3$.
+\end{solution}
+
+\begin{problem}
+Find the rank of the vector system
+\[
+\begin{aligned}
+\alpha_1&=(1,1,1,1),&\alpha_2&=(1,2,3,4),\\
+\alpha_3&=(2,3,4,5),&\alpha_4&=(1,-2,2,-1).
+\end{aligned}
+\]
+\end{problem}
+\begin{solution}
+Place the vectors in the rows of a matrix and use elementary row operations:
+\[
+\begin{pmatrix}1&1&1&1\\1&2&3&4\\2&3&4&5\\1&-2&2&-1\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&1&1&1\\0&1&2&3\\0&1&2&3\\0&-3&1&-2\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}1&1&1&1\\0&1&2&3\\0&0&7&7\\0&0&0&0\end{pmatrix}.
+\]
+The last matrix has three pivots. Thus
+\[
+\boxed{\rank(\alpha_1,\alpha_2,\alpha_3,\alpha_4)=3}.
+\]
+In particular, $\alpha_3=\alpha_1+\alpha_2$, whereas $\alpha_1,\alpha_2,\alpha_4$ are independent. These three vectors form a basis of the span of the original system.
+\end{solution}
+
+\begin{problem}
+The nonhomogeneous linear system
+\[
+\begin{cases}
+\lambda x_1+x_2+x_3=1,\\
+x_1+\lambda x_2+x_3=\lambda,\\
+x_1+x_2+\lambda x_3=\lambda^2
+\end{cases}
+\]
+has infinitely many solutions. Find $\lambda$.
+\end{problem}
+\begin{solution}
+Let $e=(1,1,1)^T$. The coefficient matrix has the rank-one representation
+\[
+A=(\lambda-1)I_3+ee^T.
+\]
+Its eigenvalue in the direction of $e$ is $\lambda+2$, and its eigenvalue on the plane perpendicular to $e$ is $\lambda-1$ (of multiplicity two). Therefore
+\[
+\det A=(\lambda+2)(\lambda-1)^2.
+\]
+Infinitely many solutions are possible only if $A$ is singular, so $\lambda=-2$ or $\lambda=1$.
+
+When $\lambda=-2$, adding the three original equations gives
+\[
+0=1-2+4=3,
+\]
+a contradiction. There is no solution in this case.
+
+When $\lambda=1$, all three equations reduce to
+\[
+x_1+x_2+x_3=1.
+\]
+This is a consistent system with two free variables, and therefore infinitely many solutions. Hence
+\[
+\boxed{\lambda=1}.
+\]
+For this value, the solution set is the affine plane $x=(1-s-t,s,t)^T$, where $s,t\in\R$.
+\end{solution}
+
+\begin{problem}
+Let $A,B$ be $n\times n$ matrices, and suppose there exists an invertible matrix $P$ such that
+\[
+B=P^{-1}AP-PAP^{-1}+I_n.
+\]
+If $\lambda_1,\ldots,\lambda_n$ are the eigenvalues of $B$, counted with algebraic multiplicities, find $\sum_{i=1}^n\lambda_i$.
+\end{problem}
+\begin{solution}
+The sum of the eigenvalues equals the trace of the matrix. By linearity and invariance of trace under similarity,
+\begin{align*}
+\operatorname{tr}(B)
+&=\operatorname{tr}(P^{-1}AP)-\operatorname{tr}(PAP^{-1})
++\operatorname{tr}(I_n)\\
+&=\operatorname{tr}(A)-\operatorname{tr}(A)+n=n.
+\end{align*}
+Consequently,
+\[
+\boxed{\sum_{i=1}^n\lambda_i=n}.
+\]
+This conclusion does not require $A$ or $B$ to be diagonalizable.
+\end{solution}
+
+\begin{problem}
+Find the positive inertia index of the real quadratic form
+\[
+Q(x)=x_1^2+x_2^2+x_3^2+4x_1x_2+4x_1x_3+4x_2x_3.
+\]
+\end{problem}
+\begin{solution}
+The corresponding real symmetric matrix is
+\[
+A=\begin{pmatrix}1&2&2\\2&1&2\\2&2&1\end{pmatrix}.
+\]
+Let $e=(1,1,1)^T$. Observe that $A=2ee^T-I_3$. It follows that
+\[
+Ae=2e(e^Te)-e=5e,
+\qquad Av=-v\quad\text{for every }v\perp e.
+\]
+Thus the eigenvalues are $5,-1,-1$, and the inertia of the quadratic form is $(1,2,0)$, in the order (positive, negative, zero). Its positive inertia index is therefore
+\[
+\boxed{1}.
+\]
+The signature, if requested, would be $1-2=-1$.
+\end{solution}
+
+\begin{problem}
+For which real values of $t$ is the quadratic form
+\[
+Q(x)=x_1^2+4x_2^2+2x_3^2-2tx_1x_2-2x_1x_3
+\]
+positive definite?
+\end{problem}
+\begin{solution}
+The symmetric matrix of $Q$ is
+\[
+A=\begin{pmatrix}1&-t&-1\\-t&4&0\\-1&0&2\end{pmatrix}.
+\]
+By Sylvester's criterion, the three leading principal minors must be strictly positive:
+\[
+\Delta_1=1,\qquad \Delta_2=4-t^2,\qquad
+\Delta_3=4-2t^2.
+\]
+The third condition, $t^2<2$, implies the second condition as well. Therefore
+\[
+\boxed{-\sqrt2<t<\sqrt2}.
+\]
+
+\medskip\noindent\textbf{Alternative completion of squares.} The quadratic form can also be written as
+\[
+Q(x)=4\left(x_2-\frac t4x_1\right)^2
++2\left(x_3-\frac12x_1\right)^2
++\frac{2-t^2}{4}x_1^2.
+\]
+The three linear expressions define an invertible change of variables. Thus the form is positive definite precisely when the last squared term has a positive coefficient.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+If $0$ is an eigenvalue of a square matrix $A$, then $A$ must be singular.
+\end{problem}
+\begin{solution}
+\textbf{True.} By the definition of an eigenvalue, there exists a nonzero vector $v$ satisfying
+\[
+Av=0v=0.
+\]
+Thus $\ker A$ is nontrivial, and $A$ cannot be invertible.
+
+Equivalently, the determinant is the product of the eigenvalues, and that product is zero.
+
+\emph{Editorial note.} The source labels the statement correctly as true, but its final sentence mistakenly says that $A$ is invertible. The correct conclusion is that $A$ is singular.
+\end{solution}
+
+\begin{problem}
+Let $f$ be a linear transformation on a vector space $V$. Suppose its matrix in some ordered basis of $V$ is
+\[
+A=\begin{pmatrix}2&1\\0&2\end{pmatrix}.
+\]
+Then there exists a basis of $V$ in which its matrix is diagonal.
+\end{problem}
+\begin{solution}
+\textbf{False.} The characteristic polynomial of $A$ is $(\lambda-2)^2$, so any diagonal matrix similar to $A$ would have to be $D=2I_2$.
+
+However, for every invertible $P$,
+\[
+PDP^{-1}=P(2I_2)P^{-1}=2I_2.
+\]
+Thus no matrix other than $2I_2$ is similar to $2I_2$, and $A\ne2I_2$. Therefore $A$ is not diagonalizable.
+
+Alternatively,
+\[
+A-2I_2=\begin{pmatrix}0&1\\0&0\end{pmatrix}
+\]
+has rank one and nullity one. The eigenvalue $2$ has algebraic multiplicity two but geometric multiplicity one, making the transformation defective.
+\end{solution}
+
+\begin{problem}
+Let $V$ be the real vector space of all real polynomials of degree at most two. Define
+\[
+\langle f,g\rangle=f(0)g(0)
+\qquad(f,g\in V).
+\]
+This defines an inner product on $V$.
+\end{problem}
+\begin{solution}
+\textbf{False.} The given function is bilinear and symmetric, and $\langle f,f\rangle=f(0)^2\ge0$. However, a real inner product must be positive definite, so $\langle f,f\rangle=0$ must imply $f=0$.
+
+Take the nonzero polynomial $f(x)=x$. Then $f(0)=0$, and consequently
+\[
+\langle f,f\rangle=0.
+\]
+Thus positive definiteness fails.
+
+Relative to the ordered basis $(1,x,x^2)$, the matrix of this bilinear form is $\operatorname{diag}(1,0,0)$, so the form is positive semidefinite but degenerate. Its null space is the two-dimensional subspace $\operatorname{span}\{x,x^2\}$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}A_1&B\\C&A_2\end{pmatrix}
+\]
+be a real symmetric $2n\times2n$ matrix, where $A_1$ and $A_2$ are $n\times n$ matrices. If $A$ is positive definite, then $A_1+A_2$ is positive definite.
+\end{problem}
+\begin{solution}
+\textbf{True.} Since $A$ is symmetric, both $A_1$ and $A_2$ are symmetric and $C=B^T$. For any nonzero $x\in\R^n$, the vectors $(x^T,0^T)^T$ and $(0^T,x^T)^T$ are nonzero. Positive definiteness of $A$ implies
+\[
+\begin{pmatrix}x\\0\end{pmatrix}^T
+A\begin{pmatrix}x\\0\end{pmatrix}=x^TA_1x>0,
+\qquad
+\begin{pmatrix}0\\x\end{pmatrix}^T
+A\begin{pmatrix}0\\x\end{pmatrix}=x^TA_2x>0.
+\]
+Therefore both diagonal principal blocks are positive definite. Adding the two inequalities gives
+\[
+x^T(A_1+A_2)x=x^TA_1x+x^TA_2x>0
+\qquad(x\ne0).
+\]
+Hence $A_1+A_2$ is positive definite.
+
+\medskip\noindent\textbf{Schur-complement connection.} More generally, the correctly formed block congruence is
+\[
+\begin{pmatrix}I_n&0\\-B^TA_1^{-1}&I_n\end{pmatrix}
+A
+\begin{pmatrix}I_n&-A_1^{-1}B\\0&I_n\end{pmatrix}
+=\begin{pmatrix}A_1&0\\0&A_2-B^TA_1^{-1}B\end{pmatrix}.
+\]
+It follows that the Schur complement $A_2-B^TA_1^{-1}B$ is also positive definite.
+
+\emph{Editorial note.} The source's congruence omits the factors $A_1^{-1}$, so its displayed identity does not hold in general. The direct argument using principal blocks proves the claim without that mistake.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Suppose the vectors
+\[
+\alpha_1=\begin{pmatrix}1\\1\\0\end{pmatrix},\quad
+\alpha_2=\begin{pmatrix}1\\0\\1\end{pmatrix},\quad
+\alpha_3=\begin{pmatrix}0\\1\\1\end{pmatrix}
+\]
+are three solutions of a nonhomogeneous linear system $Ax=b$.
+\begin{enumerate}
+\item Find the general solution of the associated homogeneous system $Ax=0$.
+\item Find the general solution of $Ax=b$.
+\item Give an example of a nonhomogeneous linear system satisfying the given conditions.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Homogeneous system.} Because $A\alpha_i=b$ for each $i$, subtracting any two of these equations produces a solution of the homogeneous system. In particular, let
+\[
+v_1=\alpha_2-\alpha_1=\begin{pmatrix}0\\-1\\1\end{pmatrix},
+\qquad
+v_2=\alpha_3-\alpha_1=\begin{pmatrix}-1\\0\\1\end{pmatrix}.
+\]
+Then $Av_1=Av_2=0$. Moreover, $v_1$ and $v_2$ are linearly independent, so $\dim\ker A\ge2$.
+
+The system is nonhomogeneous and consistent, so $b\ne0$ and $A\ne0$. Since $A$ has three columns, the rank--nullity theorem now implies
+\[
+1\le\rank A=3-\dim\ker A\le1.
+\]
+Thus $\rank A=1$ and $\dim\ker A=2$. The two independent vectors $v_1,v_2$ therefore form a basis of the kernel. The general solution of $Ax=0$ is
+\[
+\boxed{x=s\begin{pmatrix}0\\-1\\1\end{pmatrix}
++t\begin{pmatrix}-1\\0\\1\end{pmatrix},\qquad s,t\in\R}.
+\]
+
+\medskip\noindent\textbf{(2) Nonhomogeneous system.} The general solution consists of a particular solution plus an arbitrary solution of the homogeneous system. Taking $\alpha_1$ for the particular solution,
+\[
+\boxed{x=\begin{pmatrix}1\\1\\0\end{pmatrix}
++s\begin{pmatrix}0\\-1\\1\end{pmatrix}
++t\begin{pmatrix}-1\\0\\1\end{pmatrix},
+\qquad s,t\in\R}.
+\]
+This affine solution plane also contains $\alpha_2$ when $(s,t)=(1,0)$ and $\alpha_3$ when $(s,t)=(0,1)$.
+
+\medskip\noindent\textbf{(3) Construction of the system.} Both $v_1$ and $v_2$ are perpendicular to the vector $e=(1,1,1)^T$. Since they are independent, the homogeneous solution space is exactly $e^\perp$. Moreover, $e^T\alpha_i=2$ for each given solution. Thus one valid nonhomogeneous system is the single equation
+\[
+\boxed{x_1+x_2+x_3=2}.
+\]
+
+If a square $3\times3$ coefficient matrix is desired, take
+\[
+A=\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix},
+\qquad b=\begin{pmatrix}2\\2\\2\end{pmatrix}.
+\]
+These three redundant equations describe the same affine plane.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let $\mathcal M_1$ be the standard ordered basis of $\R^3$, and let $\mathcal M_2=(\beta_1,\beta_2,\beta_3)$ be the ordered basis given by
+\[
+\beta_1=\begin{pmatrix}-1\\0\\1\end{pmatrix},\quad
+\beta_2=\begin{pmatrix}0\\1\\1\end{pmatrix},\quad
+\beta_3=\begin{pmatrix}2\\-1\\-2\end{pmatrix}.
+\]
+A linear transformation $\sigma:\R^3\to\R^3$ satisfies
+\[
+\sigma(\beta_1)=\begin{pmatrix}1\\0\\-3\end{pmatrix},\quad
+\sigma(\beta_2)=\begin{pmatrix}0\\-1\\-1\end{pmatrix},\quad
+\sigma(\beta_3)=\begin{pmatrix}-5\\-1\\0\end{pmatrix}.
+\]
+Find the matrices of $\sigma$ with respect to $\mathcal M_1$ and $\mathcal M_2$, respectively.
+\end{problem}
+\begin{solution}
+Form the matrices
+\[
+S=(\beta_1\ \beta_2\ \beta_3)
+=\begin{pmatrix}-1&0&2\\0&1&-1\\1&1&-2\end{pmatrix}
+\]
+and
+\[
+C=(\sigma(\beta_1)\ \sigma(\beta_2)\ \sigma(\beta_3))
+=\begin{pmatrix}1&0&-5\\0&-1&-1\\-3&-1&0\end{pmatrix}.
+\]
+The columns of $C$ are expressed in standard coordinates. We have $\det S=-1$, and elementary elimination gives
+\[
+S^{-1}=\begin{pmatrix}1&-2&2\\1&0&1\\1&-1&1\end{pmatrix}.
+\]
+
+\medskip\noindent\textbf{Matrix in $\mathcal M_1$.} Let $T_1$ denote the standard matrix of $\sigma$. The prescribed images imply $T_1S=C$, and therefore
+\begin{align*}
+T_1&=CS^{-1}\\
+&=\begin{pmatrix}1&0&-5\\0&-1&-1\\-3&-1&0\end{pmatrix}
+\begin{pmatrix}1&-2&2\\1&0&1\\1&-1&1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-4&3&-3\\-2&1&-2\\-4&6&-7\end{pmatrix}}.
+\end{align*}
+
+\medskip\noindent\textbf{Matrix in $\mathcal M_2$.} The $j$th column of $T_2$ consists of the coordinates of $\sigma(\beta_j)$ relative to $\mathcal M_2$. Hence $ST_2=C$, so
+\begin{align*}
+T_2&=S^{-1}C\\
+&=\boxed{\begin{pmatrix}-5&0&-3\\-2&-1&-5\\-2&0&-4\end{pmatrix}}.
+\end{align*}
+Equivalently, the coordinate expressions are
+\begin{align*}
+\sigma(\beta_1)&=-5\beta_1-2\beta_2-2\beta_3,\\
+\sigma(\beta_2)&=-\beta_2,\\
+\sigma(\beta_3)&=-3\beta_1-5\beta_2-4\beta_3.
+\end{align*}
+As a check, the two matrix representations satisfy the similarity identity $T_2=S^{-1}T_1S$.
+
+\emph{Editorial note.} The source derives the correct coordinate expressions but interchanges the second and third entries of the first row of its displayed $T_2$. The corrected matrix is given above.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Consider the real quadratic form
+\[
+Q(x)=x_1^2+x_2^2+x_3^2+2ax_1x_2+2x_1x_3+2bx_2x_3.
+\]
+Suppose there exists an orthogonal transformation $x=Py$ reducing it to the standard form
+\[
+Q(Py)=y_2^2+2y_3^2.
+\]
+\begin{enumerate}
+\item Determine $a$ and $b$.
+\item Find one orthogonal transformation satisfying the required condition.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Determination of the parameters.} The symmetric matrix representing the form is
+\[
+A=\begin{pmatrix}1&a&1\\a&1&b\\1&b&1\end{pmatrix}.
+\]
+By hypothesis,
+\[
+P^TAP=\operatorname{diag}(0,1,2).
+\]
+Because $P$ is orthogonal, this is a similarity, so the eigenvalues of $A$ are $0,1,2$. In particular,
+\[
+\det A=0,\qquad \det(A-I_3)=0.
+\]
+Direct expansion gives
+\[
+\det A=-(a-b)^2,\qquad \det(A-I_3)=2ab.
+\]
+The first equation requires $a=b$. The second then becomes $2a^2=0$, from which
+\[
+\boxed{a=b=0}.
+\]
+
+Alternatively, since $A^2$ has eigenvalues $0^2,1^2,2^2$, we have $\operatorname{tr}(A^2)=5$. Symmetry implies
+\[
+\operatorname{tr}(A^2)=\sum_{i,j}a_{ij}^2=5+2a^2+2b^2.
+\]
+The equality $a^2+b^2=0$ immediately gives the same parameter values.
+
+\medskip\noindent\textbf{(2) Orthogonal transformation.} Substituting $a=b=0$ gives
+\[
+A=\begin{pmatrix}1&0&1\\0&1&0\\1&0&1\end{pmatrix}.
+\]
+The three eigenvalues $0,1,2$ have pairwise perpendicular eigenvectors
+\[
+v_1=\begin{pmatrix}-1\\0\\1\end{pmatrix},\qquad
+v_2=\begin{pmatrix}0\\1\\0\end{pmatrix},\qquad
+v_3=\begin{pmatrix}1\\0\\1\end{pmatrix},
+\]
+respectively. Normalize each and arrange them as the columns of $P$:
+\[
+\boxed{P=\begin{pmatrix}
+-1/\sqrt2&0&1/\sqrt2\\
+0&1&0\\
+1/\sqrt2&0&1/\sqrt2
+\end{pmatrix}}.
+\]
+The columns are orthonormal, so $P^TP=I_3$, and the corresponding eigenvalue order ensures
+\[
+P^TAP=\operatorname{diag}(0,1,2).
+\]
+
+The explicit change of coordinates is
+\[
+x_1=\frac{-y_1+y_3}{\sqrt2},\qquad
+x_2=y_2,\qquad
+x_3=\frac{y_1+y_3}{\sqrt2}.
+\]
+Indeed, because $a=b=0$, the original form simplifies to
+\[
+Q(x)=x_2^2+(x_1+x_3)^2=y_2^2+2y_3^2.
+\]
+This verifies the required standard form directly.
+
+\emph{Editorial note.} The source's final expression for $P$ repeats the second eigenvector in place of the third. A matrix with two identical columns cannot be orthogonal. The corrected $P$ contains the three distinct normalized eigenvectors in the stated eigenvalue order.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A\in\C^{n\times n}$ satisfy
+\[
+A^2=2A.
+\]
+Prove that $A$ is similar to a diagonal matrix.
+\end{problem}
+\begin{solution}
+The possible eigenvalues are $0$ and $2$, since $Av=\lambda v$ implies
+\[
+\lambda^2v=A^2v=2Av=2\lambda v,
+\]
+and hence $\lambda(\lambda-2)=0$. We must also prove that $A$ has sufficiently many independent eigenvectors.
+
+\medskip\noindent\textbf{First proof: complementary eigenspaces.} Set
+\[
+V_0=\ker A,\qquad V_2=\ker(A-2I_n).
+\]
+For any $x\in\C^n$, define
+\[
+x_0=x-\frac12Ax,\qquad x_2=\frac12Ax.
+\]
+Then
+\[
+Ax_0=Ax-\frac12A^2x=0,
+\qquad
+Ax_2=\frac12A^2x=Ax=2x_2.
+\]
+Thus $x_0\in V_0$, $x_2\in V_2$, and $x=x_0+x_2$. In addition, if $v\in V_0\cap V_2$, then both $Av=0$ and $Av=2v$, so $v=0$. Therefore
+\[
+\boxed{\C^n=V_0\oplus V_2}.
+\]
+Combining bases of these two eigenspaces gives an eigenbasis of $\C^n$. Hence $A$ is diagonalizable. If $r=\rank A$, its diagonal form consists of $r$ copies of $2$ and $n-r$ copies of $0$.
+\[
+\boxed{P^{-1}AP=\operatorname{diag}(2I_r,0_{n-r})}
+\]
+for some invertible $P$.
+
+\medskip\noindent\textbf{Second proof: Sylvester's rank inequality.} By the given identity,
+\[
+A(A-2I_n)=0.
+\]
+Sylvester's inequality therefore gives
+\[
+\rank A+\rank(A-2I_n)\le n.
+\]
+Conversely, subadditivity of rank implies
+\[
+\rank A+\rank(A-2I_n)\ge\rank(2I_n)=n.
+\]
+Thus $\rank A+\rank(A-2I_n)=n$, and rank--nullity yields
+\[
+\dim V_0+\dim V_2=2n-n=n.
+\]
+Since the distinct eigenspaces have trivial intersection, they form a direct sum of the full space. This again proves diagonalizability.
+
+\medskip\noindent\textbf{Projection interpretation.} The matrix $E=A/2$ satisfies $E^2=E$. Every idempotent operator is a projection onto its image along its kernel, and is diagonalizable with eigenvalues in $\{0,1\}$. Here $A=2E$. The projection need not be orthogonal, since symmetry or self-adjointness has not been assumed.
+\end{solution}
+
+\begin{problem}[Original Question 7]
+Let $A$ be a real symmetric positive-definite $n\times n$ matrix, and let $\alpha_1,\ldots,\alpha_s\in\R^n$ be nonzero vectors satisfying
+\[
+\alpha_i^TA\alpha_j=0\qquad(1\le i<j\le s).
+\]
+Prove that $\alpha_1,\ldots,\alpha_s$ are linearly independent.
+\end{problem}
+\begin{solution}
+Because $A$ is real symmetric positive definite, the function
+\[
+\langle x,y\rangle_A=x^TAy
+\]
+defines an inner product on $\R^n$. The hypothesis states that the given nonzero vectors are pairwise orthogonal in this inner product. We prove their independence directly.
+
+Suppose
+\[
+\sum_{i=1}^s c_i\alpha_i=0.
+\]
+Taking the squared norm of this linear combination in the $A$-inner product gives
+\begin{align*}
+0&=\left(\sum_{i=1}^sc_i\alpha_i\right)^TA
+\left(\sum_{j=1}^sc_j\alpha_j\right)\\
+&=\sum_{i,j=1}^s c_ic_j\alpha_i^TA\alpha_j\\
+&=\sum_{i=1}^s c_i^2\alpha_i^TA\alpha_i.
+\end{align*}
+The cross terms vanish by the hypothesis and symmetry of $A$. Each $\alpha_i$ is nonzero and $A$ is positive definite, so $\alpha_i^TA\alpha_i>0$. Every term in the last sum is nonnegative, and it can vanish only if its coefficient $c_i$ is zero. Thus the entire sum vanishes only when
+\[
+c_1=c_2=\cdots=c_s=0.
+\]
+This proves the desired linear independence. In particular, $s\le n$.
+
+\medskip\noindent\textbf{Alternative proof using Cholesky factorization.} Since $A$ is positive definite, it admits a Cholesky factorization $A=R^TR$, where $R$ is an invertible upper triangular matrix. Define
+\[
+\beta_i=R\alpha_i.
+\]
+Then
+\[
+\beta_i^T\beta_j=\alpha_i^TR^TR\alpha_j
+=\alpha_i^TA\alpha_j.
+\]
+The $\beta_i$ are therefore nonzero, pairwise orthogonal vectors in the ordinary Euclidean inner product, so they are linearly independent. Since $R$ is invertible, applying $R^{-1}$ preserves independence and shows that the $\alpha_i$ are linearly independent as well.
+
+\medskip\noindent\textbf{Numerical linear algebra connection.} Vectors satisfying $\alpha_i^TA\alpha_j=0$ for $i\ne j$ are often called $A$-conjugate directions. Their linear independence is a key property of the conjugate gradient method for solving symmetric positive-definite systems $Ax=b$.
+\end{solution}

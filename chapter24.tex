@@ -1,0 +1,819 @@
+% !TeX root = main.tex
+\chapter{Problem Set 24}
+\label{chap:math214-w09-midterm2}
+
+\noindent\textit{Source: Math 214-001/002 W09 --- Exam 2
+(\texttt{214W09-M2.pdf}). The questions and point values are
+adapted from the supplied examination. The worked solutions
+are provided here for practice and review.}
+
+\section{Midterm Examination}
+
+\begin{problem}
+\textit{(10 points)} Compute the determinant of the following
+matrix using any method:
+\[
+A=\begin{pmatrix}
+1&1&1&1\\
+1&2&2&2\\
+1&2&3&3\\
+1&2&3&4
+\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Although we could use cofactor expansion, we can save a considerable
+amount of time by exploiting the structure of the matrix.
+
+Notice that consecutive rows differ in only a few entries.
+Perform the following row operations in the indicated order:
+\[
+R_4\leftarrow R_4-R_3,\qquad
+R_3\leftarrow R_3-R_2,\qquad
+R_2\leftarrow R_2-R_1.
+\]
+It is important to work from the bottom upward so that each
+subtraction uses the original preceding row.
+
+Adding a multiple of one row to another does not change
+the determinant. Thus,
+\begin{align*}
+\det(A)
+&=\det\begin{pmatrix}
+1&1&1&1\\
+1&2&2&2\\
+1&2&3&3\\
+0&0&0&1
+\end{pmatrix}\\
+&=\det\begin{pmatrix}
+1&1&1&1\\
+1&2&2&2\\
+0&0&1&1\\
+0&0&0&1
+\end{pmatrix}\\
+&=\det\begin{pmatrix}
+1&1&1&1\\
+0&1&1&1\\
+0&0&1&1\\
+0&0&0&1
+\end{pmatrix}.
+\end{align*}
+The resulting matrix is upper triangular, so its determinant
+is the product of the diagonal entries. Therefore,
+\[
+\boxed{\det(A)=1.}
+\]
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Consider the subspace of $\R^5$
+spanned by
+\[
+v_1=\begin{pmatrix}2\\2\\3\\2\\2\end{pmatrix},
+\qquad
+v_2=\begin{pmatrix}2\\4\\0\\4\\2\end{pmatrix}.
+\]
+Find an orthonormal basis for this subspace.
+\end{problem}
+\begin{solution}
+An orthonormal basis is a basis whose vectors are mutually
+orthogonal and each have norm one. The given vectors are
+linearly independent, but they are not orthogonal, since
+\[
+v_1^Tv_2=4+8+0+8+4=24\neq0.
+\]
+We use the Gram--Schmidt process.
+
+\textbf{Step 1: Normalize the first vector.}
+We have
+\[
+v_1^Tv_1=4+4+9+4+4=25,
+\qquad
+\|v_1\|=5.
+\]
+Thus the first unit vector is
+\[
+q_1=\frac{v_1}{\|v_1\|}
+=\frac15\begin{pmatrix}2\\2\\3\\2\\2\end{pmatrix}.
+\]
+
+\textbf{Step 2: Remove the component of $v_2$ along $v_1$.}
+The projection of $v_2$ onto $v_1$ is
+\[
+\operatorname{proj}_{v_1}(v_2)
+=\frac{v_1^Tv_2}{v_1^Tv_1}v_1
+=\frac{24}{25}v_1.
+\]
+Subtracting this projection gives a vector orthogonal to
+$v_1$:
+\begin{align*}
+u_2
+&=v_2-\frac{24}{25}v_1\\
+&=\begin{pmatrix}2\\4\\0\\4\\2\end{pmatrix}
+-\frac{24}{25}\begin{pmatrix}2\\2\\3\\2\\2\end{pmatrix}\\
+&=\frac{2}{25}\begin{pmatrix}1\\26\\-36\\26\\1\end{pmatrix}.
+\end{align*}
+Since multiplying by a nonzero scalar does not change
+the direction of a vector, we can instead use
+\[
+g=\begin{pmatrix}1\\26\\-36\\26\\1\end{pmatrix}.
+\]
+Indeed,
+\[
+v_1^Tg=2+52-108+52+2=0.
+\]
+
+\textbf{Step 3: Normalize the second vector.}
+We calculate
+\[
+\|g\|^2=1+676+1296+676+1=2650=25\cdot106.
+\]
+Consequently, $q_2=g/(5\sqrt{106})$.
+
+The required orthonormal basis is
+\[
+\boxed{
+\left\{
+\frac15\begin{pmatrix}2\\2\\3\\2\\2\end{pmatrix},
+\quad
+\frac{1}{5\sqrt{106}}
+\begin{pmatrix}1\\26\\-36\\26\\1\end{pmatrix}
+\right\}.
+}
+\]
+Both vectors belong to the original subspace. Since they
+are nonzero and orthogonal, they are linearly independent
+and hence span the original two-dimensional subspace.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Consider the three-dimensional subspace
+$V$ of $\R^4$ defined by
+\[
+V=\{(w,x,y,z)^T\in\R^4:w+x+y+z=0\}.
+\]
+A basis for $V$ is $\mathcal B=(u_1,u_2,u_3)$, where
+\[
+u_1=\frac12\begin{pmatrix}1\\1\\-1\\-1\end{pmatrix},
+\quad
+u_2=\frac12\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix},
+\quad
+u_3=\frac12\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find the $\mathcal B$-coordinates of
+$v=\begin{pmatrix}-3\\1\\-2\\4\end{pmatrix}\in V$.
+\item[(b)] The vector
+$w=\begin{pmatrix}1\\-2\\2\\3\end{pmatrix}$ is not in $V$.
+Find $\operatorname{proj}_V(w)$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Before performing any computation, notice a useful
+property of the given basis. Each vector has norm one:
+\[
+\|u_1\|^2=\|u_2\|^2=\|u_3\|^2
+=\frac14(1+1+1+1)=1.
+\]
+Also,
+\begin{align*}
+u_1^Tu_2&=\tfrac14(1-1-1+1)=0,\\
+u_1^Tu_3&=\tfrac14(1-1+1-1)=0,\\
+u_2^Tu_3&=\tfrac14(1+1-1-1)=0.
+\end{align*}
+Therefore $\mathcal B$ is an orthonormal basis, which
+simplifies both parts of the problem.
+
+\textbf{(a)} Suppose $v=c_1u_1+c_2u_2+c_3u_3$.
+Taking the inner product with $u_i$ eliminates all terms
+except the one involving $c_i$, so $c_i=u_i^Tv$.
+Consequently,
+\begin{align*}
+c_1&=\tfrac12(-3+1+2-4)=-2,\\
+c_2&=\tfrac12(-3-1-2-4)=-5,\\
+c_3&=\tfrac12(-3-1+2+4)=1.
+\end{align*}
+Thus,
+\[
+\boxed{[v]_{\mathcal B}=\begin{pmatrix}-2\\-5\\1\end{pmatrix}.}
+\]
+Notice that the coordinate vector belongs to $\R^3$,
+although $v$ itself belongs to $\R^4$.
+
+\textbf{(b)} Since the basis is orthonormal, the projection
+of $w$ onto $V$ is
+\[
+\operatorname{proj}_V(w)
+=(u_1^Tw)u_1+(u_2^Tw)u_2+(u_3^Tw)u_3.
+\]
+The coefficients are
+\begin{align*}
+u_1^Tw&=\tfrac12(1-2-2-3)=-3,\\
+u_2^Tw&=\tfrac12(1+2+2-3)=1,\\
+u_3^Tw&=\tfrac12(1+2-2+3)=2.
+\end{align*}
+Hence,
+\begin{align*}
+\operatorname{proj}_V(w)
+&=-3u_1+u_2+2u_3\\
+&=\frac12\left[
+-3\begin{pmatrix}1\\1\\-1\\-1\end{pmatrix}
++\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}
++2\begin{pmatrix}1\\-1\\-1\\1\end{pmatrix}
+\right]\\
+&=\boxed{\begin{pmatrix}0\\-3\\1\\2\end{pmatrix}}.
+\end{align*}
+
+\textbf{An alternative method.}
+The defining equation of $V$ tells us that every vector
+in $V$ is orthogonal to
+\[
+n=\begin{pmatrix}1\\1\\1\\1\end{pmatrix}.
+\]
+Since $V$ has dimension three, $V^\perp=\operatorname{span}\{n\}$.
+We can therefore subtract the component of $w$ in the
+direction of $n$:
+\[
+\operatorname{proj}_V(w)
+=w-\frac{n^Tw}{n^Tn}n
+=w-\frac44n
+=\begin{pmatrix}0\\-3\\1\\2\end{pmatrix}.
+\]
+This method is particularly efficient when the subspace is
+given by a single homogeneous linear equation.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Consider the linear system
+\[
+\begin{aligned}
+3x+y+2z&=1,\\
+4x+3y+\lambda z&=0,\\
+\lambda x+z&=0.
+\end{aligned}
+\]
+\begin{enumerate}
+\item[(a)] Find the two values of $\lambda$ for which the
+system does not have a unique solution.
+\item[(b)] Solve the system for every other value of $\lambda$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} The coefficient matrix is
+\[
+A=\begin{pmatrix}3&1&2\\4&3&\lambda\\\lambda&0&1\end{pmatrix}.
+\]
+A square linear system has a unique solution precisely
+when its coefficient matrix is invertible. Expanding
+the determinant along the first row,
+\begin{align*}
+\det(A)
+&=3(3)-1(4-\lambda^2)+2(-3\lambda)\\
+&=\lambda^2-6\lambda+5\\
+&=(\lambda-1)(\lambda-5).
+\end{align*}
+Hence the two exceptional values are
+\[
+\boxed{\lambda=1\quad\text{or}\quad\lambda=5.}
+\]
+
+\textbf{(b)} From the third equation,
+\[
+z=-\lambda x.
+\]
+Substituting into the first two equations gives
+\[
+\begin{aligned}
+(3-2\lambda)x+y&=1,\\
+(4-\lambda^2)x+3y&=0.
+\end{aligned}
+\]
+Subtract three times the first equation from the second:
+\[
+(-5+6\lambda-\lambda^2)x=-3.
+\]
+Equivalently,
+\[
+(\lambda-1)(\lambda-5)x=3.
+\]
+Define $D=(\lambda-1)(\lambda-5)$. Since we are
+assuming $\lambda\neq1,5$, we have $D\neq0$, and
+\[
+x=\frac3D,
+\qquad z=-\lambda x=-\frac{3\lambda}{D}.
+\]
+Finally,
+\begin{align*}
+y&=1-(3-2\lambda)x\\
+&=\frac{D-9+6\lambda}{D}
+=\frac{\lambda^2-4}{D}.
+\end{align*}
+The unique solution is
+\[
+\boxed{
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=\frac{1}{(\lambda-1)(\lambda-5)}
+\begin{pmatrix}3\\\lambda^2-4\\-3\lambda\end{pmatrix}.
+}
+\]
+
+\textbf{Remark.} A singular coefficient matrix does not
+automatically imply that a system has no solutions; it
+could have infinitely many solutions instead. In this
+particular problem, however, substitution of $\lambda=1$
+or $\lambda=5$ into $Dx=3$ gives the contradiction $0=3$.
+Thus the system is inconsistent at both exceptional values.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Find the least-squares solution of
+the inconsistent system
+\[
+\begin{aligned}
+x+y&=1,\\
+2x+8y&=-2,\\
+x+5y&=3.
+\end{aligned}
+\]
+Clearly state the normal equations.
+\end{problem}
+\begin{solution}
+Write the system as $Au=b$, where
+\[
+A=\begin{pmatrix}1&1\\2&8\\1&5\end{pmatrix},
+\qquad
+u=\begin{pmatrix}x\\y\end{pmatrix},
+\qquad
+b=\begin{pmatrix}1\\-2\\3\end{pmatrix}.
+\]
+Since the equations cannot all be satisfied simultaneously,
+we look for a vector $\widehat u$ that minimizes
+\[
+\|A u-b\|^2.
+\]
+Geometrically, $A\widehat u$ must be the orthogonal
+projection of $b$ onto the column space of $A$.
+Equivalently, the residual $b-A\widehat u$ is orthogonal
+to every column of $A$. Thus
+\[
+A^T(b-A\widehat u)=0.
+\]
+Rearranging gives the normal equations
+\[
+\boxed{A^TA\widehat u=A^Tb.}
+\]
+For the given matrix,
+\[
+A^TA=
+\begin{pmatrix}
+1+4+1&1+16+5\\
+1+16+5&1+64+25
+\end{pmatrix}
+=\begin{pmatrix}6&22\\22&90\end{pmatrix},
+\]
+and
+\[
+A^Tb
+=\begin{pmatrix}1-4+3\\1-16+15\end{pmatrix}
+=\begin{pmatrix}0\\0\end{pmatrix}.
+\]
+Therefore the normal equations become
+\[
+\begin{pmatrix}6&22\\22&90\end{pmatrix}
+\begin{pmatrix}\widehat x\\\widehat y\end{pmatrix}
+=\begin{pmatrix}0\\0\end{pmatrix}.
+\]
+Since
+\[
+\det(A^TA)=6(90)-22^2=56\neq0,
+\]
+the normal equations have a unique solution:
+\[
+\boxed{\widehat x=0,\qquad\widehat y=0.}
+\]
+
+At first, the answer may look surprising. Why should the
+zero vector be the best solution when the right-hand side
+is nonzero? The reason is that $A^Tb=0$ tells us that $b$
+is already orthogonal to the entire column space of $A$.
+Its orthogonal projection onto that space is therefore zero.
+
+In fact, for any $u\in\R^2$,
+\[
+\|Au-b\|^2=\|Au\|^2+\|b\|^2
+=\|Au\|^2+14,
+\]
+because $(Au)^Tb=u^TA^Tb=0$. The minimum value is $14$,
+attained precisely when $Au=0$, which here requires $u=0$.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Let $V$ be the plane in $\R^4$
+spanned by
+\[
+v_1=\begin{pmatrix}2\\3\\6\\0\end{pmatrix},
+\qquad
+v_2=\begin{pmatrix}7\\4\\12\\6\end{pmatrix}.
+\]
+The reduced QR decomposition of the matrix
+$M=\begin{pmatrix}v_1&v_2\end{pmatrix}$ is given by
+\[
+Q=\frac17\begin{pmatrix}
+2&3\\
+3&-2\\
+6&0\\
+0&6
+\end{pmatrix},
+\qquad
+R=\begin{pmatrix}7&14\\0&7\end{pmatrix}.
+\]
+Let $\mathcal A=(v_1,v_2)$ and let $\mathcal B=(q_1,q_2)$
+be the basis given by the columns of $Q$.
+\begin{enumerate}
+\item[(a)] A vector $w\in V$ has
+$\mathcal A$-coordinate vector $\begin{pmatrix}2\\3\end{pmatrix}$.
+Find its $\mathcal B$-coordinate vector.
+\item[(b)] Find the length of $w$.
+\item[(c)] Find the two-dimensional volume (area) of the
+parallelepiped generated by $v_1$ and $v_2$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} Let us first understand what the QR
+decomposition is telling us. By definition,
+\[
+M=QR,
+\qquad Q^TQ=I_2.
+\]
+The matrix $M$ converts $\mathcal A$-coordinates into
+vectors in $\R^4$, while $Q$ converts $\mathcal B$-coordinates
+into vectors in $\R^4$.
+
+Since $w$ is the same vector regardless of the basis used,
+\[
+w=M[w]_{\mathcal A}=Q[w]_{\mathcal B}.
+\]
+Substituting $M=QR$ gives
+\[
+QR[w]_{\mathcal A}=Q[w]_{\mathcal B}.
+\]
+Multiplying both sides by $Q^T$, and using $Q^TQ=I_2$,
+we obtain the change-of-basis formula
+\[
+[w]_{\mathcal B}=R[w]_{\mathcal A}.
+\]
+Consequently,
+\[
+[w]_{\mathcal B}
+=\begin{pmatrix}7&14\\0&7\end{pmatrix}
+\begin{pmatrix}2\\3\end{pmatrix}
+=\boxed{\begin{pmatrix}56\\21\end{pmatrix}}.
+\]
+
+\textbf{(b)} The columns of $Q$ form an orthonormal
+basis. Thus, if $c=[w]_{\mathcal B}$, then $w=Qc$
+and
+\[
+\|w\|^2=w^Tw=c^TQ^TQc=c^Tc.
+\]
+In other words, the length of a vector is exactly
+the Euclidean length of its coordinate vector relative
+to an orthonormal basis. Hence
+\[
+\boxed{\|w\|=\sqrt{56^2+21^2}=7\sqrt{73}.}
+\]
+This shortcut would not generally be valid if we used
+the original, nonorthonormal basis $\mathcal A$.
+
+\textbf{(c)} Since $v_1,v_2$ generate a parallelogram
+inside a two-dimensional subspace of $\R^4$, we seek
+its area, not a four-dimensional volume.
+
+From the QR decomposition,
+\[
+v_1=7q_1,
+\qquad
+v_2=14q_1+7q_2.
+\]
+The base has length $\|v_1\|=7$. Because $q_2$ is
+orthogonal to $q_1$ and has norm one, the height is
+$\|7q_2\|=7$. Thus,
+\[
+\boxed{\text{Area}=7\cdot7=49.}
+\]
+
+More generally, the area of the parallelogram generated
+by two independent column vectors of $M$ is given by
+the Gram determinant formula
+\[
+\text{Area}=\sqrt{\det(M^TM)}.
+\]
+Since $M=QR$ and $Q^TQ=I_2$, we have
+\[
+M^TM=R^TR.
+\]
+Therefore
+\[
+\sqrt{\det(M^TM)}
+=\sqrt{\det(R)^2}
+=|\det(R)|=49.
+\]
+This explains why the diagonal entries of $R$ provide
+a convenient way to calculate volumes.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Let $U^{2\times2}$ denote the real vector
+space of upper triangular $2\times2$ matrices:
+\[
+U^{2\times2}=
+\left\{\begin{pmatrix}a&b\\0&c\end{pmatrix}:a,b,c\in\R\right\}.
+\]
+Consider the linear transformation
+$T:U^{2\times2}\to U^{2\times2}$ defined by
+\[
+T(M)=M\begin{pmatrix}1&3\\0&2\end{pmatrix}
++\begin{pmatrix}2&1\\0&2\end{pmatrix}M.
+\]
+\begin{enumerate}
+\item[(a)] Find the matrix representation of $T$ relative
+to the ordered basis
+\[
+\mathcal B=\left(
+\begin{pmatrix}1&0\\0&0\end{pmatrix},
+\begin{pmatrix}0&1\\0&0\end{pmatrix},
+\begin{pmatrix}0&0\\0&1\end{pmatrix}
+\right).
+\]
+\item[(b)] Find a basis for the kernel of $T$.
+\item[(c)] Find a basis for the image of $T$.
+\item[(d)] Find the rank of $T$.
+\item[(e)] Find the nullity of $T$.
+\item[(f)] Find the determinant of $T$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Although the elements of $U^{2\times2}$ are matrices,
+they can be treated as vectors. Every matrix
+\[
+M=\begin{pmatrix}a&b\\0&c\end{pmatrix}
+=aE_{11}+bE_{12}+cE_{22}
+\]
+has a unique coordinate vector
+$[M]_{\mathcal B}=(a,b,c)^T$.
+Consequently $U^{2\times2}$ is a three-dimensional
+vector space, and $T$ is represented by a $3\times3$
+matrix, not a $2\times2$ matrix.
+
+\textbf{(a)} For an arbitrary $M$, we have
+\begin{align*}
+T(M)
+&=\begin{pmatrix}a&b\\0&c\end{pmatrix}
+\begin{pmatrix}1&3\\0&2\end{pmatrix}
++\begin{pmatrix}2&1\\0&2\end{pmatrix}
+\begin{pmatrix}a&b\\0&c\end{pmatrix}\\
+&=\begin{pmatrix}a&3a+2b\\0&2c\end{pmatrix}
++\begin{pmatrix}2a&2b+c\\0&2c\end{pmatrix}\\
+&=\begin{pmatrix}3a&3a+4b+c\\0&4c\end{pmatrix}.
+\end{align*}
+Hence
+\[
+[T(M)]_{\mathcal B}
+=\begin{pmatrix}3a\\3a+4b+c\\4c\end{pmatrix}
+=\begin{pmatrix}3&0&0\\3&4&1\\0&0&4\end{pmatrix}
+\begin{pmatrix}a\\b\\c\end{pmatrix}.
+\]
+The desired matrix representation is therefore
+\[
+\boxed{[T]_{\mathcal B}
+=\begin{pmatrix}3&0&0\\3&4&1\\0&0&4\end{pmatrix}.}
+\]
+Notice that its columns are precisely the coordinate
+vectors of $T(E_{11}),T(E_{12}),T(E_{22})$.
+
+\textbf{(b)} For a matrix $M$ to belong to the kernel,
+we must have $T(M)=0$. Equating the entries of $T(M)$ to zero,
+\[
+3a=0,\qquad 3a+4b+c=0,\qquad 4c=0.
+\]
+It follows that $a=c=0$ and then $b=0$. Thus,
+\[
+\ker(T)=\{0_{2\times2}\}.
+\]
+The basis for this zero-dimensional space is the empty
+set, so
+\[
+\boxed{\text{Basis of }\ker(T):\ \varnothing.}
+\]
+Remember that the zero vector cannot be a member of
+a basis.
+
+\textbf{(c)} The image of $T$ is spanned by the images
+of the three original basis vectors:
+\[
+T(E_{11})=\begin{pmatrix}3&3\\0&0\end{pmatrix},
+\quad
+T(E_{12})=\begin{pmatrix}0&4\\0&0\end{pmatrix},
+\quad
+T(E_{22})=\begin{pmatrix}0&1\\0&4\end{pmatrix}.
+\]
+Because the kernel is trivial and the domain has
+dimension three, rank--nullity tells us that the image
+also has dimension three. Hence the three displayed
+matrices are independent and form a basis:
+\[
+\boxed{
+\left\{
+\begin{pmatrix}3&3\\0&0\end{pmatrix},
+\begin{pmatrix}0&4\\0&0\end{pmatrix},
+\begin{pmatrix}0&1\\0&4\end{pmatrix}
+\right\}.
+}
+\]
+In fact, $\operatorname{im}(T)=U^{2\times2}$, so the standard
+basis $\mathcal B$ is another valid answer.
+
+\textbf{(d)} The dimension of the image is three, so
+\[
+\boxed{\rank(T)=3.}
+\]
+
+\textbf{(e)} The kernel contains only the zero matrix, so
+\[
+\boxed{\operatorname{nullity}(T)=0.}
+\]
+Indeed, $3+0=\dim(U^{2\times2})$, in agreement with the
+rank--nullity theorem.
+
+\textbf{(f)} The determinant of the linear transformation
+is the determinant of its matrix representation, using
+the same ordered basis in the domain and codomain.
+Expanding along the first row,
+\[
+\det(T)=3\begin{vmatrix}4&1\\0&4\end{vmatrix}
+=\boxed{48}.
+\]
+This number is nonzero, which also confirms that $T$
+is an invertible linear transformation.
+\end{solution}
+
+\begin{problem}
+\textit{(20 points)} Determine whether each of the following
+statements is true or false. Each item was worth two
+points on the original examination.
+\begin{enumerate}
+\item[(a)] If $A$ and $B$ are similar matrices, then they
+have the same rank.
+
+\item[(b)] The vector space $P_4$ of real polynomials of
+degree at most four has a basis consisting entirely of
+polynomials of degree exactly four.
+
+\item[(c)] A linear map $T:V\to W$ between finite-dimensional
+vector spaces is an isomorphism if and only if its matrix
+representation, relative to some choice of bases, is
+invertible.
+
+\item[(d)] If $T:V\to V$ is a linear transformation, then
+$\ker(T)\cap\operatorname{im}(T)=\{0\}$.
+
+\item[(e)] If $V$ is a three-dimensional subspace of
+$\R^5$, then $V^\perp$ is a plane.
+
+\item[(f)] If $T:\R^n\to\R^n$ preserves the angle between
+every pair of nonzero vectors, then $T$ is an orthogonal
+transformation.
+
+\item[(g)] If a matrix has orthonormal rows, then it also
+has orthonormal columns.
+
+\item[(h)] If $A,B\in\R^{n\times n}$, $\det(A)=7$, and
+$\det(B)=3$, then $\det(AB)=21$.
+
+\item[(i)] If $A$ is invertible, then $A^T$ is also
+invertible.
+
+\item[(j)] If $A,B\in\R^{n\times n}$, $\det(A)=7$, and
+$\det(B)=3$, then $\det(A+B)=10$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) True.} Since $A$ and $B$ are similar, there is
+an invertible matrix $P$ such that $B=P^{-1}AP$.
+Multiplication on either side by an invertible matrix
+preserves rank. Therefore,
+\[
+\rank(B)=\rank(P^{-1}AP)=\rank(A).
+\]
+
+\textbf{(b) True.} Consider
+\[
+\mathcal B=\{x^4,\ x^4+1,\ x^4+x,\ x^4+x^2,\ x^4+x^3\}.
+\]
+Every polynomial in this collection has degree exactly
+four. By subtracting the first polynomial from each of
+the other four, we obtain $1,x,x^2,x^3$.
+Thus the span of $\mathcal B$ contains the usual standard
+basis $\{1,x,x^2,x^3,x^4\}$ of $P_4$.
+The five polynomials span the five-dimensional space,
+so they form a basis.
+
+\textbf{(c) True.} A coordinate map associated with a
+basis is an isomorphism. Thus replacing vectors by their
+coordinate vectors preserves injectivity and surjectivity.
+
+If $T$ is an isomorphism, the domain and codomain have
+the same dimension and $T^{-1}$ exists. Its matrix
+representation is the inverse of the matrix representing
+$T$ (with domain and codomain bases interchanged).
+Conversely, an invertible matrix representation defines
+a bijection between coordinate vectors, so the original
+linear transformation is also bijective.
+
+\textbf{(d) False.} Consider the linear transformation
+$T:\R^2\to\R^2$ defined by
+\[
+T(x,y)=(y,0),
+\qquad
+[T]=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+We have
+\[
+\ker(T)=\operatorname{span}\left\{\begin{pmatrix}1\\0\end{pmatrix}\right\},
+\qquad
+\operatorname{im}(T)=\operatorname{span}\left\{\begin{pmatrix}1\\0\end{pmatrix}\right\}.
+\]
+Here the kernel and image are exactly the same nonzero
+subspace. The rank--nullity theorem relates their
+dimensions, but does not imply that their intersection
+is trivial.
+
+\textbf{(e) True.} For any subspace $V$ of $\R^n$,
+\[
+\dim(V)+\dim(V^\perp)=n.
+\]
+Therefore $\dim(V^\perp)=5-3=2$, so $V^\perp$ is a
+plane through the origin in $\R^5$.
+
+\textbf{(f) False.} Preserving angles is not the same as
+preserving lengths. For example, define $T(v)=2v$.
+For nonzero vectors $v,w$,
+\[
+\frac{T(v)^TT(w)}{\|T(v)\|\,\|T(w)\|}
+=\frac{4v^Tw}{(2\|v\|)(2\|w\|)}
+=\frac{v^Tw}{\|v\|\,\|w\|}.
+\]
+The cosine of the angle is unchanged, so the angle
+itself is unchanged. However, the matrix of $T$ is
+$2I$, and
+\[
+(2I)^T(2I)=4I\neq I.
+\]
+Consequently $T$ is not an orthogonal transformation.
+
+\textbf{(g) False in general.} Consider the rectangular
+matrix
+\[
+A=\begin{pmatrix}1&0\end{pmatrix}.
+\]
+Its only row has norm one, so its rows are orthonormal.
+But its second column is zero, and therefore its columns
+are not orthonormal.
+
+If the statement had specified a \emph{square} matrix,
+it would have been true. Indeed, $AA^T=I$ for a square
+matrix implies $A^{-1}=A^T$, and hence $A^TA=I$.
+For rectangular matrices, these two conditions are
+not equivalent.
+
+\textbf{(h) True.} The determinant is multiplicative:
+\[
+\det(AB)=\det(A)\det(B)=7\cdot3=21.
+\]
+
+\textbf{(i) True.} Transposing $AA^{-1}=I$ and
+$A^{-1}A=I$ gives
+\[
+(A^{-1})^TA^T=I,
+\qquad
+A^T(A^{-1})^T=I.
+\]
+Thus $A^T$ is invertible, with
+\[
+\boxed{(A^T)^{-1}=(A^{-1})^T.}
+\]
+
+\textbf{(j) False.} Unlike multiplication, determinants
+do not generally respect addition. For example, take
+\[
+A=\begin{pmatrix}7&0\\0&1\end{pmatrix},
+\qquad
+B=\begin{pmatrix}3&0\\0&1\end{pmatrix}.
+\]
+Then $\det(A)=7$ and $\det(B)=3$, but
+\[
+\det(A+B)
+=\det\begin{pmatrix}10&0\\0&2\end{pmatrix}
+=20\neq10.
+\]
+\end{solution}

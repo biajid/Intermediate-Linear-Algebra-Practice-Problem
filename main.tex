@@ -1,0 +1,116 @@
+\documentclass[12pt,oneside]{book}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{listings}
+
+% Paragraph formatting
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Line spacing
+\setstretch{1.15}
+\pagestyle{plain}
+
+% Chapter formatting
+\titleformat{\chapter}[display]
+    {\normalfont\huge\bfseries\centering}
+    {\chaptername\ \thechapter}
+    {20pt}
+    {\Huge}
+
+% Hyperlink formatting
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\allowdisplaybreaks
+
+% Mathematical commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\adj}{adj}
+
+\RequirePackage{fix-cm}
+\usepackage{tikz}
+
+% Problem environment
+\newtheoremstyle{problemstyle}
+    {12pt}
+    {6pt}
+    {\normalfont}
+    {}
+    {\bfseries}
+    {.}
+    {.5em}
+    {}
+
+\theoremstyle{problemstyle}
+\newtheorem{problem}{Problem}[section]
+
+% Solution environment
+\newenvironment{solution}
+    {\par\noindent\textit{Solution.}\ \ignorespaces}
+    {\hfill\(\square\)\par\medskip}
+
+\begin{document}
+
+\input{cover}
+
+% Front matter
+\frontmatter
+
+% Table of contents
+\renewcommand{\contentsname}{Table of Contents}
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\include{introduction}
+% Main body of the book
+\mainmatter
+
+
+\include{chapter0}
+\include{chapter1}
+\include{chapter2}
+\include{chapter3}
+\include{chapter4}
+\include{chapter5}
+\include{chapter6}
+\include{chapter7}
+\include{chapter8}
+\include{chapter9}
+\include{chapter10}
+\include{chapter11}
+\include{chapter12}
+\include{chapter13}
+\include{chapter14}
+\include{chapter15}
+\include{chapter16}
+\include{chapter17}
+\include{chapter18}
+\include{chapter19}
+\include{chapter20}
+\include{chapter21}
+\include{chapter22}
+\include{chapter23}
+\include{chapter24}
+\include{chapter25}
+\include{chapter26}
+\include{chapter27}
+% Add future chapters here.
+
+% Appendices
+\appendix
+\renewcommand{\chaptername}{\appendixname}
+\include{appendix}
+\input{backcover}
+
+\end{document}

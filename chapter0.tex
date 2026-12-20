@@ -1,0 +1,1046 @@
+% Include before chapter1.tex in the main book.
+\setcounter{chapter}{-1}
+\chapter{Generating Customized Linear Algebra Problems for Practice}
+\label{chap:problem-generation}
+
+\section{The Inverse-Design Philosophy}
+
+When mastering a new algorithm in linear algebra—such as the Gram--Schmidt process or Gaussian elimination—randomly chosen integer entries frequently produce unwieldy fractions and nested radicals. While real-world computations rarely yield clean numbers, practice examples should isolate the underlying mathematical concepts from tedious arithmetic.
+
+Rather than choosing a matrix at random and hoping the solution is tractable, we reverse the process: \emph{prescribe the solution first, and construct a matrix that yields it.} For instance, to design a linear system with exact solution
+\[
+x = \begin{pmatrix} 1 \\ 2 \\ -1 \end{pmatrix},
+\]
+we select an invertible integer matrix $A$ and compute $b = Ax$. Setting aside $x$, we obtain a system $Ax = b$ guaranteed to have a clean, known solution.
+
+This chapter is inspired by John D.\ Steele's paper \emph{Setting Linear Algebra Problems} (School of Mathematics, University of New South Wales) and its companion Maple package \texttt{MakeMatrix} (2003). Here, we adopt a student-oriented perspective, supply explicit proofs for each construction, and implement the algorithms in MATLAB. Several constructions are simplified or replaced with alternatives; this is not a line-by-line port of the original Maple code.
+
+\section{Vectors with Integer Euclidean Norms}
+
+Throughout this chapter, we use the Euclidean norm
+\[
+\|v\|_2 = \sqrt{v_1^2 + \cdots + v_n^2}.
+\]
+An integer vector generally has an irrational norm; for example, $\|(1,2)^T\|_2 = \sqrt{5}$. To construct integer vectors whose norms are themselves integers, we rely on classical Diophantine identities.
+
+In $\R^2$, let $u > v$ be positive integers and define
+\[
+a = u^2 - v^2, \qquad b = 2uv, \qquad c = u^2 + v^2.
+\]
+By direct expansion,
+\[
+a^2 + b^2 = (u^2 - v^2)^2 + 4u^2v^2 = (u^2 + v^2)^2 = c^2.
+\]
+Thus $w = (a,b)^T$ satisfies $\|w\|_2 = c$. Permuting entries, changing signs, or scaling by any integer preserves this property.
+
+In $\R^3$, we draw from small Pythagorean quadruples:
+\[
+1^2 + 2^2 + 2^2 = 3^2, \qquad 2^2 + 3^2 + 6^2 = 7^2, \qquad 1^2 + 4^2 + 8^2 = 9^2.
+\]
+In $\R^4$, the vector $(1,1,1,1)^T$ has norm $2$; for $n > 4$, we embed these four entries among zeros in $\R^n$. (Lagrange's four-square theorem guarantees far more general representations, though these elementary families suffice for our generator.)
+
+\begin{problem}
+Construct a vector in $\R^2$ with nonzero integer coordinates and integer Euclidean norm, and normalize it.
+\end{problem}
+\begin{solution}
+Setting $u = 2$ and $v = 1$ yields
+\[
+w = \begin{pmatrix} 3 \\ 4 \end{pmatrix}, \qquad \|w\|_2 = 5, \qquad q = \frac{1}{5}\begin{pmatrix} 3 \\ 4 \end{pmatrix}.
+\]
+The unit vector $q$ has rational entries and satisfies $q^T q = 1$.
+\end{solution}
+
+\begin{verbatim}
+[v,M] = MakeMatrix.normvec(3);
+q = v/M;
+disp(v); disp(M); disp(q)
+\end{verbatim}
+Here \texttt{M} returns the exact integer norm $\|v\|_2$.
+
+\section{Matrices with a Prescribed Determinant}
+
+Two elementary properties of determinants allow us to build matrices with arbitrary prescribed determinant $d$:
+\[
+\det(LU) = \det(L)\det(U), \qquad \det(T) = \prod_{i=1}^n t_{ii} \quad (\text{$T$ triangular}).
+\]
+Choose a unit lower triangular integer matrix $L$ (with all diagonal entries equal to $1$) and an upper triangular integer matrix $U$ whose diagonal entries are all $1$ except for a single entry equal to $d$. With small integer off-diagonal entries, the product
+\[
+A = LU
+\]
+is generally dense and satisfies $\det(A) = 1 \cdot d = d$.
+
+Setting $d = 0$ produces a singular matrix, while setting $d = \pm 1$ produces a \emph{unimodular matrix}: a square integer matrix $A$ with $\det(A) = \pm 1$.
+
+Unimodular matrices play a central role in this chapter because their inverses also have integer entries. Indeed, recall the adjugate formula
+\[
+A^{-1} = \frac{1}{\det(A)} \adj(A),
+\]
+where $\adj(A)$ is the transpose of the cofactor matrix with entries $C_{ij} = (-1)^{i+j}\det(A_{ij})$. Since $A$ is an integer matrix, each minor $\det(A_{ij})$ is computed using only integer additions, subtractions, and multiplications, so $\adj(A)$ is an integer matrix. Because $\det(A) = \pm 1$, we have
+\[
+A^{-1} = \pm \adj(A),
+\]
+which consists entirely of integers.
+
+\begin{problem}
+Construct a $3\times 3$ nontriangular integer matrix with determinant $-2$.
+\end{problem}
+\begin{solution}
+Select
+\[
+L = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ -1 & 2 & 1 \end{pmatrix},
+\qquad
+U = \begin{pmatrix} 1 & 2 & -1 \\ 0 & -2 & 1 \\ 0 & 0 & 1 \end{pmatrix}.
+\]
+Their product is
+\[
+A = LU = \begin{pmatrix} 1 & 2 & -1 \\ 1 & 0 & 0 \\ -1 & -6 & 4 \end{pmatrix},
+\]
+which has $\det(A) = \det(L)\det(U) = 1 \cdot (-2) = -2$ by construction.
+\end{solution}
+
+\begin{verbatim}
+[A,L,U] = MakeMatrix.detmat(3,-2);
+det(A)                       % numerical check
+\end{verbatim}
+
+\section{Rank, Null Spaces, and Linear Systems}
+
+\subsection{Prescribing the Rank and Null Space}
+
+To construct an $m \times n$ integer matrix of exact rank $r$ ($0 \leq r \leq \min(m,n)$), we begin with the canonical block matrix
+\[
+N = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix} \in \R^{m \times n}.
+\]
+Clearly $\rank(N) = r$, and its null space is spanned by the last $n - r$ standard basis vectors:
+\[
+\ker(N) = \operatorname{span}\{e_{r+1}, e_{r+2}, \ldots, e_n\}.
+\]
+(If $r = n$, then $\ker(N) = \{0\}$.)
+
+To disguise $N$ without altering its rank, choose unimodular integer matrices $L \in \R^{m \times m}$ and $R \in \R^{n \times n}$ and set
+\[
+A = LNR.
+\]
+Multiplication on the left by an invertible matrix preserves linear independence among columns, so $\rank(LN) = \rank(N)$. Multiplication on the right by an invertible matrix preserves the column space, since $\operatorname{Col}(NR) \subseteq \operatorname{Col}(N)$ and $N = (NR)R^{-1}$ gives $\operatorname{Col}(N) \subseteq \operatorname{Col}(NR)$. Hence
+\[
+\rank(A) = \rank(LNR) = \rank(N) = r.
+\]
+Because $L$ and $R$ are unimodular, both $A$ and the inverses $L^{-1}, R^{-1}$ have integer entries.
+
+Moreover, we obtain an exact integer basis for $\ker(A)$ directly from $R^{-1}$. Since $L$ is invertible,
+\[
+Ax = 0 \iff LNRx = 0 \iff NRx = 0.
+\]
+Setting $y = Rx$, we have $y \in \ker(N) = \operatorname{span}\{e_{r+1}, \ldots, e_n\}$. Thus
+\[
+x = R^{-1}y \in \operatorname{span}\{R^{-1}e_{r+1}, \ldots, R^{-1}e_n\}.
+\]
+Since $R^{-1}$ is invertible, it maps the linearly independent vectors $e_{r+1}, \ldots, e_n$ to linearly independent vectors. Therefore,
+\[
+\ker(A) = \operatorname{span}\{R^{-1}e_{r+1}, \ldots, R^{-1}e_n\},
+\]
+meaning that the last $n - r$ columns of $R^{-1}$ form an integer basis for $\ker(A)$.
+
+\begin{problem}
+Construct a $3 \times 4$ integer matrix of rank $2$ together with an integer basis for its null space.
+\end{problem}
+\begin{solution}
+Take
+\[
+N = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{pmatrix}, \quad
+L = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 1 & -1 & 1 \end{pmatrix}, \quad
+R = \begin{pmatrix} 1 & 0 & 1 & 2 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}.
+\]
+Both $L$ and $R$ are unit triangular, hence unimodular. Computing the product gives
+\[
+A = LNR = \begin{pmatrix} 1 & 0 & 1 & 2 \\ 1 & 1 & 0 & 3 \\ 1 & -1 & 2 & 1 \end{pmatrix},
+\]
+which satisfies $\rank(A) = 2$. Inverting $R$ yields
+\[
+R^{-1} = \begin{pmatrix} 1 & 0 & -1 & -2 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}.
+\]
+Extracting the last $n - r = 2$ columns of $R^{-1}$ gives the basis matrix
+\[
+Z = \begin{pmatrix} -1 & -2 \\ 1 & -1 \\ 1 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+Direct multiplication confirms $AZ = 0$, and the columns of $Z$ are linearly independent, so $\ker(A) = \operatorname{Col}(Z)$.
+\end{solution}
+
+In MATLAB, we avoid forming $R^{-1}$ explicitly by using the backslash operator to solve $RZ = \begin{pmatrix} e_3 & e_4 \end{pmatrix}$:
+\begin{verbatim}
+L = [1 0 0;
+     1 1 0;
+     1 -1 1];
+
+N = [1 0 0 0;
+     0 1 0 0;
+     0 0 0 0];
+
+R = [1 0 1 2;
+     0 1 -1 1;
+     0 0 1 0;
+     0 0 0 1];
+
+A = L*N*R;
+
+E = eye(4);
+Z = R\E(:,3:4);
+
+rank(A)
+rank(Z)
+A*Z
+\end{verbatim}
+More generally, \texttt{MakeMatrix.rankmat} automates this construction:
+\begin{verbatim}
+[A,Z] = MakeMatrix.rankmat(4,5,3);
+
+disp(A)
+rank(A)
+rank(Z)
+A*Z
+\end{verbatim}
+Here $A$ is a $4 \times 5$ integer matrix of rank $3$, and $Z$ is a $5 \times 2$ integer matrix whose columns form a basis for $\ker(A)$.
+
+\subsection{Prescribing the Null Space Directly}
+
+Suppose instead that we want $\ker(A)$ to equal a given subspace $K = \operatorname{Col}(B)$. Because $Ax = 0$ requires every row of $A$ to be orthogonal to $x$, we must have $\operatorname{row}(A) = K^\perp$.
+
+We therefore compute a basis $w_1, \ldots, w_s$ for $\ker(B^T)$ and place these vectors as the rows of $A$. This guarantees not only $AB = 0$, but also
+\[
+\operatorname{row}(A) = K^\perp \implies \ker(A) = (K^\perp)^\perp = K.
+\]
+Optionally, we may append integer linear combinations of these rows and multiply on the left by a unimodular matrix to disguise the construction without changing the row space.
+
+\begin{problem}
+Construct a matrix whose null space is $\operatorname{span}\{(1,2,-1)^T\}$.
+\end{problem}
+\begin{solution}
+Any row $(a,b,c)$ must satisfy $a + 2b - c = 0$. Choosing two linearly independent solutions, $(-2,1,0)$ and $(1,0,1)$, gives
+\[
+A = \begin{pmatrix} -2 & 1 & 0 \\ 1 & 0 & 1 \end{pmatrix}.
+\]
+Then $\rank(A) = 2$, so by the rank--nullity theorem $\dim(\ker(A)) = 1$, ensuring $\ker(A) = \operatorname{span}\{(1,2,-1)^T\}$.
+\end{solution}
+
+\begin{verbatim}
+B = [1;2;-1];
+A = MakeMatrix.kernelmat(B,3);
+Z = MakeMatrix.integerNull(A);
+\end{verbatim}
+Here \texttt{integerNull} computes the reduced row echelon form, assigns unit values to the free variables, and clears denominators in each resulting basis vector.
+
+\subsection{Consistent and Inconsistent Systems}
+
+Given $A = LNR$ and its null-space basis matrix $Z$, choose any integer vector $x_*$ and set $b = Ax_*$. The system $Ax = b$ is then consistent by construction, with general solution
+\[
+x = x_* + Zc.
+\]
+If $r = n$, then $Z$ is empty and $x_*$ is the unique solution.
+
+To construct an \emph{inconsistent} system when $r < m$, note that $\operatorname{Col}(A)$ is spanned by the first $r$ columns of $L$. Thus $Le_{r+1} \notin \operatorname{Col}(A)$. Setting
+\[
+b = Ax_* + Le_{r+1}
+\]
+ensures that $Ax = b$ has no solution, since $A(x - x_*) = Le_{r+1}$ is impossible.
+
+\begin{verbatim}
+[A,b,x,Z] = MakeMatrix.linsys(3,3,2,true);
+rref([A,b])
+
+[A,b] = MakeMatrix.linsys(3,3,2,false);
+rref([A,b])
+\end{verbatim}
+
+\section{Arithmetic Tools: Primitive Vectors and Congruences}
+
+To control the size of rational and integer entries in subsequent constructions, we introduce two elementary tools.
+
+First, any nonzero rational vector $v \in \mathbb{Q}^n$ can be factored as $v = g p$, where $g > 0$ is rational and $p \in \mathbb{Z}^n$ is \emph{primitive} (the greatest common divisor of its entries is $1$). This is achieved by multiplying $v$ by the least common multiple of its denominators and then dividing by the greatest common divisor of the resulting integers. Rescaling in this manner preserves the direction of $v$ while minimizing integer entry magnitudes.
+
+\begin{verbatim}
+[g,p] = MakeMatrix.vectorcontent([1/2;3/4;-1/4]);
+B = MakeMatrix.rowprimitive([1/2 3/4; 2 4]);
+\end{verbatim}
+For small rational entries stored in floating point, MATLAB's \texttt{rat} recovers exact numerators and denominators.
+
+Second, modular arithmetic characterizes when a rational vector $Pw/d$ is in fact integral: for an integer matrix $P$ and positive integer $d$,
+\[
+\frac{1}{d}Pw \in \mathbb{Z}^n \iff Pw \equiv 0 \pmod{d}.
+\]
+Unlike linear algebra over $\R$, care must be taken when solving congruences modulo a composite integer $m$. An integer $a$ possesses a multiplicative inverse modulo $m$ if and only if $\gcd(a,m) = 1$. When $m$ is prime, $\mathbb{Z}/m\mathbb{Z}$ is a field and standard cancellation applies; when $m$ is composite, zero divisors exist and naive cancellation can lose valid solutions.
+
+\begin{problem}
+Find all distinct solutions modulo $6$ to the congruence $2x \equiv 0 \pmod{6}$.
+\end{problem}
+\begin{solution}
+The congruence requires $6 \mid 2x$, so $2x = 6k$ for some $k \in \mathbb{Z}$, or equivalently $x = 3k$. Among the six residue classes $\{0,1,2,3,4,5\}$, the exact solutions are
+\[
+x \equiv 0 \quad \text{or} \quad x \equiv 3 \pmod{6}.
+\]
+Note that $2$ cannot be canceled directly because $\gcd(2,6) = 2 \neq 1$, so $2$ has no multiplicative inverse modulo $6$.
+\end{solution}
+
+\begin{verbatim}
+x = 0:5;
+r = mod(2*x,6);
+
+solutions = x(r == 0)
+\end{verbatim}
+The same check is packaged in \texttt{MakeMatrix.modkernel}:
+\begin{verbatim}
+A = 2;
+Z = MakeMatrix.modkernel(A,6);
+\end{verbatim}
+
+For a matrix congruence $Ax \equiv 0 \pmod{q}$ with $A \in \mathbb{Z}^{m \times n}$, the solution set in $(\mathbb{Z}/q\mathbb{Z})^n$ is no longer necessarily a vector space when $q$ is composite. For instance, for $A = \begin{pmatrix} 2 & 0 \end{pmatrix}$ and $q = 6$, the equation $2x_1 \equiv 0 \pmod{6}$ allows $x_1 \in \{0,3\}$ while $x_2 \in \{0,1,2,3,4,5\}$ is arbitrary, yielding $2 \cdot 6 = 12$ distinct solutions.
+
+\begin{verbatim}
+A = [2 0];
+Z = MakeMatrix.modkernel(A,6);
+
+size(Z)
+mod(A*Z,6)
+\end{verbatim}
+Unlike a null-space basis over $\R$, \texttt{modkernel} returns \emph{every} solution vector as a column of $Z$ by exhaustive search over all $q^n$ residues. Because the cost grows exponentially with $n$, this routine is intended only for small practice problems.
+
+\section{The Leontief Input--Output Model}
+
+\subsection{Formulation of the Model}
+
+Developed by Wassily Leontief, the input--output model describes the interdependence among $n$ industries in an economy. Each industry's output $x_i$ must meet both \emph{internal demand} (inputs consumed by the industries themselves during production) and \emph{external demand} $d_i$ (final consumption outside the system).
+
+Let $a_{ij} \geq 0$ denote the amount of industry $i$'s output required to produce one unit of industry $j$'s output. The matrix $A = (a_{ij})$ is called the \emph{technical coefficient matrix} (or \emph{input--output matrix}). The total internal demand is $Ax$, so the production balance equation reads
+\[
+x = Ax + d \iff (I - A)x = d.
+\]
+If $I - A$ is invertible, the required production vector is $x = (I - A)^{-1}d$.
+
+\begin{problem}
+Consider a two-industry economy (steel and electricity) with technical coefficient matrix
+\[
+A = \frac{1}{5}\begin{pmatrix} 1 & 2 \\ 1 & 1 \end{pmatrix}
+\]
+and external demand $d = \begin{pmatrix} 2 \\ 3 \end{pmatrix}$. Find the required total production vector $x$.
+\end{problem}
+\begin{solution}
+We compute
+\[
+I - A = \frac{1}{5}\begin{pmatrix} 4 & -2 \\ -1 & 4 \end{pmatrix}.
+\]
+Multiplying $(I - A)x = d$ by $5$ gives
+\[
+\begin{pmatrix} 4 & -2 \\ -1 & 4 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} 10 \\ 15 \end{pmatrix},
+\]
+whose unique solution is $x = \begin{pmatrix} 5 \\ 5 \end{pmatrix}$. Indeed, internal consumption is $Ax = \begin{pmatrix} 3 \\ 2 \end{pmatrix}$, and $\begin{pmatrix} 5 \\ 5 \end{pmatrix} = \begin{pmatrix} 3 \\ 2 \end{pmatrix} + \begin{pmatrix} 2 \\ 3 \end{pmatrix}$.
+\end{solution}
+
+\subsection{Productivity and the Neumann Series}
+
+An arbitrary nonnegative matrix $A$ need not yield a viable economy. For example, if $n = 1$ and $A = (1)$, then $x = x + d$ permits only $d = 0$; if $A = (2)$, then $x = -d < 0$ for any positive demand. An economy is called \emph{productive} if $(I - A)^{-1}$ exists and is entrywise nonnegative, so that every $d \geq 0$ yields a nonnegative production vector $x \geq 0$.
+
+A convenient sufficient condition for productivity is
+\[
+\|A\|_\infty = \max_{1 \leq i \leq n} \sum_{j=1}^n a_{ij} < 1,
+\]
+that is, every row sum of $A$ is strictly less than $1$. Because the spectral radius satisfies $\rho(A) \leq \|A\|_\infty$, this implies $\rho(A) < 1$. Consequently, $A^k \to 0$ as $k \to \infty$, and the Neumann series converges:
+\[
+(I - A)^{-1} = I + A + A^2 + A^3 + \cdots.
+\]
+Since $A \geq 0$, every term in the series is nonnegative, so $(I - A)^{-1} \geq 0$. Economically, $x = d + Ad + A^2d + \cdots$ sums the direct external demand $d$, the first-round internal demand $Ad$ required to produce $d$, the second-round demand $A^2d$, and all subsequent indirect requirements.
+
+More generally, for a nonnegative matrix $A$, the exact characterization of productivity is
+\[
+\rho(A) < 1 \iff \text{there exists } v > 0 \text{ such that } Av < v.
+\]
+Indeed, if $Av < v$ with $v > 0$, then $B = D^{-1}AD$ with $D = \operatorname{diag}(v_1, \ldots, v_n)$ is similar to $A$ and has row sums $(Av)_i / v_i < 1$, giving $\rho(A) = \rho(B) \leq \|B\|_\infty < 1$. Conversely, if $\rho(A) < 1$, then $v = (I - A)^{-1}\mathbf{1} = \sum_{k=0}^\infty A^k\mathbf{1} \geq \mathbf{1} > 0$ satisfies $Av = v - \mathbf{1} < v$.
+
+\subsection{Generating Productive Leontief Problems}
+
+To generate a productive problem with rational $A$ and strictly positive integer vectors $x$ and $d$:
+\begin{enumerate}
+    \item Choose a nonnegative integer matrix $C \in \mathbb{Z}^{n \times n}$ and a positive integer vector $k \in \mathbb{Z}^n$.
+    \item Choose an integer $q$ satisfying
+    \[
+    q > \max\left\{ \max_{1 \leq i \leq n} \sum_{j=1}^n c_{ij}, \;\; \max_{1 \leq i \leq n} \frac{(Ck)_i}{k_i} \right\}.
+    \]
+    \item Set
+    \[
+    A = \frac{C}{q}, \qquad x = qk, \qquad d = qk - Ck.
+    \]
+\end{enumerate}
+The first lower bound on $q$ guarantees $\|A\|_\infty < 1$ (productivity). Since $Ax = Ck \in \mathbb{Z}^n$, the vector $d = x - Ax = qk - Ck$ is integral, and the second lower bound ensures $d_i = qk_i - (Ck)_i > 0$ for all $i$.
+
+\begin{problem}
+Generate and verify a two-industry Leontief problem from $C = \begin{pmatrix} 1 & 2 \\ 1 & 1 \end{pmatrix}$ and $k = \begin{pmatrix} 1 \\ 2 \end{pmatrix}$.
+\end{problem}
+\begin{solution}
+The maximum row sum of $C$ is $3$, and $Ck = \begin{pmatrix} 5 \\ 3 \end{pmatrix}$, so $\max_i (Ck)_i / k_i = \max\{5/1, 3/2\} = 5$. Thus we need $q > \max\{3,5\} = 5$. Choosing $q = 6$ gives
+\[
+A = \frac{1}{6}\begin{pmatrix} 1 & 2 \\ 1 & 1 \end{pmatrix}, \qquad
+x = 6\begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 6 \\ 12 \end{pmatrix}, \qquad
+d = \begin{pmatrix} 6 \\ 12 \end{pmatrix} - \begin{pmatrix} 5 \\ 3 \end{pmatrix} = \begin{pmatrix} 1 \\ 9 \end{pmatrix}.
+\]
+One checks directly that $(I - A)x = d$.
+\end{solution}
+
+\begin{verbatim}
+C = [1 2;
+     1 1];
+
+k = [1;2];
+
+% First condition: productivity
+q1 = max(sum(C,2));
+
+% Second condition: positive external demand
+q2 = max((C*k)./k);
+
+% Choose q strictly greater than both quantities
+q = floor(max(q1,q2)) + 1;
+
+% Construct the economy
+A = C/q;
+x = q*k;
+d = x - C*k;
+
+% Solve the generated Leontief problem
+x_computed = (eye(size(A,1))-A)\d;
+
+disp(A)
+disp(d)
+disp(x)
+disp(x_computed)
+\end{verbatim}
+The generator packages these steps into \texttt{MakeMatrix.leontief}:
+\begin{verbatim}
+[A,d,x] = MakeMatrix.leontief(3);
+
+x_computed = (eye(3)-A)\d;
+\end{verbatim}
+\begin{verbatim}
+[A,d,x] = MakeMatrix.leontief(5);
+\end{verbatim}
+
+\section{Orthogonal Matrices with Rational Entries}
+
+A real square matrix $Q$ is \emph{orthogonal} if $Q^T Q = I$. Constructing orthogonal matrices via Gram--Schmidt generally introduces square roots; below we examine three constructions that remain strictly within $\mathbb{Q}$ or $\mathbb{Z}$.
+
+\subsection{The Cayley Transform}
+
+Let $S \in \R^{n \times n}$ be skew-symmetric ($S^T = -S$). For any $x \in \R^n$, the scalar $x^T S x$ equals its own transpose, so
+\[
+x^T S x = (x^T S x)^T = x^T S^T x = -x^T S x \implies x^T S x = 0.
+\]
+Thus $Sx \perp x$ for all $x \in \R^n$. In particular, if $(I - S)x = 0$, then $Sx = x$, so $\|x\|_2^2 = x^T x = x^T S x = 0$, forcing $x = 0$. Therefore $I - S$ is invertible. Applying the same argument to $-S$ shows that $I + S$ is also invertible.
+
+The \emph{Cayley transform} of $S$ is defined by
+\[
+Q = (I + S)(I - S)^{-1}.
+\]
+Because $I + S$ and $I - S$ commute, so do their inverses, and therefore
+\[
+Q^T Q = (I - S^T)^{-1}(I + S^T)(I + S)(I - S)^{-1} = (I + S)^{-1}(I - S)(I + S)(I - S)^{-1} = I.
+\]
+Furthermore, since $(I - S)^T = I + S$, we have $\det(I + S) = \det(I - S)$, which implies
+\[
+\det(Q) = \frac{\det(I + S)}{\det(I - S)} = 1.
+\]
+Thus $Q \in SO(n)$, the group of special orthogonal matrices.
+
+To generate a rational $Q \in SO(n)$, choose any integer matrix $M \in \mathbb{Z}^{n \times n}$ and set $S = M - M^T$. Then $S$ is integer and skew-symmetric, so $(I - S)^{-1} = \adj(I - S)/\det(I - S)$ has rational entries, and hence so does $Q$.
+
+One limitation of the Cayley transform is that it never produces an orthogonal matrix with eigenvalue $-1$: observe that
+\[
+Q + I = (I + S)(I - S)^{-1} + (I - S)(I - S)^{-1} = 2(I - S)^{-1},
+\]
+which is always invertible, so $\ker(Q + I) = \{0\}$. Thus, for example, $-I_2 \in SO(2)$ cannot be obtained from the Cayley transform.
+
+\begin{verbatim}
+[Q,S] = MakeMatrix.cayley(3);
+Q'*Q
+\end{verbatim}
+
+\subsection{Integer Matrices with Orthogonal Columns}
+
+Choose any nonzero integer vector $w \in \mathbb{Z}^n$, let $d = w^T w = \|w\|_2^2 \in \mathbb{Z}_{>0}$, and define the integer matrix
+\[
+P = dI - 2ww^T.
+\]
+Clearly $P$ is symmetric ($P^T = P$). Using the outer-product identity $(ww^T)^2 = w(w^T w)w^T = dww^T$, we compute
+\[
+P^T P = P^2 = (dI - 2ww^T)^2 = d^2 I - 4dww^T + 4(ww^T)^2 = d^2 I.
+\]
+Writing $P = \begin{pmatrix} p_1 & \cdots & p_n \end{pmatrix}$, this identity states that $p_i^T p_j = 0$ for $i \neq j$ and $\|p_i\|_2 = d$ for every $i$. Thus the columns of $P$ are mutually orthogonal integer vectors of common integer norm $d$.
+
+Normalizing by $d$ yields the rational orthogonal matrix
+\[
+Q = \frac{1}{d}P = I - 2\frac{ww^T}{w^T w}.
+\]
+This is a \emph{Householder reflection}: it satisfies $Qw = -w$ and $Qv = v$ for all $v \in w^\perp$, reflecting $\R^n$ across the hyperplane $w^\perp$.
+
+For example, choosing $w = (1,1,1)^T$ gives $d = 3$,
+\[
+P = 3I - 2\begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix} = \begin{pmatrix} 1 & -2 & -2 \\ -2 & 1 & -2 \\ -2 & -2 & 1 \end{pmatrix},
+\qquad
+Q = \frac{1}{3}\begin{pmatrix} 1 & -2 & -2 \\ -2 & 1 & -2 \\ -2 & -2 & 1 \end{pmatrix}.
+\]
+
+\begin{verbatim}
+w = [1;1;1];
+
+d = w'*w;
+
+P = d*eye(length(w)) - 2*(w*w');
+
+Q = P/d;
+
+disp(P)
+disp(Q)
+
+P'*P
+Q'*Q
+\end{verbatim}
+\begin{verbatim}
+vecnorm(P,2,1)
+vecnorm(Q,2,1)
+\end{verbatim}
+\begin{verbatim}
+[Q,P,d] = MakeMatrix.orthoint(3);
+
+P'*P
+Q'*Q
+\end{verbatim}
+\begin{verbatim}
+[Q,P,d] = MakeMatrix.orthoint(5);
+\end{verbatim}
+
+\subsection{Orthogonal Complements via Determinants}
+
+The classical cross product in $\R^3$ generalizes naturally via determinants to construct integer vectors orthogonal to a given collection of $n - 1$ or $n - 2$ linearly independent vectors in $\R^n$.
+
+\paragraph{Codimension $1$.} Let $V = \begin{pmatrix} v_1 & \cdots & v_{n-1} \end{pmatrix} \in \R^{n \times (n-1)}$ have full column rank $n - 1$, so $\dim(\ker(V^T)) = 1$. For any $x \in \R^n$, cofactor expansion along the first column yields
+\[
+\det\begin{pmatrix} x & V \end{pmatrix} = x^T g,
+\]
+where the $i$th entry of $g \in \R^n$ is
+\[
+g_i = (-1)^{i+1}\det(V_{\widehat{i}}),
+\]
+and $V_{\widehat{i}}$ denotes $V$ with row $i$ deleted. Substituting $x = v_k$ produces a determinant with two identical columns, so $v_k^T g = 0$ for all $k$, i.e., $V^T g = 0$. Since $\rank(V) = n - 1$, at least one minor $\det(V_{\widehat{i}})$ is nonzero, so $g \neq 0$ and $\ker(V^T) = \operatorname{span}\{g\}$.
+
+\begin{problem}
+Find a nonzero integer vector orthogonal to $v_1 = (1,2,3)^T$ and $v_2 = (0,1,-2)^T$.
+\end{problem}
+\begin{solution}
+Form $V = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ 3 & -2 \end{pmatrix}$. Deleting one row at a time gives
+\[
+g_1 = \begin{vmatrix} 2 & 1 \\ 3 & -2 \end{vmatrix} = -7, \qquad
+g_2 = -\begin{vmatrix} 1 & 0 \\ 3 & -2 \end{vmatrix} = 2, \qquad
+g_3 = \begin{vmatrix} 1 & 0 \\ 2 & 1 \end{vmatrix} = 1.
+\]
+Hence $g = (-7,2,1)^T$, which satisfies $V^T g = 0$.
+\end{solution}
+
+\paragraph{Codimension $2$.} Now let $V = \begin{pmatrix} v_1 & \cdots & v_{n-2} \end{pmatrix} \in \R^{n \times (n-2)}$ have rank $n - 2$, so $\dim(\ker(V^T)) = 2$. For arbitrary $x, y \in \R^n$, expanding $\det\begin{pmatrix} x & y & V \end{pmatrix}$ by multilinearity in the first two columns defines a bilinear form
+\[
+\det\begin{pmatrix} x & y & V \end{pmatrix} = x^T G y, \qquad G_{ij} = \det\begin{pmatrix} e_i & e_j & V \end{pmatrix}.
+\]
+Interchanging the first two columns shows that $G$ is skew-symmetric ($G_{ji} = -G_{ij}$ and $G_{ii} = 0$). For $i < j$, cofactor expansion along the first two columns gives
+\[
+G_{ij} = (-1)^{i+j+1}\det(V_{\widehat{i},\widehat{j}}),
+\]
+where $V_{\widehat{i},\widehat{j}} \in \R^{(n-2) \times (n-2)}$ is obtained by deleting rows $i$ and $j$ of $V$.
+
+For every column $v_k$ of $V$ and every $y \in \R^n$, we have $v_k^T G y = \det\begin{pmatrix} v_k & y & V \end{pmatrix} = 0$, so $V^T G = 0$ and $\operatorname{Col}(G) \subseteq \ker(V^T)$, which implies $\rank(G) \leq 2$. Conversely, because $\rank(V) = n - 2$, there exist indices $i < j$ such that $\det(V_{\widehat{i},\widehat{j}}) \neq 0$, hence $G_{ij} \neq 0$. The principal $2 \times 2$ submatrix
+\[
+\begin{pmatrix} G_{ii} & G_{ij} \\ G_{ji} & G_{jj} \end{pmatrix} = \begin{pmatrix} 0 & G_{ij} \\ -G_{ij} & 0 \end{pmatrix}
+\]
+has determinant $G_{ij}^2 > 0$, so columns $i$ and $j$ of $G$ are linearly independent and $\rank(G) \geq 2$. Therefore $\rank(G) = 2$ and $\operatorname{Col}(G) = \ker(V^T)$: any two linearly independent columns of $G$ form a basis for $\ker(V^T)$.
+
+\begin{problem}
+Find a basis for the orthogonal complement in $\R^4$ of $v_1 = (1,2,3,1)^T$ and $v_2 = (0,1,-2,2)^T$.
+\end{problem}
+\begin{solution}
+Let $V = \begin{pmatrix} v_1 & v_2 \end{pmatrix}$. Computing the upper-triangular entries of $G$ from the $2 \times 2$ minors gives
+\begin{align*}
+G_{12} &= (-1)^4 \begin{vmatrix} 3 & -2 \\ 1 & 2 \end{vmatrix} = 8, &
+G_{13} &= (-1)^5 \begin{vmatrix} 2 & 1 \\ 1 & 2 \end{vmatrix} = -3, &
+G_{14} &= (-1)^6 \begin{vmatrix} 2 & 1 \\ 3 & -2 \end{vmatrix} = -7, \\
+G_{23} &= (-1)^6 \begin{vmatrix} 1 & 0 \\ 1 & 2 \end{vmatrix} = 2, &
+G_{24} &= (-1)^7 \begin{vmatrix} 1 & 0 \\ 3 & -2 \end{vmatrix} = 2, &
+G_{34} &= (-1)^8 \begin{vmatrix} 1 & 0 \\ 2 & 1 \end{vmatrix} = 1.
+\end{align*}
+By skew-symmetry,
+\[
+G = \begin{pmatrix} 0 & 8 & -3 & -7 \\ -8 & 0 & 2 & 2 \\ 3 & -2 & 0 & 1 \\ 7 & -2 & -1 & 0 \end{pmatrix}.
+\]
+One verifies $V^T G = 0$. The first two columns of $G$ are linearly independent and therefore form a basis for $\ker(V^T)$:
+\[
+\ker(V^T) = \operatorname{span}\left\{ \begin{pmatrix} 0 \\ -8 \\ 3 \\ 7 \end{pmatrix}, \begin{pmatrix} 8 \\ 0 \\ -2 \\ -2 \end{pmatrix} \right\}.
+\]
+\end{solution}
+
+\begin{verbatim}
+V = [1  0;
+     2  1;
+     3 -2];
+
+n = size(V,1);
+g = zeros(n,1);
+
+for i = 1:n
+
+    % Delete the ith row
+    rows = setdiff(1:n,i);
+
+    % Compute the signed determinant
+    g(i) = (-1)^(i+1)*det(V(rows,:));
+
+end
+
+disp(g)
+V'*g
+\end{verbatim}
+\begin{verbatim}
+V = [1  0;
+     2  1;
+     3 -2;
+     1  2];
+
+n = size(V,1);
+G = zeros(n,n);
+
+for i = 1:n
+
+    for j = i+1:n
+
+        % Delete rows i and j
+        rows = setdiff(1:n,[i j]);
+
+        % Compute the signed determinant
+        G(i,j) = (-1)^(i+j+1)*det(V(rows,:));
+
+        % Enforce skew-symmetry
+        G(j,i) = -G(i,j);
+
+    end
+
+end
+
+disp(G)
+V'*G
+rank(G)
+\end{verbatim}
+Both cases are handled by \texttt{MakeMatrix.gencross}:
+\begin{verbatim}
+V = [1 0;2 1;3 -2];
+
+g = MakeMatrix.gencross(V);
+
+V'*g
+\end{verbatim}
+\begin{verbatim}
+V = [1 0;2 1;3 -2;1 2];
+
+G = MakeMatrix.gencross(V);
+
+V'*G
+rank(G)
+\end{verbatim}
+For larger matrices, row reduction, QR factorization, or the SVD are preferable to evaluating minors; the determinant construction is valued here for its exact integer output and its connection to cross products.
+
+\section{Gram--Schmidt and QR Factorization}
+
+To construct a full-column-rank matrix $A \in \R^{m \times n}$ ($m \geq n$) with a clean thin QR factorization $A = QR$, we prescribe $Q$ (orthonormal columns) and $R$ (upper triangular with strictly positive diagonal) first. Because the thin QR factorization with positive diagonal in $R$ is unique, applying Gram--Schmidt to $A = QR$ is guaranteed to recover $Q$ and $R$.
+
+To ensure that both $A$ and $R$ are integral, take the first $n$ columns $W$ of the integer matrix $P$ constructed via $P = dI - 2ww^T$, so that $W^T W = d^2 I_n$. Choose an integer upper triangular matrix $T$ with strictly positive diagonal and set
+\[
+Q = \frac{W}{d}, \qquad R = dT, \qquad A = WT.
+\]
+
+\begin{problem}
+Apply the Gram--Schmidt process to $A = \begin{pmatrix} 3 & -1 \\ 4 & 7 \end{pmatrix}$.
+\end{problem}
+\begin{solution}
+The first column has norm $5$, giving $q_1 = (3,4)^T / 5$. Next,
+\[
+r_{12} = q_1^T a_2 = \frac{-3 + 28}{5} = 5, \qquad u_2 = a_2 - 5q_1 = \begin{pmatrix} -4 \\ 3 \end{pmatrix}, \qquad r_{22} = \|u_2\|_2 = 5.
+\]
+Hence
+\[
+Q = \frac{1}{5}\begin{pmatrix} 3 & -4 \\ 4 & 3 \end{pmatrix}, \qquad R = \begin{pmatrix} 5 & 5 \\ 0 & 5 \end{pmatrix},
+\]
+which are precisely the factors multiplied together to create $A$.
+\end{solution}
+
+\begin{verbatim}
+[A,Q,R] = MakeMatrix.qrproblem(4,3);
+[Qmat,Rmat] = qr(A,0);        % MATLAB's thin QR
+norm(A-Q*R,'fro')
+norm(Q'*Q-eye(3),'fro')
+\end{verbatim}
+Note that MATLAB's \texttt{qr} may negate corresponding columns of $Q$ and rows of $R$ without changing the product $A = QR$.
+
+\section{Least-Squares Problems}
+
+Consider the linear least-squares problem $\min_{x \in \R^n} \|Ax - y\|_2^2$, where $A \in \R^{m \times n}$ has full column rank. The unique minimizer $x_*$ satisfies the normal equations $A^T A x = A^T y$.
+
+To prescribe $x_*$ while maintaining a nontrivial residual, choose any nonzero vector $r \in \ker(A^T)$ and define
+\[
+y = Ax_* + r.
+\]
+Then $A^T y = A^T A x_* + A^T r = A^T A x_*$, so $x_*$ solves the normal equations. Geometrically, by the Pythagorean theorem,
+\[
+\|y - Ax\|_2^2 = \|A(x_* - x) + r\|_2^2 = \|A(x_* - x)\|_2^2 + \|r\|_2^2,
+\]
+since $r \perp \operatorname{Col}(A)$. The minimum value $\|r\|_2^2$ is attained uniquely at $x = x_*$.
+
+\subsection{Linear and Polynomial Regression}
+
+For fitting a line $y = \beta_0 + \beta_1 t$ to data points $(t_i, y_i)$ ($i = 1, \ldots, m$), the design matrix is
+\[
+A = \begin{pmatrix} 1 & t_1 \\ 1 & t_2 \\ \vdots & \vdots \\ 1 & t_m \end{pmatrix}.
+\]
+The orthogonality condition $A^T r = 0$ requires $\sum r_i = 0$ and $\sum t_i r_i = 0$. When $m \geq 3$ and at least two $t_i$ are distinct, a nonzero integer residual $r \in \ker(A^T)$ can be computed by clearing denominators in a rational null-space basis of $A^T$.
+
+\begin{problem}
+Find the least-squares line through $(-1,0)$, $(0,0)$, and $(1,6)$.
+\end{problem}
+\begin{solution}
+With $A = \begin{pmatrix} 1 & -1 \\ 1 & 0 \\ 1 & 1 \end{pmatrix}$ and $y = \begin{pmatrix} 0 \\ 0 \\ 6 \end{pmatrix}$, the normal equations are
+\[
+\begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix} \begin{pmatrix} \beta_0 \\ \beta_1 \end{pmatrix} = \begin{pmatrix} 6 \\ 6 \end{pmatrix},
+\]
+yielding $\beta_0 = 2$, $\beta_1 = 3$, and residual $r = (1,-2,1)^T$ with $\|r\|_2 = \sqrt{6}$. The problem was constructed by setting $y = A\beta + r$.
+\end{solution}
+
+\begin{verbatim}
+t = (-2:2)';
+[y,beta,r,A] = MakeMatrix.lsline(t,[2;3]);
+plot(t,y,'o',t,A*beta,'-')
+beta_computed = A\y;
+A'*r
+\end{verbatim}
+
+The same construction applies directly to polynomial regression, such as a quadratic fit using the Vandermonde-style design matrix $A = \begin{pmatrix} \mathbf{1} & t & t^{\circ 2} \end{pmatrix}$:
+\begin{verbatim}
+t = (-2:2)';
+A = [ones(size(t)),t,t.^2];
+beta = [2;-1;3];
+[y,r] = MakeMatrix.leastsq(A,beta);
+A\y
+\end{verbatim}
+
+\subsection{Prescribing the Normal Equations}
+
+Suppose we wish to construct $A \in \R^{m \times n}$ ($m \geq n$) and $y \in \R^m$ so that the normal equations are precisely $Mx = z$, where $M \in \R^{n \times n}$ is symmetric positive definite. Computing the Cholesky factorization $M = R^T R$ (with $R$ nonsingular upper triangular) and choosing any $h \in \R^{m-n}$, we set
+\[
+A = \begin{pmatrix} R \\ 0 \end{pmatrix}, \qquad y = \begin{pmatrix} R^{-T} z \\ h \end{pmatrix}.
+\]
+Then $A^T A = R^T R = M$ and $A^T y = R^T R^{-T} z = z$. Positive definiteness of $M$ is necessary as well as sufficient, since $u^T M u = \|Au\|_2^2 > 0$ for every nonzero $u \in \R^n$ whenever $A$ has full column rank. (Alternatively, one may diagonalize $M = VD^2V^T$ and set $A = UDV^T$ for any $U$ with orthonormal columns, though Cholesky factorization is simpler.)
+
+\begin{verbatim}
+M = [4 2;2 5];
+z = [1;2];
+[A,y] = MakeMatrix.normaleq(M,z,3);
+A'*A
+A'*y
+A\y
+\end{verbatim}
+In floating-point computation, always solve least-squares problems using \verb|A\y| rather than forming the normal equations explicitly, since forming $A^T A$ squares the condition number of $A$.
+
+\section{Householder Reflections and QR}
+
+Given a nonzero vector $v \in \R^n$, define
+\[
+s = -\operatorname{sign}_+(v_1)\|v\|_2, \qquad w = v - s e_1,
+\]
+where $\operatorname{sign}_+(0) = 1$. The corresponding Householder reflector
+\[
+H = I - 2\frac{ww^T}{w^T w}
+\]
+satisfies $H^T = H$, $H^T H = I$, and $Hv = se_1$. Indeed, noting that $w^T v = \|v\|_2^2 - s v_1$ and $w^T w = 2(\|v\|_2^2 - s v_1)$, we obtain $Hv = v - w = se_1$. The sign choice prevents catastrophic cancellation in the first entry of $w$. If $v$ has integer entries and integer norm, then $s$ and $w$ are integers and $H$ is rational.
+
+\begin{problem}
+Construct a Householder reflector mapping $(3,4)^T$ to a multiple of $e_1$.
+\end{problem}
+\begin{solution}
+Here $s = -5$ and $w = (8,4)^T$, so
+\[
+H = I - \frac{2}{80}\begin{pmatrix} 64 & 32 \\ 32 & 16 \end{pmatrix} = \frac{1}{5}\begin{pmatrix} -3 & -4 \\ -4 & 3 \end{pmatrix},
+\]
+and $H(3,4)^T = (-5,0)^T$. Since $H^{-1} = H$, choosing $R = \begin{pmatrix} -5 & 5 \\ 0 & 5 \end{pmatrix}$ and setting $A = HR = \begin{pmatrix} 3 & -7 \\ 4 & -1 \end{pmatrix}$ produces a Householder QR exercise with $HA = R$.
+\end{solution}
+
+For an $m \times n$ matrix, we embed $n$ reflectors $H_k$ of sizes $(m - k + 1) \times (m - k + 1)$ into $m \times m$ orthogonal matrices
+\[
+G_k = \begin{pmatrix} I_{k-1} & 0 \\ 0 & H_k \end{pmatrix}, \qquad Q = G_1 G_2 \cdots G_n.
+\]
+Choosing the diagonal entries of $R$ to match the reflected values $s_k$ and arbitrary integer superdiagonal entries, we form $A = QR$, then scale $R$ (and hence $A$) by a common denominator of $Q$ to make $A$ integral.
+
+\begin{verbatim}
+[H,s,w] = MakeMatrix.house([3;4]);
+[A,Q,R] = MakeMatrix.houseqr(4,3);
+norm(A-Q*R,'fro')
+\end{verbatim}
+Because rational denominators grow when reflectors are multiplied, \texttt{MakeMatrix.houseqr} restricts $m \leq 5$.
+
+\section{Matrices with a Prescribed Jordan Form}
+
+By definition, a matrix $A$ with Jordan canonical form $J$ satisfies $A = PJP^{-1}$ for some invertible matrix $P$. Choosing $J$ with the desired eigenvalues and block sizes and choosing $P$ to be a unimodular integer matrix guarantees that $A = PJP^{-1}$ is an integer matrix whose exact Jordan chains are given by the columns of $P$.
+
+\begin{problem}
+Construct a nondiagonalizable $2 \times 2$ integer matrix with eigenvalue $3$ of algebraic multiplicity $2$.
+\end{problem}
+\begin{solution}
+Take
+\[
+J = \begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}, \qquad P = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}.
+\]
+Then
+\[
+A = PJP^{-1} = \begin{pmatrix} 2 & 1 \\ -1 & 4 \end{pmatrix},
+\]
+which has characteristic polynomial $(\lambda - 3)^2$ and $\rank(A - 3I) = 1$, confirming a single Jordan block of size $2$.
+\end{solution}
+
+\begin{verbatim}
+blocks = [2 2; -1 1];        % [eigenvalue, block size]
+[A,J,P] = MakeMatrix.jordan(blocks);
+A*P-P*J
+\end{verbatim}
+Because floating-point eigenvalue computations are sensitive to perturbations near defective matrices, verify Jordan block sizes for these small exact examples by examining the nullities of $(A - \lambda I)^k$.
+
+\section{Rotations in Three Dimensions}
+
+A matrix $Q \in SO(3)$ represents a right-handed rotation by an angle $\theta$ about a unit axis $u \in \R^3$. Defining the skew-symmetric cross-product matrix
+\[
+K = \begin{pmatrix} 0 & -u_3 & u_2 \\ u_3 & 0 & -u_1 \\ -u_2 & u_1 & 0 \end{pmatrix}
+\]
+so that $Kx = u \times x$, Rodrigues' rotation formula yields
+\[
+Q = I\cos\theta + (1 - \cos\theta)uu^T + K\sin\theta.
+\]
+Conversely, for any $Q \in SO(3)$, the axis satisfies $Qu = u$ and the angle $\theta \in [0,\pi]$ satisfies $\operatorname{tr}(Q) = 1 + 2\cos\theta$. When $\theta \in (0,\pi)$, the orientation of $u$ is fixed by matching the sign of the skew-symmetric part of $Q$.
+
+\begin{problem}
+Construct the $90^\circ$ counterclockwise rotation about the positive $z$-axis.
+\end{problem}
+\begin{solution}
+With $u = (0,0,1)^T$ and $\theta = \pi/2$, Rodrigues' formula yields
+\[
+Q = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}.
+\]
+\end{solution}
+
+\subsection{Rational Rotations via the Cayley Transform}
+
+For any nonzero rational vector $v \in \mathbb{Q}^3$, define $Sx = v \times x$. The Cayley transform $Q = (I + S)(I - S)^{-1}$ is a rational matrix in $SO(3)$ fixing $v$ (since $Sv = 0$). Writing $a = \|v\|_2$, the action on $v^\perp$ is a rotation through $\theta = 2\arctan a$, with
+\[
+\cos\theta = \frac{1 - a^2}{1 + a^2}, \qquad \sin\theta = \frac{2a}{1 + a^2}.
+\]
+
+\begin{verbatim}
+Q = MakeMatrix.rotation([0;0;1],pi/2);
+v = [1;2;2];
+Q = MakeMatrix.rotcayley(v);
+theta = 2*atan(norm(v));
+Q*v-v
+\end{verbatim}
+
+\section{Symmetric Matrices with Prescribed Eigenvalues}
+
+By the spectral theorem, every real symmetric matrix can be written as $A = Q\Lambda Q^T$ with $Q$ orthogonal and $\Lambda$ real diagonal. Prescribing $\Lambda$ and choosing a rational orthogonal $Q$ immediately yields a symmetric matrix with known eigenvalues, definiteness, inertia, and orthonormal eigenvectors.
+
+\begin{verbatim}
+[A,Q] = MakeMatrix.symmetric([-2;1;4]);
+eig(A)
+\end{verbatim}
+
+\subsection{Achieving Integer Entries}
+
+Let $Q = P/d$ with $P$ integer and $P^T P = d^2 I$. Then $A = \frac{1}{d^2} P\Lambda P^T$ has integer entries if and only if
+\[
+\sum_{k=1}^n p_{ik} p_{jk} \lambda_k \equiv 0 \pmod{d^2} \quad \text{for all } 1 \leq i, j \leq n.
+\]
+Scaling all eigenvalues by $d^2$ guarantees integrality trivially. If instead we seek small distinct integer eigenvalues, we may fix $\lambda_1 = 0$ (since shifting all eigenvalues adds a scalar multiple of $I$, which preserves integrality) and search bounded integer values for $\lambda_2, \ldots, \lambda_n$.
+
+\begin{problem}
+Construct a symmetric integer matrix with eigenvalues $0, 3, 6$.
+\end{problem}
+\begin{solution}
+Using $Q = \frac{1}{3}\begin{pmatrix} 1 & -2 & -2 \\ -2 & 1 & -2 \\ -2 & -2 & 1 \end{pmatrix}$ and $\Lambda = \operatorname{diag}(0,3,6)$, we compute
+\[
+A = Q\Lambda Q^T = \begin{pmatrix} 4 & 2 & 0 \\ 2 & 3 & -2 \\ 0 & -2 & 2 \end{pmatrix},
+\]
+whose orthonormal eigenvectors are the columns of $Q$.
+\end{solution}
+
+\begin{verbatim}
+[Q,P,d] = MakeMatrix.orthoint(3);
+[A,lambda,Q] = MakeMatrix.symint(P,d,6);
+A*Q-Q*diag(lambda)
+\end{verbatim}
+(Alternatively, sums of rank-one matrices $vv^T$ built from mutually orthogonal integer vectors also yield symmetric integer matrices with known eigenvalues $\|v\|_2^2$ and $0$.)
+
+\section{Matrices with Easily Computed Exponentials}
+
+The matrix exponential is defined by the convergent power series
+\[
+e^{tA} = \sum_{k=0}^\infty \frac{t^k A^k}{k!}.
+\]
+Choosing $A$ to satisfy a simple polynomial identity makes this series evaluate in closed form.
+
+\subsection{Nilpotent Matrices}
+
+If $N^m = 0$, the exponential series terminates as a matrix polynomial of degree at most $m - 1$:
+\[
+e^{tN} = \sum_{j=0}^{m-1} \frac{t^j N^j}{j!}.
+\]
+
+\begin{problem}
+Compute $e^{tN}$ for $N = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 0 \end{pmatrix}$.
+\end{problem}
+\begin{solution}
+Since $N^2 = \begin{pmatrix} 0 & 0 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$ and $N^3 = 0$, we obtain
+\[
+e^{tN} = I + tN + \frac{t^2}{2}N^2 = \begin{pmatrix} 1 & t & t^2 \\ 0 & 1 & 2t \\ 0 & 0 & 1 \end{pmatrix}.
+\]
+\end{solution}
+
+\begin{verbatim}
+[A,J,P] = MakeMatrix.jordan([0 3]);
+t = 0.7;
+E = eye(3)+t*A+(t^2/2)*A^2;
+norm(E-expm(t*A),'fro')
+\end{verbatim}
+Always use \texttt{expm} (matrix exponential) rather than \texttt{exp} (entrywise exponential).
+
+\subsection{Involutions, Scaled Projections, and Jordan Blocks}
+
+\begin{itemize}
+    \item If $A^2 = I$ (an involution, e.g., $A = P\operatorname{diag}(1,-1,1)P^{-1}$), grouping even and odd terms gives
+    \[
+    e^{tA} = \cosh(t) I + \sinh(t) A.
+    \]
+    \item If $A^2 = \mu A$ with $\mu \neq 0$ (a scaled projection), then $A^k = \mu^{k-1}A$ for $k \geq 1$, so
+    \[
+    e^{tA} = I + \frac{e^{\mu t} - 1}{\mu} A.
+    \]
+    \item More generally, if $A^{m+1} = \mu A^m$ with $\mu \neq 0$, then $A^k = \mu^{k-m}A^m$ for $k \geq m$, giving
+    \[
+    e^{tA} = \sum_{k=0}^{m-1} \frac{t^k A^k}{k!} + \frac{A^m}{\mu^m}\left(e^{\mu t} - \sum_{k=0}^{m-1} \frac{(\mu t)^k}{k!}\right).
+    \]
+    \item For a Jordan block $J = \lambda I + N$, the summands commute, so $e^{tJ} = e^{\lambda t} \sum_{j=0}^{m-1} \frac{t^j N^j}{j!}$, and similarity yields $e^{tA} = Pe^{tJ}P^{-1}$.
+\end{itemize}
+
+\begin{verbatim}
+[A,~,~] = MakeMatrix.jordan([1 1;-1 1;1 1]);
+t = 0.5;
+E = cosh(t)*eye(3)+sinh(t)*A;
+
+[A,~,~] = MakeMatrix.jordan([0 1;3 1;3 1]);
+E = eye(3)+(exp(3*t)-1)/3*A;
+\end{verbatim}
+
+\section{Systems of Linear Differential Equations}
+
+Consider the constant-coefficient initial-value problem
+\[
+y'(t) = Ay(t) + f(t), \qquad y(0) = y_0,
+\]
+whose solution is given by variation of constants:
+\[
+y(t) = e^{tA} y_0 + \int_0^t e^{(t-s)A} f(s)\,ds.
+\]
+To design a tractable problem with a nontrivial matrix $A$, select a known eigenpair $Av = \lambda v$ (so $e^{tA}v = e^{\lambda t}v$), set $y_0 = av$, and choose the resonant forcing $f(t) = e^{\lambda t}v$. Then
+\[
+y(t) = ae^{\lambda t}v + \int_0^t e^{\lambda(t-s)} e^{\lambda s}v\,ds = (a + t)e^{\lambda t}v.
+\]
+Equivalently, the solution remains in $\operatorname{span}\{v\}$, reducing the system to a single scalar ODE.
+
+\begin{problem}
+Solve $y' = \begin{pmatrix} 2 & 1 \\ -1 & 4 \end{pmatrix} y + e^{3t}\begin{pmatrix} 1 \\ 1 \end{pmatrix}$ with $y(0) = 2\begin{pmatrix} 1 \\ 1 \end{pmatrix}$.
+\end{problem}
+\begin{solution}
+Since $v = (1,1)^T$ is an eigenvector of $A$ with eigenvalue $\lambda = 3$, substituting $y(t) = g(t)v$ yields $g' = 3g + e^{3t}$ with $g(0) = 2$. Thus $(e^{-3t}g)' = 1$, giving
+\[
+y(t) = (2 + t)e^{3t}\begin{pmatrix} 1 \\ 1 \end{pmatrix}.
+\]
+\end{solution}
+
+\begin{verbatim}
+[A,v,H] = MakeMatrix.odeproblem();
+lambda = H.lambda;
+a = H.a;
+y0 = H.y0;
+y = @(t) (a+t)*exp(lambda*t)*v;
+\end{verbatim}
+More generally, choosing a generalized eigenvector satisfying $(A - \lambda I)^{k+1}v = 0$ yields $e^{tA}v = e^{\lambda t}\sum_{j=0}^k \frac{t^j}{j!}(A - \lambda I)^j v$, reducing the variation-of-constants integral to elementary polynomial-exponential terms.
+
+\section{Using the MATLAB Practice Generator}
+
+All constructions in this chapter are implemented as static methods in the class \texttt{MakeMatrix.m} (requiring only base MATLAB, with no Symbolic Math Toolbox). Placing \texttt{MakeMatrix.m} and \texttt{practice\_chapter0.m} in the current MATLAB folder enables interactive problem generation:
+\begin{verbatim}
+practice_chapter0()
+\end{verbatim}
+You may also select a topic directly, and optionally supply an integer seed for reproducibility:
+\begin{verbatim}
+practice_chapter0('system')
+practice_chapter0('qr')
+practice_chapter0('least squares')
+practice_chapter0('jordan')
+practice_chapter0('exponential')
+practice_chapter0('ode')
+\end{verbatim}
+\begin{verbatim}
+practice_chapter0('least squares',42)
+\end{verbatim}
+Use \texttt{format rat} to display small floating-point entries as approximate fractions, and \texttt{format short} to revert. To verify all generator routines, run:
+\begin{verbatim}
+test_MakeMatrix
+\end{verbatim}
+Keep in mind that many answers are not unique (for example, null-space bases may be transformed, eigenvectors rescaled, and QR factors negated); always verify the defining mathematical identities.
+
+\section{Exercises}
+
+\begin{problem}
+Generate a $5 \times 4$ integer matrix of rank $2$, and find its rank and a basis for its null space by hand.
+\end{problem}
+\begin{solution}
+Use \texttt{[A,Z] = MakeMatrix.rankmat(5,4,2)}. The rank is $2$ and nullity is $2$; verify that the two basis vectors are linearly independent and satisfy $Az = 0$.
+\end{solution}
+
+\begin{problem}
+Generate a full-column-rank $4 \times 3$ matrix with a rational thin QR factorization, compute it by Gram--Schmidt, and compare with the stored factors.
+\end{problem}
+\begin{solution}
+Use \texttt{[A,Q,R] = MakeMatrix.qrproblem(4,3)}. Verify $Q^T Q = I_3$, $QR = A$, and that $R$ is upper triangular with positive diagonal entries.
+\end{solution}
+
+\begin{problem}
+Construct five observations whose best-fitting line is $y = 4 - 2t$ with a nonzero residual, and verify that the residuals sum to zero.
+\end{problem}
+\begin{solution}
+\begin{verbatim}
+t = (-2:2)';
+[y,b,r,A] = MakeMatrix.lsline(t,[4;-2]);
+sum(r)
+t'*r
+\end{verbatim}
+Both sums vanish because $A^T r = 0$.
+\end{solution}
+
+\begin{problem}
+Generate a $4 \times 4$ integer matrix with characteristic polynomial $(\lambda - 2)^3(\lambda + 1)$ and $\dim(\ker(A - 2I)) = 2$.
+\end{problem}
+\begin{solution}
+The eigenvalue $2$ requires two Jordan blocks (of sizes $2$ and $1$), and $-1$ requires one block of size $1$:
+\begin{verbatim}
+[A,J,P] = MakeMatrix.jordan([2 2;2 1;-1 1]);
+\end{verbatim}
+\end{solution}
+
+\section*{Source}
+
+John D.\ Steele, \emph{Setting Linear Algebra Problems}, School of Mathematics, University of New South Wales, Australia, with companion Maple source \texttt{MakeMatrix} (2003).

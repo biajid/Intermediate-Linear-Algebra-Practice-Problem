@@ -1,0 +1,509 @@
+% !TeX root = main.tex
+\chapter{Problem Set 17}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Let $(\alpha_1,\alpha_2,\alpha_3)$ be a basis of $\R^3$. Find the transition matrix from the ordered basis
+\[
+\mathcal B=\left(\alpha_1,\frac12\alpha_2,\frac13\alpha_3\right)
+\]
+to the ordered basis
+\[
+\mathcal C=(\alpha_1+\alpha_2,\ \alpha_2+\alpha_3,\ \alpha_3+\alpha_1).
+\]
+\end{problem}
+\begin{solution}
+Write
+\[
+b_1=\alpha_1,\quad b_2=\frac12\alpha_2,\quad
+b_3=\frac13\alpha_3.
+\]
+Then the vectors of the second ordered basis are expressed as
+\begin{align*}
+c_1&=b_1+2b_2,\\
+c_2&=2b_2+3b_3,\\
+c_3&=b_1+3b_3.
+\end{align*}
+According to our convention, the transition matrix $P$ satisfies
+\[
+(c_1\ c_2\ c_3)=(b_1\ b_2\ b_3)P.
+\]
+Thus the columns of $P$ are the coordinates of the new basis vectors with respect to the old basis, yielding
+\[
+\boxed{P=\begin{pmatrix}1&0&1\\2&2&0\\0&3&3\end{pmatrix}}.
+\]
+Its determinant is $12\ne0$, confirming that the second ordered system is a basis. In particular, for every vector $x\in\R^3$,
+\[
+[x]_{\mathcal B}=P[x]_{\mathcal C},\qquad
+[x]_{\mathcal C}=P^{-1}[x]_{\mathcal B}.
+\]
+\end{solution}
+
+\begin{problem}
+A linear transformation $\mathcal A:\R^3\to\R^3$ has representing matrix $\operatorname{diag}(1,2,3)$ in the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$. Find its matrix in the ordered basis $(\alpha_1,\alpha_2-\alpha_3,\alpha_3)$.
+\end{problem}
+\begin{solution}
+Let $\beta_1=\alpha_1$, $\beta_2=\alpha_2-\alpha_3$, and $\beta_3=\alpha_3$. Since the original representation is diagonal,
+\[
+\mathcal A(\alpha_1)=\alpha_1,\quad
+\mathcal A(\alpha_2)=2\alpha_2,\quad
+\mathcal A(\alpha_3)=3\alpha_3.
+\]
+Thus
+\begin{align*}
+\mathcal A(\beta_1)&=\beta_1,\\
+\mathcal A(\beta_2)&=2\alpha_2-3\alpha_3
+=2\beta_2-\beta_3,\\
+\mathcal A(\beta_3)&=3\beta_3.
+\end{align*}
+Their coordinates in the new basis form the columns of the new representing matrix:
+\[
+\boxed{\begin{pmatrix}1&0&0\\0&2&0\\0&-1&3\end{pmatrix}}.
+\]
+Equivalently, the new representation is $S^{-1}\operatorname{diag}(1,2,3)S$, where
+\[
+S=\begin{pmatrix}1&0&0\\0&1&0\\0&-1&1\end{pmatrix}
+\]
+is the transition matrix. Although the matrix shape has changed, the eigenvalues remain $1,2,3$.
+\end{solution}
+
+\begin{problem}
+Suppose
+\[
+A=\begin{pmatrix}3&0&0\\0&0&1\\0&1&x\end{pmatrix},
+\qquad B=\begin{pmatrix}-1&0&0\\0&y&0\\0&0&1\end{pmatrix}
+\]
+are similar matrices. Find $x$ and $y$.
+\end{problem}
+\begin{solution}
+Since $(1,0,0)^T$ is an eigenvector of $A$ with eigenvalue $3$, similarity implies that $3$ is also an eigenvalue of $B$. Its eigenvalues are $-1,y,1$, so $y=3$. By equality of traces,
+\[
+3+x=-1+y+1=y=3,
+\]
+and thus $x=0$. Therefore
+\[
+\boxed{x=0,\qquad y=3}.
+\]
+For completeness, these values satisfy the original similarity requirement. At $x=0$, the lower $2\times2$ block of $A$ has eigenvalues $1$ and $-1$. Both matrices are real symmetric and have the same eigenvalues, so they are orthogonally similar.
+\end{solution}
+
+\begin{problem}
+Suppose every entry of a real orthogonal matrix $A$ is either $1/(2n)$ or $-1/(2n)$, where $n$ is a positive integer. Find the order of $A$.
+\end{problem}
+\begin{solution}
+Let $m$ be the order of $A$. Every row of an orthogonal matrix has Euclidean norm one. Since every row has $m$ entries and each entry has squared magnitude $1/(4n^2)$, we must have
+\[
+\frac{m}{4n^2}=1.
+\]
+Consequently,
+\[
+\boxed{m=4n^2}.
+\]
+This is the necessary order under the existence hypothesis. The matrix $H=2nA$ has entries $\pm1$ and satisfies $HH^T=mI_m$; such a matrix is called a Hadamard matrix.
+\end{solution}
+
+\begin{problem}
+For which values of the real parameter $t$ is the quadratic form
+\[
+Q(x)=tx_1^2+2x_2^2+2x_3^2+2\sqrt2\,x_1x_2+2(t-1)x_1x_3
+\]
+positive definite?
+\end{problem}
+\begin{solution}
+The symmetric matrix representing $Q$ is
+\[
+A=\begin{pmatrix}
+t&\sqrt2&t-1\\
+\sqrt2&2&0\\
+t-1&0&2
+\end{pmatrix}.
+\]
+By Sylvester's criterion, positive definiteness is equivalent to the positivity of the three leading principal minors:
+\begin{align*}
+\Delta_1&=t,\\
+\Delta_2&=2t-2,\\
+\Delta_3&=4t-4-2(t-1)^2=-2(t-1)(t-3).
+\end{align*}
+The first two conditions together require $t>1$. The last condition holds if and only if $1<t<3$. Hence
+\[
+\boxed{1<t<3}.
+\]
+
+\medskip\noindent\textbf{Alternative argument by completing squares.} We have
+\begin{align*}
+Q(x)
+&=2\left(x_2+\frac{x_1}{\sqrt2}\right)^2
++2\left(x_3+\frac{t-1}{2}x_1\right)^2\\
+&\quad+\left(t-1-\frac{(t-1)^2}{2}\right)x_1^2\\
+&=2\left(x_2+\frac{x_1}{\sqrt2}\right)^2
++2\left(x_3+\frac{t-1}{2}x_1\right)^2
++\frac{(t-1)(3-t)}2x_1^2.
+\end{align*}
+The corresponding triangular change of variables is invertible. The quadratic form is therefore positive definite precisely when $(t-1)(3-t)>0$, again giving $1<t<3$. At the two endpoints the final coefficient vanishes and the form is positive semidefinite but singular.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+Suppose $A_1,A_2,B_1,B_2$ are square matrices of order $n$ and satisfy the similarity relations $A_1\sim B_1$ and $A_2\sim B_2$. Then $A_1+A_2\sim B_1+B_2$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Let
+\[
+A_1=A_2=B_1=\begin{pmatrix}2&0\\0&0\end{pmatrix},
+\qquad B_2=\begin{pmatrix}0&0\\0&2\end{pmatrix}.
+\]
+The matrix $B_2$ is obtained from $A_2$ by interchanging the two coordinate axes, which is a similarity transformation. Clearly $A_1\sim B_1$ as well. However,
+\[
+A_1+A_2=\begin{pmatrix}4&0\\0&0\end{pmatrix},
+\qquad
+B_1+B_2=\begin{pmatrix}2&0\\0&2\end{pmatrix}.
+\]
+Their eigenvalues are different, so they are not similar.
+
+If the same matrix $P$ implements both similarities, then
+\[
+P^{-1}(A_1+A_2)P=B_1+B_2,
+\]
+and the conclusion would be valid. The hypothesis does not require a common change of basis.
+\end{solution}
+
+\begin{problem}
+If two real symmetric matrices of the same order have the same characteristic polynomial, then they are similar.
+\end{problem}
+\begin{solution}
+\textbf{True.} Equality of characteristic polynomials means that the two matrices have the same eigenvalues, including their algebraic multiplicities. By the real spectral theorem, both matrices are orthogonally diagonalizable.
+
+Arrange their common eigenvalues in the same order in a diagonal matrix $D$. There exist orthogonal matrices $U,V$ such that
+\[
+A=UDU^T,\qquad B=VDV^T.
+\]
+Set $P=UV^T$. Then $P$ is orthogonal, and
+\[
+P^{-1}AP=P^TAP
+=VU^T(UDU^T)UV^T=VDV^T=B.
+\]
+Thus the matrices are orthogonally similar.
+
+The symmetry assumption is important. For arbitrary matrices, the characteristic polynomial does not determine the Jordan structure, so equality of characteristic polynomials alone does not guarantee similarity.
+\end{solution}
+
+\begin{problem}
+On the real vector space $\R^{m\times n}$, define
+\[
+\langle A,B\rangle=\operatorname{tr}(A^TB).
+\]
+This function is an inner product.
+\end{problem}
+\begin{solution}
+\textbf{True.} Expanding the trace gives
+\[
+\langle A,B\rangle=\sum_{i=1}^m\sum_{j=1}^n a_{ij}b_{ij}.
+\]
+This representation proves bilinearity. For example, if $c,d\in\R$, then
+\[
+\langle cA+dB,C\rangle=c\langle A,C\rangle+d\langle B,C\rangle.
+\]
+Symmetry also follows directly from the trace identity
+\[
+\operatorname{tr}(A^TB)=\operatorname{tr}((A^TB)^T)
+=\operatorname{tr}(B^TA).
+\]
+Finally,
+\[
+\langle A,A\rangle=\sum_{i=1}^m\sum_{j=1}^n a_{ij}^2\ge0,
+\]
+with equality precisely when $A=0$. Thus all the real inner product axioms are satisfied. This is known as the Frobenius inner product, and its induced norm is
+\[
+\boxed{\|A\|_F=\sqrt{\operatorname{tr}(A^TA)}}.
+\]
+\end{solution}
+
+\begin{problem}
+The real symmetric matrix
+\[
+J=\begin{pmatrix}
+0&0&0&1\\0&0&1&0\\0&1&0&0\\1&0&0&0
+\end{pmatrix}
+\]
+is congruent to $I_4$.
+\end{problem}
+\begin{solution}
+\textbf{False.} The identity matrix is positive definite. Since positive definiteness is preserved by congruence with an invertible matrix, any matrix congruent to $I_4$ must also be positive definite. But for the nonzero vector $x=(1,0,0,0)^T$,
+\[
+x^TJx=0.
+\]
+Hence $J$ is not positive definite.
+
+Alternatively, $J^2=I_4$ and $\operatorname{tr}J=0$, so its eigenvalues are $1,1,-1,-1$. Its inertia is $(2,2,0)$, whereas the inertia of $I_4$ is $(4,0,0)$. By Sylvester's law of inertia, these matrices cannot be congruent.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3]
+Let
+\[
+A=(\alpha_1\ \alpha_2\ \alpha_3\ \alpha_4)
+\]
+be a $4\times4$ matrix, where each $\alpha_i$ is a four-dimensional column vector and $\alpha_1,\alpha_2$ are linearly independent. Suppose
+\[
+\alpha_1=\alpha_2+\alpha_3=3\alpha_3+\alpha_4,
+\qquad
+\beta=\alpha_1+\alpha_2+\alpha_3+\alpha_4.
+\]
+Find the general solution of the nonhomogeneous linear system $Ax=\beta$.
+\end{problem}
+\begin{solution}
+The stated relations yield
+\[
+\alpha_3=\alpha_1-\alpha_2,
+\qquad
+\alpha_4=\alpha_1-3\alpha_3=-2\alpha_1+3\alpha_2.
+\]
+Consequently,
+\begin{align*}
+\beta
+&=\alpha_1+\alpha_2+(\alpha_1-\alpha_2)
++(-2\alpha_1+3\alpha_2)\\
+&=3\alpha_2.
+\end{align*}
+This is nonzero because $\alpha_1,\alpha_2$ are independent.
+
+The system $Ax=\beta$ is equivalent to
+\[
+x_1\alpha_1+x_2\alpha_2+x_3\alpha_3+x_4\alpha_4=3\alpha_2.
+\]
+Substituting the expressions for $\alpha_3$ and $\alpha_4$ gives
+\[
+(x_1+x_3-2x_4)\alpha_1+(x_2-x_3+3x_4-3)\alpha_2=0.
+\]
+Since $\alpha_1$ and $\alpha_2$ are linearly independent, the two coefficients must vanish:
+\[
+\begin{cases}
+x_1+x_3-2x_4=0,\\
+x_2-x_3+3x_4=3.
+\end{cases}
+\]
+Let $x_3=s$ and $x_4=t$ be free variables. Then $x_1=-s+2t$ and $x_2=3+s-3t$. Hence the general solution is
+\[
+\boxed{
+x=\begin{pmatrix}0\\3\\0\\0\end{pmatrix}
++s\begin{pmatrix}-1\\1\\1\\0\end{pmatrix}
++t\begin{pmatrix}2\\-3\\0\\1\end{pmatrix},
+\qquad s,t\in\R}.
+\]
+
+\medskip\noindent\textbf{Geometric interpretation.}
+The column space of $A$ equals $\operatorname{span}\{\alpha_1,\alpha_2\}$, so $\rank A=2$. By rank--nullity, $\dim\ker A=2$. Indeed, the two direction vectors in the general solution are independent and correspond exactly to the given relations among the columns:
+\[
+-\alpha_1+\alpha_2+\alpha_3=0,
+\qquad 2\alpha_1-3\alpha_2+\alpha_4=0.
+\]
+They form a basis of $\ker A$. Thus the solution set is a two-dimensional affine plane in $\R^4$.
+
+As a check, $(1,1,1,1)^T$ is also a particular solution by the definition of $\beta$; it is recovered from the displayed formula by setting $s=t=1$.
+\end{solution}
+
+\begin{problem}[Original Question 4]
+Let
+\[
+Q(x,y,z)=-2x^2+y^2+z^2+4xy+4xz+8yz
+\]
+be a real quadratic form.
+\begin{enumerate}
+\item Use an orthogonal transformation to reduce $Q$ to diagonal standard form, and give the corresponding orthogonal matrix.
+\item Identify the quadric surface $Q(x,y,z)=-1$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1) Orthogonal diagonalization.} With $X=(x,y,z)^T$, the form is $Q(X)=X^TAX$, where
+\[
+A=\begin{pmatrix}-2&2&2\\2&1&4\\2&4&1\end{pmatrix}.
+\]
+The matrix has the useful rank-one representation
+\[
+A=ww^T-3I_3,\qquad w=\begin{pmatrix}1\\2\\2\end{pmatrix}.
+\]
+Since $w^Tw=9$, we have
+\[
+Aw=(9-3)w=6w.
+\]
+For any $v\perp w$, we have $Av=-3v$. Thus the eigenvalues of $A$ are $6,-3,-3$. The corresponding eigenspaces are $\operatorname{span}\{w\}$ and $w^\perp$.
+
+Choose
+\[
+u_1=\frac13\begin{pmatrix}1\\2\\2\end{pmatrix},
+\quad
+u_2=\frac1{\sqrt2}\begin{pmatrix}0\\1\\-1\end{pmatrix},
+\quad
+u_3=\frac1{3\sqrt2}\begin{pmatrix}-4\\1\\1\end{pmatrix}.
+\]
+The last two vectors lie in $w^\perp$ and are mutually orthogonal; all three vectors have norm one. They are therefore an orthonormal eigenbasis.
+
+Putting them into the columns of a matrix gives
+\[
+\boxed{P=\begin{pmatrix}
+1/3&0&-4/(3\sqrt2)\\
+2/3&1/\sqrt2&1/(3\sqrt2)\\
+2/3&-1/\sqrt2&1/(3\sqrt2)
+\end{pmatrix}}.
+\]
+Then $P^TP=I_3$ and
+\[
+P^TAP=\operatorname{diag}(6,-3,-3).
+\]
+Under the orthogonal coordinate change $X=P(u,v,w_0)^T$, equivalently $(u,v,w_0)^T=P^TX$, the standard quadratic form is
+\[
+\boxed{Q=6u^2-3v^2-3w_0^2}.
+\]
+
+\medskip\noindent\textbf{(2) Classification of the surface.} In these coordinates, $Q=-1$ becomes
+\[
+6u^2-3v^2-3w_0^2=-1.
+\]
+Multiplying both sides by $-1$ and expressing the result in standard form,
+\[
+\boxed{\frac{v^2}{1/3}+\frac{w_0^2}{1/3}-\frac{u^2}{1/6}=1}.
+\]
+The equation has two positive squared terms and one negative squared term with positive right-hand side. Thus it represents a \emph{one-sheeted hyperboloid}.
+
+For each fixed $u$, the cross-section is a circle
+\[
+v^2+w_0^2=\frac{1+6u^2}{3}.
+\]
+All such circles form a connected surface, with axis parallel to $(1,2,2)^T$ in the original coordinates. The sign of the right-hand side matters: the surface $Q=1$ would instead be a two-sheeted hyperboloid.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+Prove that the $n\times n$ all-ones matrix
+\[
+A=\begin{pmatrix}
+1&1&\cdots&1\\
+1&1&\cdots&1\\
+\vdots&\vdots&\ddots&\vdots\\
+1&1&\cdots&1
+\end{pmatrix}
+\]
+is similar to the real matrix of the same order
+\[
+B=\begin{pmatrix}
+n&0&\cdots&0\\
+n-1&0&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+1&0&\cdots&0
+\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Assume first that $n\ge2$. We prove that both matrices are similar to the same diagonal matrix
+\[
+D=\operatorname{diag}(n,0,\ldots,0).
+\]
+
+\medskip\noindent\textbf{The matrix $A$.} Let $e=(1,1,\ldots,1)^T$. Then $A=ee^T$. Because $e^Te=n$,
+\[
+Ae=ne.
+\]
+For $x\in\R^n$, we have $Ax=e(e^Tx)$. Consequently,
+\[
+\ker A=\{x\in\R^n:e^Tx=0\}.
+\]
+This has dimension $n-1$ and a basis
+\[
+e_1-e_2,\ e_1-e_3,\ \ldots,\ e_1-e_n,
+\]
+where $e_i$ denotes the $i$th standard coordinate vector. These vectors are eigenvectors for eigenvalue zero. Together with $e$, they form an eigenbasis. Thus $A\sim D$.
+
+\medskip\noindent\textbf{The matrix $B$.} Let $u=(n,n-1,\ldots,1)^T$. We have $B=ue_1^T$. Since $e_1^Tu=n$,
+\[
+Bu=nu.
+\]
+The equation $Bx=0$ is equivalent to $x_1=0$, so
+\[
+\ker B=\operatorname{span}\{e_2,e_3,\ldots,e_n\}.
+\]
+It follows that $u,e_2,\ldots,e_n$ is an eigenbasis of $B$: the first vector corresponds to $n$, and all remaining vectors correspond to zero. Therefore $B\sim D$.
+
+Since similarity is transitive,
+\[
+\boxed{A\sim D\sim B}.
+\]
+When $n=1$, both matrices equal $(1)$, so the result also holds in that case.
+
+\medskip\noindent\textbf{Alternative rank-one argument.} Every real rank-one matrix of the form $uv^T$, where $v^Tu\ne0$, has one nonzero eigenvalue $v^Tu$ and a zero eigenspace of dimension $n-1$. In particular, it is diagonalizable. Here both $A$ and $B$ are rank-one matrices with trace $n$, so they have the same eigenvalues and are diagonalizable. This yields the desired similarity without constructing the individual eigenbases.
+
+Although $A$ and $B$ are similar, they are not orthogonally similar when $n\ge2$. Indeed, orthogonal similarity preserves symmetry, whereas $A$ is symmetric and $B$ is not.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $V$ be an $n$-dimensional real inner product space, and let $\alpha_1,\ldots,\alpha_s\in V$. Define the $s\times s$ Gram matrix
+\[
+G=(g_{ij}),\qquad g_{ij}=\langle\alpha_i,\alpha_j\rangle.
+\]
+Prove that the rank of $G$ equals the rank of the vector system $(\alpha_1,\ldots,\alpha_s)$.
+\end{problem}
+\begin{solution}
+Let
+\[
+r=\dim\operatorname{span}\{\alpha_1,\ldots,\alpha_s\}.
+\]
+We give two proofs of the identity
+\[
+\boxed{\rank G=r}.
+\]
+
+\medskip\noindent\textbf{First proof: comparison of ranks.} If $r=0$, all the vectors vanish and $G=0$, so the result is obvious. Suppose $r>0$. By permuting the vectors, we may arrange that $\alpha_1,\ldots,\alpha_r$ are linearly independent. Simultaneously permuting the rows and columns of $G$ does not alter its rank.
+
+Let $G_{11}$ be the leading $r\times r$ principal submatrix of $G$. For any $x=(x_1,\ldots,x_r)^T\in\R^r$,
+\begin{align*}
+x^TG_{11}x
+&=\sum_{i,j=1}^r x_ix_j\langle\alpha_i,\alpha_j\rangle\\
+&=\left\langle\sum_{i=1}^r x_i\alpha_i,
+\sum_{j=1}^r x_j\alpha_j\right\rangle\\
+&=\left\|\sum_{i=1}^r x_i\alpha_i\right\|^2.
+\end{align*}
+If $x\ne0$, the linear combination in the last line is nonzero by independence. Thus $G_{11}$ is positive definite and $\rank G_{11}=r$. Since the rank of a submatrix cannot exceed the rank of the full matrix,
+\[
+\rank G\ge r.
+\]
+
+Conversely, $\alpha_1,\ldots,\alpha_r$ span all the vectors under consideration. For each $k>r$, there are coefficients $c_{ki}$ such that
+\[
+\alpha_k=\sum_{i=1}^r c_{ki}\alpha_i.
+\]
+Taking inner products with every $\alpha_j$ gives
+\[
+g_{kj}=\langle\alpha_k,\alpha_j\rangle
+=\sum_{i=1}^r c_{ki}g_{ij},
+\qquad j=1,\ldots,s.
+\]
+Thus the $k$th row of $G$ is a linear combination of its first $r$ rows. It follows that $\rank G\le r$. Combining the inequalities proves $\rank G=r$.
+
+\medskip\noindent\textbf{Second proof: equality of kernels.} Introduce the linear map
+\[
+F:\R^s\longrightarrow V,\qquad
+F(x)=\sum_{i=1}^s x_i\alpha_i.
+\]
+Its image is the span of the given vectors, so $\rank F=r$. For every $x\in\R^s$,
+\[
+Gx=\begin{pmatrix}
+\langle\alpha_1,F(x)\rangle\\
+\vdots\\
+\langle\alpha_s,F(x)\rangle
+\end{pmatrix},
+\qquad x^TGx=\|F(x)\|^2.
+\]
+If $F(x)=0$, then $Gx=0$. Conversely, if $Gx=0$, then $\|F(x)\|^2=x^TGx=0$, implying $F(x)=0$. Thus
+\[
+\ker G=\ker F.
+\]
+Both maps have domain dimension $s$, so rank--nullity yields
+\[
+\rank G=s-\dim\ker G=s-\dim\ker F=\rank F=r.
+\]
+
+\medskip\noindent\textbf{Matrix interpretation and consequences.} Choose an orthonormal basis of $V$, and let $C\in\R^{n\times s}$ be the matrix containing the coordinate vectors of the $\alpha_i$ as its columns. Then $G=C^TC$, and our result is the familiar identity
+\[
+\boxed{\rank(C^TC)=\rank C}.
+\]
+In particular, $G$ is always positive semidefinite. It is positive definite if and only if the original vector system is linearly independent, and $\det G=0$ if and only if the vectors are linearly dependent. These properties explain the importance of Gram matrices in least squares, singular value decomposition, and the geometry of vector systems.
+\end{solution}

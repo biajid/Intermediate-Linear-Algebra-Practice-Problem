@@ -1,0 +1,664 @@
+% !TeX root = main.tex
+\chapter{Problem Set 22}
+\label{chap:math214-midterm1-blue}
+
+
+\begin{problem}
+ The Mysterious Merchant sells three types
+of tea. Dragon Tea costs 2 gold coins for a sack containing
+25 pounds of tea. Serenity Tea costs 3 gold coins for a sack
+containing 20 pounds of tea. Miracle Tea costs 5 gold coins for
+a sack containing 30 pounds of tea.
+
+If Datura spends 25 gold coins to buy nine sacks containing
+a total of $W$ pounds of tea, how many sacks of each type did
+Datura buy?
+
+\medskip
+\noindent\textit{Editorial note: The original examination paper
+omits the numerical value of the total weight. We denote this
+missing quantity by $W$ rather than guessing its value.}
+\end{problem}
+
+\begin{solution}
+Let $x$, $y$, and $z$ denote the numbers of sacks of Dragon,
+Serenity, and Miracle Tea, respectively. The total number of
+sacks is nine, giving
+\[
+x+y+z=9.
+\]
+The total expenditure is 25 gold coins, so
+\[
+2x+3y+5z=25.
+\]
+Finally, the total weight in pounds gives
+\[
+25x+20y+30z=W.
+\]
+Thus the economic information has produced a system of three
+linear equations in three unknowns:
+\[
+\begin{cases}
+x+y+z=9,\\
+2x+3y+5z=25,\\
+25x+20y+30z=W.
+\end{cases}
+\]
+
+Subtract twice the first equation from the second:
+\[
+y+3z=7.
+\]
+Consequently,
+\[
+y=7-3z,\qquad
+x=9-y-z=2+2z.
+\]
+Substituting these expressions into the weight equation gives
+\begin{align*}
+W&=25(2+2z)+20(7-3z)+30z\\
+&=190+20z.
+\end{align*}
+Hence
+\[
+z=\frac{W-190}{20}.
+\]
+The other quantities are
+\[
+x=2+2\left(\frac{W-190}{20}\right)=\frac{W-170}{10},
+\]
+and
+\[
+y=7-3\left(\frac{W-190}{20}\right)=\frac{710-3W}{20}.
+\]
+Therefore, in terms of the missing weight,
+\[
+\boxed{
+\begin{aligned}
+x&=\frac{W-170}{10},\\
+y&=\frac{710-3W}{20},\\
+z&=\frac{W-190}{20}.
+\end{aligned}}
+\]
+
+However, we are counting sacks, so the answers must be
+nonnegative integers. The conditions $z\geq0$ and
+$y=7-3z\geq0$ imply $z\in\{0,1,2\}$. Therefore, all purchases
+compatible with the stated number of sacks and total price
+are as follows:
+\[
+\begin{array}{c|ccc|c}
+&x&y&z&W\text{ (lb)}\\
+\hline
+1&2&7&0&190\\
+2&4&4&1&210\\
+3&6&1&2&230
+\end{array}
+\]
+If at least one sack of each kind must be purchased, the first
+possibility is excluded.
+
+For example, \emph{if} the omitted total were 210 pounds, the
+answer would be four sacks of Dragon Tea, four sacks of
+Serenity Tea, and one sack of Miracle Tea. This is only an
+illustrative completion of the question.
+
+Without the missing weight, we cannot choose a unique
+purchase from the feasible possibilities.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Compute the orthogonal projection of
+\[
+u=\begin{pmatrix}-1\\1\\1\end{pmatrix}
+\]
+onto the line $L$ spanned by
+\[
+v=\begin{pmatrix}3\\4\\12\end{pmatrix}.
+\]
+\end{problem}
+
+\begin{solution}
+Since $L=\operatorname{span}\{v\}$, every vector on the line
+has the form $cv$ for some scalar $c$. We want the error
+$u-cv$ to be perpendicular to $v$. Consequently,
+\[
+v^T(u-cv)=0.
+\]
+Solving for $c$ gives
+\[
+c=\frac{v^Tu}{v^Tv}.
+\]
+Thus
+\[
+\operatorname{proj}_L(u)=\frac{v^Tu}{v^Tv}v.
+\]
+Computing the two inner products explicitly,
+\[
+v^Tu=3(-1)+4(1)+12(1)=13
+\]
+and
+\[
+v^Tv=3^2+4^2+12^2=9+16+144=169.
+\]
+Therefore,
+\[
+\boxed{
+\operatorname{proj}_L(u)=
+\frac{13}{169}\begin{pmatrix}3\\4\\12\end{pmatrix}
+=\frac1{13}\begin{pmatrix}3\\4\\12\end{pmatrix}.
+}
+\]
+As a check, the residual is
+\[
+u-\operatorname{proj}_L(u)
+=\frac1{13}\begin{pmatrix}-16\\9\\1\end{pmatrix},
+\]
+whose inner product with $v$ is
+$(-48+36+12)/13=0$, as required.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Construct a $4\times5$ matrix whose image is
+the subspace spanned by
+\[
+u=\begin{pmatrix}1\\2\\3\\4\end{pmatrix},
+\qquad
+v=\begin{pmatrix}1\\1\\1\\1\end{pmatrix}.
+\]
+\end{problem}
+
+\begin{solution}
+Recall that the image of a matrix is precisely the span of
+its columns. Thus we want five columns, all belonging to
+$\operatorname{span}\{u,v\}$, and together spanning that entire
+subspace.
+
+The simplest approach is to place the two given vectors as
+the first two columns and set the remaining three columns
+equal to zero:
+\[
+\boxed{
+A=\begin{pmatrix}
+1&1&0&0&0\\
+2&1&0&0&0\\
+3&1&0&0&0\\
+4&1&0&0&0
+\end{pmatrix}.
+}
+\]
+For every $x=(x_1,x_2,x_3,x_4,x_5)^T\in\R^5$,
+\[
+Ax=x_1u+x_2v,
+\]
+which belongs to the required subspace. Conversely, every
+linear combination $au+bv$ is obtained by taking
+$x=(a,b,0,0,0)^T$. Therefore
+\[
+\operatorname{im}(A)=\operatorname{span}\{u,v\}.
+\]
+This is not the only possible answer. For instance, we could
+use $u+v$, $2u-v$, or any other linear combinations for the
+remaining columns without changing the column space. What
+matters is that the chosen columns span exactly the given
+subspace.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Write down the matrix representing the
+linear transformation $T:\R^2\to\R^3$ satisfying
+\[
+T\begin{pmatrix}3\\0\end{pmatrix}
+=\begin{pmatrix}21\\15\\-12\end{pmatrix},
+\qquad
+T\begin{pmatrix}0\\2\end{pmatrix}
+=\begin{pmatrix}10\\12\\14\end{pmatrix}.
+\]
+\end{problem}
+
+\begin{solution}
+The standard matrix of a linear transformation
+$T:\R^2\to\R^3$ has two columns, namely $T(e_1)$ and
+$T(e_2)$.
+
+The first given input vector is $3e_1$. By linearity,
+\[
+3T(e_1)=T(3e_1)=\begin{pmatrix}21\\15\\-12\end{pmatrix},
+\]
+so
+\[
+T(e_1)=\frac13\begin{pmatrix}21\\15\\-12\end{pmatrix}
+=\begin{pmatrix}7\\5\\-4\end{pmatrix}.
+\]
+Similarly, the second input vector is $2e_2$, and hence
+\[
+T(e_2)=\frac12\begin{pmatrix}10\\12\\14\end{pmatrix}
+=\begin{pmatrix}5\\6\\7\end{pmatrix}.
+\]
+Placing these two images into columns gives the required matrix:
+\[
+\boxed{
+A=\begin{pmatrix}7&5\\5&6\\-4&7\end{pmatrix}.
+}
+\]
+Observe that the matrix has size $3\times2$, as expected:
+its input vectors have two components and its output vectors
+have three.
+\end{solution}
+
+\begin{problem}
+\textit{(10 points)} Write down three different bases of
+$\R^3$. You may not repeat any vectors; your answer must
+involve nine distinct vectors.
+\end{problem}
+
+\begin{solution}
+We know that the three standard basis vectors
+$e_1,e_2,e_3$ form a basis of $\R^3$.
+Multiplying each vector of a basis by a nonzero scalar
+preserves linear independence and its span.
+
+Thus one convenient choice is
+\[
+\mathcal B_1=
+\left\{
+\begin{pmatrix}1\\0\\0\end{pmatrix},
+\begin{pmatrix}0\\1\\0\end{pmatrix},
+\begin{pmatrix}0\\0\\1\end{pmatrix}
+\right\},
+\]
+\[
+\mathcal B_2=
+\left\{
+\begin{pmatrix}2\\0\\0\end{pmatrix},
+\begin{pmatrix}0\\2\\0\end{pmatrix},
+\begin{pmatrix}0\\0\\2\end{pmatrix}
+\right\},
+\]
+and
+\[
+\mathcal B_3=
+\left\{
+\begin{pmatrix}3\\0\\0\end{pmatrix},
+\begin{pmatrix}0\\3\\0\end{pmatrix},
+\begin{pmatrix}0\\0\\3\end{pmatrix}
+\right\}.
+\]
+The corresponding column matrices are $I_3$, $2I_3$, and
+$3I_3$, with determinants $1$, $8$, and $27$, respectively.
+Hence each collection forms a basis of $\R^3$, and all nine
+vectors are distinct.
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the matrix
+\[
+A=\begin{pmatrix}
+1&4&2&1&1\\
+0&1&1&-1&0\\
+1&5&3&0&0
+\end{pmatrix}
+\]
+and let $T$ be the transformation represented by $A$.
+\begin{enumerate}
+\item[(a)] Find a basis for $\ker(T)$.
+\item[(b)] Find a basis for $\operatorname{im}(T)$.
+\item[(c)] Find the rank of $A$.
+\item[(d)] Find the nullity of $A$.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+The matrix $A$ represents a map $T:\R^5\to\R^3$.
+All four questions can be answered using a single
+row reduction.
+
+Subtract the first row and then the second row from
+the third row:
+\[
+A\sim
+\begin{pmatrix}
+1&4&2&1&1\\
+0&1&1&-1&0\\
+0&0&0&0&-1
+\end{pmatrix}.
+\]
+Multiply the third row by $-1$. Next apply
+$R_1\leftarrow R_1-4R_2$ and $R_1\leftarrow R_1-R_3$:
+\[
+\operatorname{rref}(A)=
+\begin{pmatrix}
+1&0&-2&5&0\\
+0&1&1&-1&0\\
+0&0&0&0&1
+\end{pmatrix}.
+\]
+The pivot columns are $1,2,5$, while $x_3$ and $x_4$
+are free variables.
+
+\textbf{(a)} To find the kernel, solve $Ax=0$. The reduced
+system is
+\[
+x_1-2x_3+5x_4=0,\qquad
+x_2+x_3-x_4=0,\qquad x_5=0.
+\]
+Let $x_3=s$ and $x_4=t$. Then
+\[
+x_1=2s-5t,\qquad x_2=-s+t,\qquad x_5=0.
+\]
+Consequently,
+\[
+x=s\begin{pmatrix}2\\-1\\1\\0\\0\end{pmatrix}
++t\begin{pmatrix}-5\\1\\0\\1\\0\end{pmatrix}.
+\]
+The two vectors are independent because their third and
+fourth coordinates identify the two free parameters.
+Thus a basis for the kernel is
+\[
+\boxed{\left\{
+\begin{pmatrix}2\\-1\\1\\0\\0\end{pmatrix},
+\begin{pmatrix}-5\\1\\0\\1\\0\end{pmatrix}
+\right\}.}
+\]
+
+\textbf{(b)} To find a basis for the image, take the pivot
+columns of the \emph{original} matrix $A$, not of its reduced
+row echelon form. Therefore a basis is
+\[
+\boxed{\left\{
+\begin{pmatrix}1\\0\\1\end{pmatrix},
+\begin{pmatrix}4\\1\\5\end{pmatrix},
+\begin{pmatrix}1\\0\\0\end{pmatrix}
+\right\}.}
+\]
+Why must we use the original columns? Row operations preserve
+the dependence relations among columns, but can change the
+actual column space. The pivot indices tell us which
+original columns to select.
+
+\textbf{(c)} There are exactly three pivot positions, so
+\[
+\boxed{\rank(A)=3.}
+\]
+
+\textbf{(d)} Since the domain is $\R^5$, rank--nullity gives
+\[
+\dim(\ker(A))=5-3=2.
+\]
+Thus
+\[
+\boxed{\operatorname{nullity}(A)=2.}
+\]
+This agrees with the two vectors obtained in part (a).
+\end{solution}
+
+\begin{problem}
+\textit{(15 points)} Consider the matrices
+\[
+A=\begin{pmatrix}1&4&3\\0&1&-3\\0&0&1\end{pmatrix},
+\qquad
+B=\begin{pmatrix}1&0&0\\1&1&0\\-5&2&1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Compute $C=AB$.
+\item[(b)] Compute $A^{-1}$ or explain why $A$ is not invertible.
+\item[(c)] Compute $B^{-1}$ or explain why $B$ is not invertible.
+\item[(d)] Compute $C^{-1}$ or explain why $C$ is not invertible.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\textbf{(a)} Multiplying the rows of $A$ by the columns of $B$,
+we obtain
+\begin{align*}
+AB&=\begin{pmatrix}
+1+4-15&4+6&3\\
+1+15&1-6&-3\\
+-5&2&1
+\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-10&10&3\\16&-5&-3\\-5&2&1\end{pmatrix}.}
+\end{align*}
+
+\textbf{(b)} The matrix $A$ is upper triangular with diagonal
+entries all equal to one, so $\det(A)=1$. Hence $A$ is invertible.
+Augment $A$ with the identity:
+\[
+[A\mid I]=
+\left(\begin{array}{ccc|ccc}
+1&4&3&1&0&0\\
+0&1&-3&0&1&0\\
+0&0&1&0&0&1
+\end{array}\right).
+\]
+First apply $R_2\leftarrow R_2+3R_3$ and
+$R_1\leftarrow R_1-3R_3$:
+\[
+\left(\begin{array}{ccc|ccc}
+1&4&0&1&0&-3\\
+0&1&0&0&1&3\\
+0&0&1&0&0&1
+\end{array}\right).
+\]
+Finally, $R_1\leftarrow R_1-4R_2$ gives
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&-4&-15\\
+0&1&0&0&1&3\\
+0&0&1&0&0&1
+\end{array}\right).
+\]
+Therefore,
+\[
+\boxed{A^{-1}=\begin{pmatrix}1&-4&-15\\0&1&3\\0&0&1\end{pmatrix}.}
+\]
+
+\textbf{(c)} Similarly, $B$ is lower triangular with unit
+diagonal, so $\det(B)=1$ and its inverse exists.
+Augment with the identity:
+\[
+[B\mid I]=
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&0&0\\
+1&1&0&0&1&0\\
+-5&2&1&0&0&1
+\end{array}\right).
+\]
+Apply $R_2\leftarrow R_2-R_1$ and
+$R_3\leftarrow R_3+5R_1$:
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&0&0\\
+0&1&0&-1&1&0\\
+0&2&1&5&0&1
+\end{array}\right).
+\]
+Finally, use $R_3\leftarrow R_3-2R_2$:
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1&0&0\\
+0&1&0&-1&1&0\\
+0&0&1&7&-2&1
+\end{array}\right).
+\]
+Thus
+\[
+\boxed{B^{-1}=\begin{pmatrix}1&0&0\\-1&1&0\\7&-2&1\end{pmatrix}.}
+\]
+
+\textbf{(d)} Although we could invert $C$ directly by elimination,
+we have already computed $A^{-1}$ and $B^{-1}$. Recall that
+the inverse of a product reverses the order:
+\[
+(AB)^{-1}=B^{-1}A^{-1}.
+\]
+Indeed $(AB)(B^{-1}A^{-1})=I$ and
+$(B^{-1}A^{-1})(AB)=I$. Therefore,
+\begin{align*}
+C^{-1}
+&=\begin{pmatrix}1&0&0\\-1&1&0\\7&-2&1\end{pmatrix}
+  \begin{pmatrix}1&-4&-15\\0&1&3\\0&0&1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}1&-4&-15\\-1&5&18\\7&-30&-110\end{pmatrix}.}
+\end{align*}
+The order matters: $A^{-1}B^{-1}$ would instead be the
+inverse of $BA$.
+\end{solution}
+
+\begin{problem}
+\textit{(20 points)} Determine whether each statement is true
+or false. Each statement was worth two points in the original
+examination, which did not require explanations. In this book
+we provide a justification for each answer.
+
+\begin{enumerate}
+\item[(a)] Every system of five linear equations in three
+variables is consistent.
+
+\item[(b)] For any $5\times6$ matrix $A$ and any vector
+$b\in\R^5$, the system $Ax=b$ does not have a unique solution.
+
+\item[(c)] If $A$ is a $4\times4$ matrix and its reduced row
+echelon form is not the identity, then the columns of $A$
+must be linearly independent.
+
+\item[(d)] The map from the plane to itself sending
+\[
+\begin{pmatrix}x\\y\end{pmatrix}
+\longmapsto
+\begin{pmatrix}x+1\\y+1\end{pmatrix}
+\]
+is linear.
+
+\item[(e)] The matrix
+\[
+\begin{pmatrix}3/5&4/5\\-4/5&3/5\end{pmatrix}
+\]
+represents a rotation.
+
+\item[(f)] If $V$ is a five-dimensional vector space and
+$v_1,v_2,v_3,v_4,v_5$ span $V$, then these vectors are
+linearly independent.
+
+\item[(g)] If $A$ is an invertible matrix, then $A$ is square.
+
+\item[(h)] If the list of vectors $a,b,c,d,e,f,g$ contains
+three redundant vectors, then the list $g,f,e,d,c,b,a$
+also contains at least three redundant vectors.
+
+\item[(i)] If a $3\times7$ matrix represents a transformation
+$T$ and the image of $T$ is a plane, then the kernel of $T$
+is a line.
+
+\item[(j)] If $L$ is a one-dimensional subspace of $\R^3$,
+then there are infinitely many subspaces of $\R^3$ containing
+$L$.
+\end{enumerate}
+\end{problem}
+
+\begin{solution}
+\textbf{(a) False.} Consistency does not depend merely on
+the number of equations and unknowns. For example, consider
+\[
+\begin{cases}
+x=0,\\
+x=1,\\
+y=0,\\
+z=0,\\
+x+y+z=0.
+\end{cases}
+\]
+The first two equations contradict each other, so this
+system of five equations in three variables is inconsistent.
+
+\textbf{(b) True.} Since $A$ has six columns and only five
+rows, $\rank(A)\leq5$. Rank--nullity gives
+\[
+\dim(\ker(A))=6-\rank(A)\geq1.
+\]
+If the system is inconsistent, it has no solutions. If $x_*$ is
+a solution, choose a nonzero $v\in\ker(A)$. Then
+\[
+A(x_*+tv)=Ax_*+tAv=b
+\]
+for every $t\in\R$. Thus a consistent system has infinitely
+many solutions and never a unique one.
+
+\textbf{(c) False.} A square matrix has linearly independent
+columns precisely when every column contains a pivot,
+in which case its reduced row echelon form is the identity.
+Hence if $\operatorname{rref}(A)\ne I_4$, its columns are
+linearly dependent.
+
+\textbf{(d) False.} Calling the map $T$, we have
+\[
+T\begin{pmatrix}0\\0\end{pmatrix}
+=\begin{pmatrix}1\\1\end{pmatrix}\ne0.
+\]
+Every linear transformation must map zero to zero. This
+particular map is a translation.
+
+\textbf{(e) True.} A planar rotation through angle $\theta$
+has the matrix
+\[
+R(\theta)=\begin{pmatrix}
+\cos\theta&-\sin\theta\\
+\sin\theta&\cos\theta
+\end{pmatrix}.
+\]
+Taking $\cos\theta=3/5$ and $\sin\theta=-4/5$ yields exactly
+the given matrix. It represents a clockwise rotation through
+$\arctan(4/3)$.
+Alternatively, direct computation gives $A^TA=I_2$ and
+$\det(A)=1$, characterizing a proper planar rotation.
+
+\textbf{(f) True.} Any spanning list of exactly five vectors
+in a five-dimensional space must be a basis. If the vectors
+were dependent, we could remove a vector without changing
+their span, leaving at most four vectors spanning a
+five-dimensional space. This is impossible.
+
+\textbf{(g) True.} A two-sided inverse requires both
+$AB=I_m$ and $BA=I_n$ for an $m\times n$ matrix $A$ and an
+$n\times m$ matrix $B$. The first equation gives
+$m\leq\rank(A)$ and the second $n\leq\rank(A)$.
+Since $\rank(A)\leq\min(m,n)$, we must have $m=n$.
+Rectangular matrices may have one-sided inverses, but not
+two-sided inverses.
+
+\textbf{(h) True.} If a list of seven vectors contains
+three redundant vectors, meaning that three can be removed
+without changing the span, its span has dimension at most
+four. Reversing the list does not change its span or its
+rank.
+
+When the reversed list is processed in order, each vector
+either increases the dimension of the span by one or belongs
+to the span of the preceding vectors. At most four vectors
+can increase the dimension. Thus at least $7-4=3$ vectors
+are redundant in the reversed list as well.
+
+\textbf{(i) False.} The transformation has domain $\R^7$ and
+a two-dimensional image. Therefore rank--nullity gives
+\[
+\dim(\ker(T))=7-2=5.
+\]
+The kernel is a five-dimensional subspace, not a line.
+
+\textbf{(j) True.} Let $u\ne0$ span $L$, and extend $u$
+to a basis $(u,v,w)$ of $\R^3$. For every $t\in\R$, define
+the plane
+\[
+V_t=\operatorname{span}\{u,v+tw\}.
+\]
+Clearly $L\subseteq V_t$.
+
+Moreover, suppose $V_s=V_t$. Then there are scalars $a,b$
+such that
+\[
+v+sw=au+b(v+tw).
+\]
+By linear independence of $u,v,w$, comparing coefficients
+gives $a=0$, $b=1$, and $s=t$. Hence distinct real parameters
+give distinct planes. Because there are infinitely many
+real values of $t$, infinitely many subspaces of $\R^3$
+contain $L$.
+\end{solution}

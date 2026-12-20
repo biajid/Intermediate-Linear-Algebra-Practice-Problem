@@ -1,0 +1,504 @@
+% !TeX root = main.tex
+\chapter{Problem Set 14}
+
+
+\section{Fill-in-the-Blank Problems}
+\begin{problem}
+Find the eigenvalues of the matrix
+\[
+A=\begin{pmatrix}0&0&1\\0&2&0\\3&0&0\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+Expanding the characteristic determinant along the second row,
+\begin{align*}
+\det(\lambda I_3-A)
+&=\begin{vmatrix}\lambda&0&-1\\0&\lambda-2&0\\-3&0&\lambda\end{vmatrix}\\
+&=(\lambda-2)(\lambda^2-3).
+\end{align*}
+Thus the eigenvalues are
+\[
+\boxed{2,\quad \sqrt3,\quad -\sqrt3}.
+\]
+
+\medskip\noindent\textbf{Alternative argument.} The second standard basis vector is an eigenvector with eigenvalue $2$. Also, $\operatorname{span}\{e_1,e_3\}$ is invariant under $A$, and the matrix of its restriction to this subspace is $\begin{pmatrix}0&1\\3&0\end{pmatrix}$. Its eigenvalues satisfy $\lambda^2=3$. This gives the same spectrum.
+
+As a consistency check, the sum of the eigenvalues equals $\operatorname{tr}A=2$, and their product equals $\det A=-6$.
+\end{solution}
+
+\begin{problem}
+How many congruence equivalence classes are there in the set of all real symmetric $3\times3$ matrices?
+\end{problem}
+\begin{solution}
+By Sylvester's law of inertia, every real symmetric matrix is congruent to exactly one canonical form of the type
+\[
+\operatorname{diag}(I_p,-I_q,0_r),
+\]
+where $p,q,r$ denote the numbers of positive, negative, and zero eigenvalues, respectively, counted with multiplicities. Here
+\[
+p+q+r=3,\qquad p,q,r\ge0.
+\]
+Two real symmetric matrices are congruent if and only if these three integers agree.
+
+The number of possible triples is the number of nonnegative integer solutions to $p+q+r=3$. By the stars-and-bars counting formula, this is
+\[
+\boxed{\binom{3+3-1}{3-1}=\binom52=10}.
+\]
+Alternatively, group the matrices by rank $k=p+q$. The possible ranks $0,1,2,3$ give $1,2,3,4$ choices of positive inertia index, respectively, for a total of $10$.
+
+In general, the real symmetric $n\times n$ matrices have $\binom{n+2}{2}$ congruence classes.
+\end{solution}
+
+\begin{problem}
+Determine the positive inertia index of the real quadratic form
+\[
+Q(x_1,x_2,x_3,x_4)=\sum_{1\le i<j\le4}(x_i-x_j)^2.
+\]
+\end{problem}
+\begin{solution}
+Since $Q$ is a sum of squares, it is positive semidefinite. Its positive inertia index therefore equals the rank of its symmetric matrix.
+
+Let $x=(x_1,x_2,x_3,x_4)^T$ and $e=(1,1,1,1)^T$. Expanding the six squared differences,
+\[
+Q(x)=4\sum_{i=1}^4x_i^2-\left(\sum_{i=1}^4x_i\right)^2.
+\]
+Thus $Q(x)=x^TAx$, where
+\[
+A=4I_4-ee^T=\begin{pmatrix}
+3&-1&-1&-1\\
+-1&3&-1&-1\\
+-1&-1&3&-1\\
+-1&-1&-1&3
+\end{pmatrix}.
+\]
+Since $e^Te=4$, we have $Ae=0$. Meanwhile, for each $v\perp e$, $Av=4v$. Thus $A$ has eigenvalues $0,4,4,4$. Its positive inertia index is
+\[
+\boxed{3}.
+\]
+
+\medskip\noindent\textbf{Geometric interpretation.} The matrix is four times the orthogonal projector onto the subspace $e^\perp$:
+\[
+A=4\left(I_4-\frac{ee^T}{4}\right).
+\]
+The quadratic form ignores the component of a vector in the direction of $e$. Equivalently, $Q(x)=0$ precisely when all four coordinates are equal. This matrix is also the graph Laplacian of the complete graph on four vertices.
+\end{solution}
+
+\begin{problem}
+Let $\mathcal A:\R^3\to\R^3$ be the linear transformation defined by
+\[
+\mathcal A\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+=\begin{pmatrix}x_1\\0\\x_3\end{pmatrix}.
+\]
+Find its matrix in the standard basis.
+\end{problem}
+\begin{solution}
+For the standard basis vectors $e_1,e_2,e_3$,
+\[
+\mathcal A(e_1)=e_1,\qquad \mathcal A(e_2)=0,\qquad
+\mathcal A(e_3)=e_3.
+\]
+The columns of the representing matrix are their images, so
+\[
+\boxed{A=\begin{pmatrix}1&0&0\\0&0&0\\0&0&1\end{pmatrix}}.
+\]
+The transformation is the orthogonal projection onto the $x_1x_3$-plane. Its matrix satisfies $A^2=A$ and $A^T=A$, and its kernel is $\operatorname{span}\{e_2\}$.
+\end{solution}
+
+\begin{problem}
+Let $V$ be an $n$-dimensional real inner product space, and let $\gamma\in V$ be a fixed unit vector. Consider the linear transformation
+\[
+\mathcal A(\alpha)=\alpha-2\langle\alpha,\gamma\rangle\gamma.
+\]
+Find its $n$ eigenvalues, counting multiplicities.
+\end{problem}
+\begin{solution}
+Decompose any $\alpha\in V$ into its components parallel and perpendicular to $\gamma$:
+\[
+\alpha=\langle\alpha,\gamma\rangle\gamma+\alpha_\perp,
+\qquad \alpha_\perp\perp\gamma.
+\]
+Then
+\[
+\mathcal A(\alpha)=-\langle\alpha,\gamma\rangle\gamma+\alpha_\perp.
+\]
+In particular,
+\[
+\mathcal A(\gamma)=-\gamma,
+\qquad \mathcal A(v)=v\quad\text{for every }v\perp\gamma.
+\]
+Because $\dim\operatorname{span}\{\gamma\}=1$ and $\dim\gamma^\perp=n-1$, the eigenvalues are
+\[
+\boxed{-1\text{ (once)},\qquad 1\text{ ($n-1$ times)}}.
+\]
+For $n=1$, only the eigenvalue $-1$ occurs.
+
+\medskip\noindent\textbf{Householder reflection.} In an orthonormal coordinate system, the matrix of this transformation is
+\[
+H=I_n-2\gamma\gamma^T.
+\]
+Since $\gamma^T\gamma=1$, direct multiplication gives
+\[
+H^T=H,\qquad H^2=I_n,\qquad H^TH=I_n.
+\]
+The transformation reflects a vector across the hyperplane $\gamma^\perp$: it reverses the normal component and preserves every tangential component. Such Householder transformations are fundamental in numerical linear algebra, notably in QR factorization and reductions to structured matrices.
+\end{solution}
+
+\section{True-or-False Problems}
+\begin{problem}
+The matrices representing a linear transformation on an $n$-dimensional vector space $V$ with respect to two different ordered bases are congruent.
+\end{problem}
+\begin{solution}
+\textbf{False.} The correct relation is similarity. If $P$ is the change-of-basis matrix and $A$ is the original representation, the new matrix is $P^{-1}AP$.
+
+Consider the similar real matrices
+\[
+A=\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad B=\begin{pmatrix}1&1/2\\0&1\end{pmatrix}.
+\]
+Indeed, $B=SAS^{-1}$ for $S=\operatorname{diag}(1,2)$. Suppose, toward a contradiction, that there exists an invertible $Q$ such that $B=QAQ^T$. Taking determinants gives
+\[
+1=\det B=(\det Q)^2\det A=(\det Q)^2,
+\]
+so $\det Q=\pm1$.
+
+On the other hand, taking the skew-symmetric parts,
+\[
+B-B^T=Q(A-A^T)Q^T.
+\]
+Let $J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$. Then $A-A^T=J$ and $B-B^T=J/2$. For any $2\times2$ matrix $Q=\begin{pmatrix}a&b\\c&d\end{pmatrix}$, direct multiplication gives
+\[
+QJQ^T=(ad-bc)J=(\det Q)J.
+\]
+Hence the equation $J/2=(\det Q)J$ forces $\det Q=1/2$, contradicting the determinant condition. The matrices are not congruent.
+
+\medskip\noindent\textbf{Distinction.} A linear operator has one input basis and the same output basis, so its representation changes by similarity. A bilinear form instead changes by congruence, $A\mapsto P^TAP$, because both vector arguments undergo the basis change.
+\end{solution}
+
+\begin{problem}
+Every real square matrix is similar over the real numbers to an upper triangular matrix.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider the real matrix
+\[
+A=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+Its characteristic polynomial is $\lambda^2+1$, so its eigenvalues are $i$ and $-i$. If $A$ were similar over $\R$ to a real upper triangular matrix, its eigenvalues would be the real diagonal entries of that triangular matrix. This contradicts the existence of nonreal eigenvalues.
+
+Every complex square matrix is similar over $\C$ to an upper triangular matrix, as proved in Chapter 13. The distinction between the real and complex fields is essential.
+\end{solution}
+
+\begin{problem}
+Every real orthogonal matrix is orthogonally similar to a diagonal matrix.
+\end{problem}
+\begin{solution}
+\textbf{False.} Again consider
+\[
+A=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+We have $A^TA=I_2$, so $A$ is orthogonal. However, it has no real eigenvalues and therefore cannot be diagonalized over $\R$, even by an arbitrary real invertible change of basis.
+
+Alternatively, if a real matrix is orthogonally similar to a real diagonal matrix $D$, then it has the form $A=PDP^T$ and must be symmetric. The matrix in this example is not symmetric.
+
+Thus the spectral theorem for real symmetric matrices should not be confused with a claim about all real orthogonal matrices. Orthogonal matrices are normal and can be unitarily diagonalized over $\C$, but a real orthogonal basis need not diagonalize them.
+\end{solution}
+
+\begin{problem}
+Let $A,B$ be real $n\times n$ matrices. If $A$ is invertible, then $AB$ and $BA$ are similar.
+\end{problem}
+\begin{solution}
+\textbf{True.} Multiply $AB$ on the left by $A^{-1}$ and on the right by $A$:
+\[
+\boxed{A^{-1}(AB)A=BA}.
+\]
+This is exactly the similarity relation.
+
+The invertibility assumption is sufficient but not necessary. Without it, however, the statement does not always hold. For example, with $A=\operatorname{diag}(1,0)$ and $B=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, we obtain $AB=B\ne0$ but $BA=0$. These matrices have different ranks and cannot be similar.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a real symmetric $n\times n$ matrix. If every leading principal minor of $A$ is nonnegative, then $A$ is positive semidefinite.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A=\begin{pmatrix}0&0&0\\0&1&0\\0&0&-1\end{pmatrix}.
+\]
+All three leading principal minors are zero and hence nonnegative. Nevertheless,
+\[
+x^TAx=x_2^2-x_3^2,
+\]
+which is negative for $x=(0,0,1)^T$. Therefore $A$ is not positive semidefinite.
+
+\medskip\noindent\textbf{Correct criteria.} For a real symmetric matrix:
+\begin{enumerate}
+\item Positive definiteness is equivalent to the strict positivity of all leading principal minors (Sylvester's criterion).
+\item Positive semidefiniteness is equivalent to the nonnegativity of \emph{all} principal minors, not merely the leading ones.
+\end{enumerate}
+For the second statement, necessity follows because every principal submatrix of a positive semidefinite matrix is positive semidefinite. Conversely, if every principal minor is nonnegative, then all coefficients of $\det(tI_n+A)$ are nonnegative: the coefficient of $t^{n-k}$ is the sum of the order-$k$ principal minors. The leading coefficient is $1$, so $\det(tI_n+A)>0$ for $t>0$. If the real symmetric matrix $A$ had a negative eigenvalue $\lambda$, then at $t=-\lambda>0$ this determinant would vanish. Thus every eigenvalue is nonnegative, proving positive semidefiniteness.
+\end{solution}
+
+\section{Written-Response Problems}
+\begin{problem}[Original Question 3; 12 points]
+A linear transformation $\mathcal A:\R^3\to\R^3$ maps the vectors
+\[
+\alpha_1=\begin{pmatrix}2\\3\\5\end{pmatrix},\quad
+\alpha_2=\begin{pmatrix}0\\1\\2\end{pmatrix},\quad
+\alpha_3=\begin{pmatrix}1\\0\\0\end{pmatrix}
+\]
+to
+\[
+\beta_1=\begin{pmatrix}1\\2\\0\end{pmatrix},\quad
+\beta_2=\begin{pmatrix}2\\4\\-1\end{pmatrix},\quad
+\beta_3=\begin{pmatrix}3\\0\\5\end{pmatrix},
+\]
+respectively.
+\begin{enumerate}
+\item Find the matrix of $\mathcal A$ in the ordered basis $(\beta_1,\beta_2,\beta_3)$.
+\item Find the matrix of $\mathcal A$ in the standard basis of $\R^3$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Introduce the matrices whose columns are the prescribed input and output vectors:
+\[
+S=(\alpha_1\ \alpha_2\ \alpha_3)
+=\begin{pmatrix}2&0&1\\3&1&0\\5&2&0\end{pmatrix},
+\quad
+T=(\beta_1\ \beta_2\ \beta_3)
+=\begin{pmatrix}1&2&3\\2&4&0\\0&-1&5\end{pmatrix}.
+\]
+Their determinants are $\det S=1$ and $\det T=-6$. In particular, both ordered systems are bases.
+
+It is convenient to compute the standard representation first, and then change basis to obtain the answer to part (1).
+
+\medskip\noindent\textbf{(2) Matrix in the standard basis.} Let $M$ denote the matrix of $\mathcal A$ in the standard coordinates. The conditions $M\alpha_i=\beta_i$ are equivalent to
+\[
+MS=T.
+\]
+Since $S$ is invertible, there is a unique such matrix:
+\[
+M=TS^{-1}.
+\]
+By elimination, or the adjugate formula,
+\[
+S^{-1}=\begin{pmatrix}0&2&-1\\0&-5&3\\1&-4&2\end{pmatrix}.
+\]
+Therefore
+\begin{align*}
+M&=\begin{pmatrix}1&2&3\\2&4&0\\0&-1&5\end{pmatrix}
+\begin{pmatrix}0&2&-1\\0&-5&3\\1&-4&2\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}3&-20&11\\0&-16&10\\5&-15&7\end{pmatrix}}.
+\end{align*}
+
+\medskip\noindent\textbf{(1) Matrix in the $\beta$-basis.} The matrix $N$ representing $\mathcal A$ in the ordered basis $(\beta_1,\beta_2,\beta_3)$ satisfies
+\[
+MT=TN.
+\]
+Thus $N=T^{-1}MT$. Since $M=TS^{-1}$, this simplifies to
+\[
+N=T^{-1}(TS^{-1})T=S^{-1}T.
+\]
+Consequently,
+\begin{align*}
+N&=\begin{pmatrix}0&2&-1\\0&-5&3\\1&-4&2\end{pmatrix}
+\begin{pmatrix}1&2&3\\2&4&0\\0&-1&5\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}4&9&-5\\-10&-23&15\\-7&-16&13\end{pmatrix}}.
+\end{align*}
+
+\medskip\noindent\textbf{Interpretation.} The columns of $S^{-1}T$ are the coordinates of the $\beta_j$ in the $\alpha$-basis. For instance,
+\[
+\beta_1=4\alpha_1-10\alpha_2-7\alpha_3.
+\]
+Applying the linear transformation gives
+\[
+\mathcal A(\beta_1)=4\beta_1-10\beta_2-7\beta_3,
+\]
+which explains why this same coordinate column is the first column of $N$. The other two columns follow in the same way.
+\end{solution}
+
+\begin{problem}[Original Question 4; 16 points]
+Let $V$ be a three-dimensional real inner product space. The Gram matrix of the ordered basis $(\alpha_1,\alpha_2,\alpha_3)$ is
+\[
+G=\begin{pmatrix}
+1&0&1\\
+0&10&-2\\
+1&-2&2
+\end{pmatrix}.
+\]
+Apply Gram--Schmidt orthonormalization to this basis to obtain an orthonormal basis of $V$.
+\end{problem}
+\begin{solution}
+Using the convention $G_{ij}=\langle\alpha_i,\alpha_j\rangle$, the data give
+\[
+\|\alpha_1\|^2=1,\quad \|\alpha_2\|^2=10,\quad
+\|\alpha_3\|^2=2,
+\]
+and
+\[
+\langle\alpha_1,\alpha_2\rangle=0,\quad
+\langle\alpha_1,\alpha_3\rangle=1,\quad
+\langle\alpha_2,\alpha_3\rangle=-2.
+\]
+
+\medskip\noindent\textbf{Step 1.} The first basis vector has norm one, so set $e_1=\alpha_1$.
+
+\medskip\noindent\textbf{Step 2.} Since $\alpha_2$ is already perpendicular to $e_1$,
+\[
+u_2=\alpha_2-\langle\alpha_2,e_1\rangle e_1=\alpha_2.
+\]
+Normalizing gives
+\[
+e_2=\frac{\alpha_2}{\sqrt{10}}.
+\]
+
+\medskip\noindent\textbf{Step 3.} The remaining projection coefficients are
+\[
+\langle\alpha_3,e_1\rangle=1,\qquad
+\langle\alpha_3,e_2\rangle=-\frac2{\sqrt{10}}.
+\]
+Subtracting these orthogonal projections yields
+\begin{align*}
+u_3
+&=\alpha_3-\langle\alpha_3,e_1\rangle e_1
+-\langle\alpha_3,e_2\rangle e_2\\
+&=\alpha_3-\alpha_1+\frac15\alpha_2.
+\end{align*}
+The squared norm is
+\begin{align*}
+\|u_3\|^2
+&=\|\alpha_3\|^2-|\langle\alpha_3,e_1\rangle|^2
+-|\langle\alpha_3,e_2\rangle|^2\\
+&=2-1-\frac4{10}=\frac35.
+\end{align*}
+Hence
+\[
+e_3=\sqrt{\frac53}\left(\alpha_3-\alpha_1+\frac15\alpha_2\right).
+\]
+The required orthonormal basis is
+\[
+\boxed{\left(\alpha_1,\ \frac{\alpha_2}{\sqrt{10}},\
+\sqrt{\frac53}\left(\alpha_3-\alpha_1+\frac15\alpha_2\right)\right)}.
+\]
+In expanded form,
+\[
+e_3=-\frac{\sqrt{15}}3\alpha_1
++\frac{\sqrt{15}}{15}\alpha_2
++\frac{\sqrt{15}}3\alpha_3.
+\]
+
+\medskip\noindent\textbf{Connection with Cholesky factorization.} The original basis vectors can be reconstructed from the new orthonormal basis using
+\[
+(\alpha_1\ \alpha_2\ \alpha_3)=(e_1\ e_2\ e_3)R,
+\qquad
+R=\begin{pmatrix}
+1&0&1\\
+0&\sqrt{10}&-2/\sqrt{10}\\
+0&0&\sqrt{3/5}
+\end{pmatrix}.
+\]
+Since the new basis is orthonormal, taking inner products of both sides yields $G=R^TR$. Thus the triangular coefficients obtained from Gram--Schmidt give the Cholesky factor of the Gram matrix.
+\end{solution}
+
+\begin{problem}[Original Question 5]
+A quadric surface in a three-dimensional Cartesian coordinate system is given by
+\[
+2x^2+6y^2+2z^2+8xz=1.
+\]
+Use an orthogonal transformation to put this equation into standard form, and identify the surface.
+\end{problem}
+\begin{solution}
+Let $X=(x,y,z)^T$. The equation can be expressed as $X^TAX=1$, where
+\[
+A=\begin{pmatrix}2&0&4\\0&6&0\\4&0&2\end{pmatrix}.
+\]
+The second standard basis vector is an eigenvector with eigenvalue $6$. On the $xz$-plane, the remaining two-dimensional block is
+\[
+\begin{pmatrix}2&4\\4&2\end{pmatrix}.
+\]
+Its eigenvalues are $6$ and $-2$, with eigenvectors $(1,1)^T$ and $(1,-1)^T$, respectively. Hence an orthonormal eigenbasis of $\R^3$ is
+\[
+u_1=\frac1{\sqrt2}\begin{pmatrix}1\\0\\1\end{pmatrix},
+\quad u_2=\begin{pmatrix}0\\1\\0\end{pmatrix},
+\quad u_3=\frac1{\sqrt2}\begin{pmatrix}1\\0\\-1\end{pmatrix}.
+\]
+Let
+\[
+P=(u_1\ u_2\ u_3)=\begin{pmatrix}
+1/\sqrt2&0&1/\sqrt2\\
+0&1&0\\
+1/\sqrt2&0&-1/\sqrt2
+\end{pmatrix}.
+\]
+It satisfies $P^TP=I_3$ and
+\[
+P^TAP=\operatorname{diag}(6,6,-2).
+\]
+Introduce the new coordinates by
+\[
+\begin{pmatrix}u\\v\\w\end{pmatrix}=P^TX
+=\begin{pmatrix}(x+z)/\sqrt2\\y\\(x-z)/\sqrt2\end{pmatrix}.
+\]
+Equivalently, $x=(u+w)/\sqrt2$, $y=v$, and $z=(u-w)/\sqrt2$. Substitution reduces the original equation to
+\[
+\boxed{6u^2+6v^2-2w^2=1}.
+\]
+In normalized form,
+\[
+\boxed{\frac{u^2}{1/6}+\frac{v^2}{1/6}-\frac{w^2}{1/2}=1}.
+\]
+This is a \emph{one-sheeted hyperboloid}, whose axis in the original coordinates has direction $(1,0,-1)^T$.
+
+\medskip\noindent\textbf{Orientation of the transformation.} The chosen $P$ is orthogonal with determinant $-1$, which is allowed by the problem. If a proper rotation is preferred, replace $u_3$ by $-u_3$. This reverses the sign of the new coordinate $w$, has no effect on the standard equation, and changes the determinant of $P$ to $1$.
+\end{solution}
+
+\begin{problem}[Original Question 6]
+Let $A$ and $B$ be real symmetric $n\times n$ matrices satisfying $AB=BA$. Prove that there exists an orthogonal matrix $P$ such that both $P^TAP$ and $P^TBP$ are diagonal.
+\end{problem}
+\begin{solution}
+This is the simultaneous orthogonal diagonalization theorem, which also appeared in Chapter 12. We give a complete proof using invariant subspaces.
+
+By the spectral theorem, $A$ admits a decomposition into mutually orthogonal eigenspaces:
+\[
+\R^n=V_1\oplus V_2\oplus\cdots\oplus V_s,
+\qquad V_i=\ker(A-\lambda_iI_n),
+\]
+where $\lambda_1,\ldots,\lambda_s$ are the distinct eigenvalues of $A$.
+
+\medskip\noindent\textbf{Step 1: Invariance under $B$.} For any $v\in V_i$, commutativity implies
+\[
+A(Bv)=B(Av)=B(\lambda_i v)=\lambda_i Bv.
+\]
+Thus $Bv\in V_i$. Each eigenspace of $A$ is invariant under $B$.
+
+\medskip\noindent\textbf{Step 2: Diagonalize $B$ within each eigenspace.} The restriction $B_i=B|_{V_i}$ is a self-adjoint linear transformation on the inner product space $V_i$, because $B$ is real symmetric and $V_i$ is invariant under $B$:
+\[
+\langle B_ix,y\rangle=\langle x,B_iy\rangle,
+\qquad x,y\in V_i.
+\]
+By the spectral theorem for real inner product spaces, $V_i$ has an orthonormal basis $(u_{i1},\ldots,u_{ir_i})$ of eigenvectors of $B_i$. Let their eigenvalues be $\mu_{i1},\ldots,\mu_{ir_i}$.
+
+Since every $u_{ij}$ lies in $V_i$, these vectors also satisfy
+\[
+Au_{ij}=\lambda_i u_{ij},
+\qquad Bu_{ij}=\mu_{ij}u_{ij}.
+\]
+They are common eigenvectors of $A$ and $B$.
+
+\medskip\noindent\textbf{Step 3: Assemble the common orthonormal basis.} Distinct eigenspaces of a real symmetric matrix are mutually orthogonal. Therefore the union of the orthonormal bases of $V_1,\ldots,V_s$ is an orthonormal basis of $\R^n$.
+
+Let $P$ be the matrix having these basis vectors as its columns, ordered by eigenspace. Then $P^TP=I_n$, and the eigenvalue relations above immediately give
+\[
+P^TAP=\operatorname{diag}(\lambda_1I_{r_1},\ldots,\lambda_sI_{r_s}),
+\]
+and
+\[
+P^TBP=\operatorname{diag}(\mu_{11},\ldots,\mu_{sr_s}),
+\]
+where the entries of the second diagonal follow the same ordering of the columns of $P$. Thus both matrices are diagonal, completing the proof.
+
+\medskip\noindent\textbf{Converse.} If two real symmetric matrices are simultaneously orthogonally diagonalizable, then their two diagonal representatives commute. Conjugating back shows $AB=BA$. Consequently,
+\[
+\boxed{AB=BA\iff A,B\text{ admit a common orthonormal eigenbasis}.}
+\]
+
+
+\end{solution}
