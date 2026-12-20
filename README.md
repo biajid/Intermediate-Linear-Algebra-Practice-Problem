@@ -10,7 +10,7 @@ The primary objective of this project is to bridge that gap by providing a
 comprehensive collection of linear algebra problems suitable for students taking
 200- and 300-level undergraduate linear algebra courses.
 
-Most problems are intended to be solved within approximately five minutes by
+Most problems are intended to be solved within approximately ten to fifteen minutes by
 a student who has adequately understood the relevant concepts. Some problems
 are considerably more challenging, and students should not be discouraged if
 they require additional time to solve them.
