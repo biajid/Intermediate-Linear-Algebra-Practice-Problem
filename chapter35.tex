@@ -1,0 +1,1709 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics VII: Perturbation and Multigrid]{Advanced Topics VII: Perturbation Theory, Multigrid, and Low-Rank Dynamics}
+\label{chap:advanced-topics-vii}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 15, 2021, supplied in \texttt{tma4205\_h21.pdf}.
+The six problems and all ten parts are included in their original
+order, with expanded derivations and corrected mathematical
+statements.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+This chapter connects several ideas we have already encountered:
+orthogonal transformations, eigenvalue sensitivity, Krylov
+subspaces, Fourier-mode analysis, and low-rank approximation.
+We will also introduce multigrid and dynamic low-rank
+approximation. Throughout, matrices are real unless otherwise
+specified.
+
+\begin{problem}
+For a real $m\times m$ matrix $B$, define the Cayley
+transformation, whenever the indicated inverse exists, by
+\[
+\operatorname{cay}(B)=
+\left(I-\frac12B\right)^{-1}\left(I+\frac12B\right).
+\]
+Suppose $B$ is skew-symmetric, i.e., $B^T=-B$, and
+$U\in\R^{m\times k}$ has orthonormal columns.
+Prove that $\widetilde U=\operatorname{cay}(B)U$ also
+has orthonormal columns.
+\end{problem}
+\begin{solution}
+Recall that a matrix $U$ has orthonormal columns precisely
+when $U^TU=I_k$. We will establish a stronger result:
+the Cayley transformation of a real skew-symmetric matrix
+is an orthogonal matrix. Then the desired statement will
+follow immediately.
+
+\textbf{Step 1: Explain why the inverse exists.}
+
+Put $S=B/2$. Since $S^T=-S$, for any real vector
+$x$ the scalar $x^TSx$ satisfies
+\[
+x^TSx=(x^TSx)^T=x^TS^Tx=-x^TSx.
+\]
+Thus $x^TSx=0$.
+
+Suppose $(I-S)x=0$. Then $Sx=x$. Multiplying on the
+left by $x^T$ gives
+\[
+0=x^TSx=x^Tx=\|x\|_2^2.
+\]
+Hence $x=0$, so the kernel of $I-S$ is trivial and
+$I-S$ is invertible. Similarly, if $(I+S)x=0$,
+then $Sx=-x$, giving
+\[
+0=x^TSx=-\|x\|_2^2.
+\]
+Therefore $I+S$ is also invertible.
+
+\textbf{Step 2: Use skew-symmetry and commutativity.}
+
+For convenience, let
+\[
+M=I-S,\qquad N=I+S,\qquad Q=M^{-1}N.
+\]
+Because $S$ is skew-symmetric, $M^T=N$ and $N^T=M$.
+Furthermore,
+\[
+MN=(I-S)(I+S)=I-S^2=(I+S)(I-S)=NM.
+\]
+Thus $M$ and $N$ commute; their inverses commute as well
+with both matrices. For example, $MN=NM$ implies
+$M^{-1}N=NM^{-1}$ by multiplying on the appropriate
+sides by $M^{-1}$.
+
+Now compute the transpose:
+\begin{align*}
+Q^T&=(M^{-1}N)^T\\
+&=N^T(M^T)^{-1}\\
+&=MN^{-1}.
+\end{align*}
+Consequently,
+\begin{align*}
+Q^TQ
+&=MN^{-1}M^{-1}N\\
+&=MM^{-1}N^{-1}N\\
+&=I.
+\end{align*}
+In the second line, we used commutativity to interchange
+$N^{-1}$ and $M^{-1}$. Therefore
+\[
+\boxed{Q=\operatorname{cay}(B)\quad\text{is orthogonal}.}
+\]
+
+\textbf{Step 3: Preserve the column inner products.}
+
+Since $\widetilde U=QU$, we have
+\[
+\widetilde U^T\widetilde U
+=(QU)^T(QU)=U^TQ^TQU=U^TU=I_k.
+\]
+Thus the columns of $\widetilde U$ remain orthonormal.
+
+\textbf{Why is this transformation useful?}
+
+Suppose an algorithm starts with an orthonormal basis $U$
+and continuously updates it. An unrestricted additive
+update, such as $U+\varepsilon BU$, need not preserve
+orthonormality. In contrast, an update of the form
+$\operatorname{cay}(\varepsilon B)U$, for real $\varepsilon$
+and skew-symmetric $B$, preserves it exactly in exact
+arithmetic.
+
+For small $\varepsilon$ we can expand the inverse in a
+Neumann series:
+\[
+\operatorname{cay}(\varepsilon B)
+=I+\varepsilon B+\frac{\varepsilon^2}{2}B^2
++O(\varepsilon^3).
+\]
+These are precisely the first three terms of the matrix
+exponential $e^{\varepsilon B}$. Thus the Cayley
+transformation provides a rational, second-order
+approximation to an orthogonal exponential update.
+
+For numerical computation, we need not form an inverse.
+Instead solve the linear system with several right-hand
+sides:
+\begin{verbatim}
+m = 5;
+k = 3;
+[U,~] = qr(randn(m,k),0);
+B = randn(m);
+B = B-B';
+Ut = (eye(m)-B/2)\((eye(m)+B/2)*U);
+norm(Ut'*Ut-eye(k),'fro')
+\end{verbatim}
+The final result should be close to zero, up to
+floating-point roundoff.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+D=\operatorname{diag}\left(1,\frac12,\ldots,\frac1{2^{n-1}}\right)
+\in\R^{n\times n},
+\qquad \|b\|_2=\|w\|_2=1.
+\]
+Consider the perturbed system
+\[
+(D+\varepsilon ww^T)x(\varepsilon)=b+\varepsilon w,
+\]
+where $Dx=b$ and $\varepsilon\in\R$ is small.
+
+\begin{enumerate}
+\item[(a)] Find an upper bound for the relative error
+$\|x(\varepsilon)-x\|_2/\|x\|_2$. Discuss what happens
+as $n$ increases.
+\item[(b)] Consider the eigenvalues of the same perturbed
+matrix:
+\[
+(D+\varepsilon ww^T)v(\varepsilon)
+=\lambda(\varepsilon)v(\varepsilon).
+\]
+Find an upper bound for the absolute perturbation of an
+eigenvalue of $D$. Discuss the effects of increasing
+$n$ on absolute eigenvalue conditioning, relative
+accuracy, and eigenvector sensitivity.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Sensitivity of the linear system.}
+
+Recall that the spectral condition number of a nonsingular
+matrix $A$ is
+\[
+\kappa_2(A)=\|A\|_2\|A^{-1}\|_2
+=\frac{\sigma_{\max}(A)}{\sigma_{\min}(A)}.
+\]
+Since $D$ is diagonal and positive definite, its eigenvalues
+and singular values are identical. Its largest singular
+value is one, while its smallest is $2^{-(n-1)}$.
+Consequently,
+\[
+\|D\|_2=1,\quad
+\|D^{-1}\|_2=2^{n-1},\quad
+\boxed{\kappa_2(D)=2^{n-1}.}
+\]
+
+Let $F=ww^T$. The assumption $\|w\|_2=1$ implies
+$Fw=w(w^Tw)=w$ and $Fz=0$ for every $z\perp w$.
+Hence $F$ is the orthogonal projector onto the line
+spanned by $w$: its only nonzero eigenvalue is one.
+Therefore
+\[
+\|ww^T\|_2=1.
+\]
+The relative perturbations in the coefficient matrix and
+the right-hand side are both $|\varepsilon|$:
+\[
+\frac{\|\varepsilon ww^T\|_2}{\|D\|_2}=|\varepsilon|,
+\qquad
+\frac{\|\varepsilon w\|_2}{\|b\|_2}=|\varepsilon|.
+\]
+
+\textbf{Derive a finite-perturbation estimate.}
+
+Instead of relying solely on a first-order expression,
+let us first derive a rigorous inequality. Denote the
+solution perturbation by $\delta x=x(\varepsilon)-x$.
+Substituting $x(\varepsilon)=x+\delta x$ gives
+\[
+(D+\varepsilon ww^T)(x+\delta x)=b+\varepsilon w.
+\]
+Since $Dx=b$, this reduces to
+\[
+(D+\varepsilon ww^T)\delta x
+=\varepsilon(w-ww^Tx).
+\]
+Multiplying by $D^{-1}$,
+\[
+(I+\varepsilon D^{-1}ww^T)\delta x
+=\varepsilon D^{-1}(w-ww^Tx).
+\]
+Assume
+\[
+|\varepsilon|\kappa_2(D)<1.
+\]
+Then $\|\varepsilon D^{-1}ww^T\|_2<1$, and the inverse
+on the left exists by the Neumann series. Its norm is
+bounded by
+\[
+\|(I+\varepsilon D^{-1}ww^T)^{-1}\|_2
+\leq\frac1{1-|\varepsilon|\kappa_2(D)}.
+\]
+Consequently, applying the triangle inequality,
+\begin{align*}
+\|\delta x\|_2
+&\leq
+\frac{|\varepsilon|\|D^{-1}\|_2}
+{1-|\varepsilon|\kappa_2(D)}
+\bigl(\|w\|_2+\|ww^T\|_2\|x\|_2\bigr)\\
+&=\frac{2^{n-1}|\varepsilon|}
+{1-2^{n-1}|\varepsilon|}(1+\|x\|_2).
+\end{align*}
+But $1=\|b\|_2=\|Dx\|_2\leq\|D\|_2\|x\|_2=\|x\|_2$.
+Dividing by $\|x\|_2$ and using this inequality yields
+\[
+\boxed{
+\frac{\|x(\varepsilon)-x\|_2}{\|x\|_2}
+\leq\frac{2^n|\varepsilon|}
+{1-2^{n-1}|\varepsilon|},
+\qquad 2^{n-1}|\varepsilon|<1.
+}
+\]
+For fixed $n$ and sufficiently small $|\varepsilon|$,
+expand the denominator to obtain the first-order estimate
+\[
+\boxed{\frac{\|x(\varepsilon)-x\|_2}{\|x\|_2}
+\leq 2^n|\varepsilon|+O(\varepsilon^2).}
+\]
+The constant implicit in the second-order term can depend
+on $n$, so this is not a uniform approximation as
+$n\to\infty$.
+
+\textbf{A sharper formula for this particular perturbation.}
+
+Because the matrix perturbation is rank one, we can also
+derive an exact expression. The equation for $\delta x$
+is
+\[
+(D+\varepsilon ww^T)\delta x
+=\varepsilon w(1-w^Tx).
+\]
+Let $z=D^{-1}w$. Direct multiplication shows that
+\[
+(D+\varepsilon ww^T)z
+=w(1+\varepsilon w^TD^{-1}w).
+\]
+Hence, whenever the perturbed matrix is nonsingular,
+\[
+\boxed{
+\delta x=
+\frac{\varepsilon(1-w^Tx)}
+{1+\varepsilon w^TD^{-1}w}\,D^{-1}w.
+}
+\]
+This is a special case of the Sherman--Morrison formula.
+In particular, for $\varepsilon\geq0$ the denominator
+is at least one because $D^{-1}$ is SPD. Thus a bound
+without the smallness restriction is
+\[
+\frac{\|\delta x\|_2}{\|x\|_2}
+\leq 2^n\varepsilon \qquad(\varepsilon\geq0).
+\]
+The actual error may be considerably smaller depending
+on $b$ and $w$; for example, the perturbation vanishes
+when $w^Tx=1$. A condition number describes possible
+worst-case amplification, not the error in every
+particular direction.
+
+\textbf{What happens when $n$ is large?}
+
+The condition number grows exponentially. For example,
+if $n=50$, then $2^{49}\approx5.63\times10^{14}$.
+When $|\varepsilon|$ is of the size of double-precision
+unit roundoff, approximately $1.11\times10^{-16}$,
+worst-case relative error guarantees can already become
+unfavorable. When $n$ is sufficiently large, the usual
+small-perturbation assumption $|\varepsilon|\kappa_2(D)<1$
+may fail altogether.
+
+To see a particularly transparent instance, take $n>1$,
+$b=e_1$, and $w=e_n$. Then the exact solution is $x=e_1$,
+while the perturbed system has solution
+\[
+x(\varepsilon)=
+e_1+\frac{\varepsilon}{2^{-(n-1)}+\varepsilon}e_n
+\]
+for $\varepsilon\geq0$. Therefore
+\[
+\frac{\|x(\varepsilon)-x\|_2}{\|x\|_2}
+=\frac{\varepsilon}{2^{-(n-1)}+\varepsilon}.
+\]
+For fixed $\varepsilon>0$ this tends to one as $n$
+increases. Even a tiny absolute perturbation in the data
+can cause a substantial relative change in the solution.
+
+\textbf{(b) Sensitivity of eigenvalues.}
+
+At first glance, one might expect the exponentially large
+condition number of $D$ to imply exponentially large
+absolute perturbations of its eigenvalues. This is not
+correct: conditioning of a linear system and conditioning
+of an eigenvalue problem are different concepts.
+
+Let $\lambda_i=2^{-(i-1)}$ be the $i$th eigenvalue.
+Its unit right eigenvector is $e_i$ and its unit left
+eigenvector is also $e_i$, because $D$ is symmetric.
+For a simple eigenvalue, the first-order perturbation
+formula derived earlier in our book is
+\[
+\lambda_i'(0)=\frac{u_i^TFv_i}{u_i^Tv_i},
+\]
+where $F=ww^T$, and $u_i,v_i$ are corresponding
+left and right eigenvectors. Thus
+\[
+\lambda_i'(0)=e_i^Tww^Te_i=w_i^2.
+\]
+Since $0\leq w_i^2\leq1$, we obtain
+\[
+\boxed{\lambda_i(\varepsilon)
+=\lambda_i+\varepsilon w_i^2+O(\varepsilon^2).}
+\]
+In particular,
+\[
+|\lambda_i(\varepsilon)-\lambda_i|
+\leq|\varepsilon|+O(\varepsilon^2).
+\]
+
+\textbf{A stronger bound that is uniform in $n$.}
+
+Here we can take advantage of the fact that both $D$
+and $D+\varepsilon ww^T$ are real symmetric. Weyl's
+eigenvalue perturbation inequality states that for
+real symmetric matrices $A,E$, their ordered eigenvalues
+satisfy
+\[
+|\lambda_i(A+E)-\lambda_i(A)|\leq\|E\|_2.
+\]
+This follows from the Courant--Fischer min--max theorem:
+for any unit vector $v$,
+\[
+v^TAv-\|E\|_2\leq v^T(A+E)v\leq v^TAv+\|E\|_2.
+\]
+Taking the appropriate maxima and minima over subspaces
+preserves these inequalities, giving Weyl's bound.
+
+In the present problem $\|\varepsilon ww^T\|_2
+=|\varepsilon|$. Therefore, for eigenvalues ordered
+decreasingly, we have the exact finite-perturbation
+estimate
+\[
+\boxed{|\lambda_i(D+\varepsilon ww^T)-\lambda_i(D)|
+\leq|\varepsilon|,\qquad i=1,\ldots,n.}
+\]
+It does not deteriorate with $n$ or require a lower
+bound on the eigenvalue gaps. Moreover, for
+$\varepsilon\geq0$, the perturbation is positive
+semidefinite, and the min--max theorem implies
+\[
+0\leq\lambda_i(D+\varepsilon ww^T)-\lambda_i(D)
+\leq\varepsilon.
+\]
+
+\textbf{Relative eigenvalue accuracy.}
+
+Dividing Weyl's inequality by $\lambda_i=2^{-(i-1)}$
+gives
+\[
+\frac{|\lambda_i(\varepsilon)-\lambda_i|}{\lambda_i}
+\leq2^{i-1}|\varepsilon|.
+\]
+Thus the smallest eigenvalues can have poor relative
+accuracy even though every eigenvalue is well conditioned
+in an absolute sense. For example, changing the smallest
+eigenvalue by an amount comparable to $|\varepsilon|$
+can represent a very large percentage change.
+
+\textbf{What about the eigenvectors?}
+
+An eigenvalue gap matters greatly for eigenvector
+conditioning. We can see this from a first-order
+calculation. Normalize the eigenvector branch so that
+$v_i(0)=e_i$ and $e_i^Tv_i'(0)=0$. Differentiating
+\[
+(D+\varepsilon F)v_i(\varepsilon)
+=\lambda_i(\varepsilon)v_i(\varepsilon)
+\]
+at $\varepsilon=0$ gives
+\[
+(D-\lambda_iI)v_i'(0)
+=(\lambda_i'(0)I-F)e_i.
+\]
+Premultiplying by $e_j^T$ for $j\ne i$ gives
+\[
+(\lambda_j-\lambda_i)e_j^Tv_i'(0)
+=-w_jw_i.
+\]
+Consequently,
+\[
+\boxed{v_i'(0)=\sum_{j\ne i}
+\frac{w_jw_i}{\lambda_i-\lambda_j}\,e_j.}
+\]
+The denominators contain differences of eigenvalues.
+When two eigenvalues are close together, even a small
+perturbation may cause a substantial change in their
+individual eigenvectors.
+
+For instance, the gap between the final two eigenvalues
+of $D$ equals
+\[
+\lambda_{n-1}-\lambda_n=2^{-(n-1)}.
+\]
+This shrinks exponentially with $n$. Hence a perturbation
+comparable to, or larger than, this gap can cause
+substantial eigenvector rotation or make individual
+eigenvalues difficult to distinguish relative to the gap.
+
+It is important to distinguish this phenomenon from
+absolute eigenvalue sensitivity. Distinct eigenvectors of
+a symmetric matrix are orthogonal, but the left and right
+eigenvectors associated with the \emph{same} simple
+eigenvalue can both be chosen to equal $e_i$. Their
+inner product is one, not zero.
+
+In summary, for this example the linear system becomes
+exponentially ill-conditioned, the smallest eigenvalues
+can have large relative errors, and eigenvectors can become
+sensitive as the gaps shrink. Nevertheless, the absolute
+perturbation of any ordered eigenvalue is bounded by
+$|\varepsilon|$, independently of $n$.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ and $u_0\ne0$. Arnoldi's
+algorithm constructs an orthonormal basis $V_m$ of the
+Krylov subspace
+\[
+\mathcal K_m(A,u_0)
+=\operatorname{span}\{u_0,Au_0,\ldots,A^{m-1}u_0\}
+\]
+and an upper Hessenberg matrix $H_m=V_m^TAV_m$.
+
+Explain why the eigenvalues of $H_m$ can be computed
+efficiently using shifted QR iteration. If
+$H_my_k=\nu_k y_k$ and $\|y_k\|_2=1$, use Arnoldi's
+relation to find an expression for
+\[
+\|AV_my_k-\nu_k V_my_k\|_2.
+\]
+Discuss what this expression tells us about the accuracy
+of the approximate eigenpair $(\nu_k,V_my_k)$.
+Eigenvectors and eigenvalues may be complex, even when
+$A$ is real.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Why use Arnoldi for eigenvalues?}
+
+For a very large sparse matrix, computing all eigenvalues
+using a dense QR algorithm can be prohibitively expensive.
+Often we are interested in only a few eigenvalues, such as
+those of largest magnitude, and their corresponding
+eigenvectors.
+
+Arnoldi's method constructs a low-dimensional subspace
+from the action of $A$ on a starting vector. Assuming
+that the process has not terminated earlier, its basis
+matrix $V_m\in\R^{n\times m}$ satisfies
+$V_m^TV_m=I_m$. The projected matrix
+\[
+H_m=V_m^TAV_m\in\R^{m\times m}
+\]
+describes the action of $A$ projected back into this
+subspace.
+
+Instead of solving the original $n$-dimensional eigenvalue
+problem, we can solve the much smaller problem
+\[
+H_my_k=\nu_k y_k.
+\]
+The scalar $\nu_k$ is called a \emph{Ritz value} and the
+vector
+\[
+q_k=V_my_k
+\]
+is called a \emph{Ritz vector}. Because $V_m$ has
+orthonormal columns, $\|q_k\|_2=\|y_k\|_2=1$, even
+if $y_k$ is complex.
+
+\textbf{Why is the QR algorithm efficient on $H_m$?}
+
+By the construction of Arnoldi's algorithm, $H_m$ is
+already upper Hessenberg: it has zeros below the first
+subdiagonal. For example,
+\[
+H_4=\begin{pmatrix}
+h_{11}&h_{12}&h_{13}&h_{14}\\
+h_{21}&h_{22}&h_{23}&h_{24}\\
+0&h_{32}&h_{33}&h_{34}\\
+0&0&h_{43}&h_{44}
+\end{pmatrix}.
+\]
+Consequently, no additional reduction from dense form
+to Hessenberg form is necessary.
+
+In a shifted QR step, write
+\[
+H_m-\mu I=QR,\qquad H_{\mathrm{new}}=RQ+\mu I.
+\]
+Subtracting the shift changes only the diagonal. The
+matrix therefore remains upper Hessenberg. An adjacent
+Givens rotation eliminates each successive subdiagonal
+entry without destroying the zeros already generated.
+Only $m-1$ such rotations are needed.
+
+Each rotation acts on two rows across at most $m$
+columns, requiring $O(m)$ operations. Thus the QR
+factorization costs $O(m^2)$, compared with $O(m^3)$
+for a general dense matrix. Applying the rotations from
+the right to perform the update also costs $O(m^2)$.
+As shown in Chapter 34, the shifted QR step preserves
+upper Hessenberg structure. Hence the same computational
+saving is available at every subsequent step.
+
+Moreover,
+\[
+RQ+\mu I=Q^TH_mQ,
+\]
+so the eigenvalues are preserved by the iteration.
+If $A$ is symmetric, $H_m$ is symmetric tridiagonal,
+and the structure can be exploited further.
+
+\textbf{Derive the Ritz residual formula.}
+
+Recall the Arnoldi identity
+\[
+AV_m=V_mH_m+h_{m+1,m}v_{m+1}e_m^T.
+\]
+Here $e_m$ denotes the final standard basis vector in
+$\R^m$, and $\|v_{m+1}\|_2=1$ when the extra Arnoldi
+vector exists. Multiplying on the right by $y_k$,
+\[
+AV_my_k=V_mH_my_k+h_{m+1,m}v_{m+1}e_m^Ty_k.
+\]
+But $H_my_k=\nu_k y_k$. Therefore
+\[
+AV_my_k-\nu_kV_my_k
+=h_{m+1,m}(e_m^Ty_k)v_{m+1}.
+\]
+Thus, letting $r_k=Aq_k-\nu_kq_k$ denote the
+eigenpair residual, we obtain
+\[
+\boxed{\|r_k\|_2=h_{m+1,m}|e_m^Ty_k|.}
+\]
+In exact arithmetic this is an equality, not merely an
+upper bound. The scalar $e_m^Ty_k$ is the last component
+of the projected eigenvector $y_k$. Since $\|y_k\|_2=1$,
+we also have $\|r_k\|_2\leq h_{m+1,m}$.
+
+The formula is very useful computationally: we can assess
+the residual of an $n$-dimensional Ritz vector using a
+single Arnoldi scalar and the final component of an
+$m$-dimensional vector, without applying $A$ to the Ritz
+vector again.
+
+If Arnoldi terminates exactly at dimension $m$, the
+Krylov space is invariant under $A$ and $AV_m=V_mH_m$.
+In this case all the Ritz pairs obtained from this
+invariant subspace are exact eigenpairs.
+
+\textbf{What does a small eigenpair residual imply?}
+
+First, it always implies a small backward error. Since
+$\|q_k\|_2=1$, define the rank-one perturbation
+\[
+E=-r_kq_k^*.
+\]
+Here the superscript $*$ denotes conjugate transpose.
+Then
+\[
+(A+E)q_k=Aq_k-r_k(q_k^*q_k)
+=Aq_k-r_k=\nu_kq_k,
+\]
+and $\|E\|_2=\|r_k\|_2$. Thus $(\nu_k,q_k)$ is an
+exact eigenpair of a nearby matrix. This perturbation
+may be complex when the Ritz pair is complex.
+
+If $A$ is normal, we can also make a direct statement
+about the eigenvalue error. Let $A=Z\Lambda Z^*$ be
+its unitary diagonalization, and write
+$q_k=\sum_i a_i z_i$ with $\sum_i|a_i|^2=1$. Then
+\[
+\|r_k\|_2^2
+=\sum_i|\lambda_i-\nu_k|^2|a_i|^2
+\geq\min_i|\lambda_i-\nu_k|^2.
+\]
+Consequently,
+\[
+\boxed{\min_i|\lambda_i-\nu_k|
+\leq h_{m+1,m}|e_m^Ty_k|
+\qquad(A\text{ normal}).}
+\]
+In particular, this applies to real symmetric matrices.
+
+For a general nonnormal matrix, a small residual need
+not guarantee the same forward eigenvalue accuracy.
+If $A=X\Lambda X^{-1}$ is diagonalizable, the
+Bauer--Fike theorem gives a corresponding bound with
+the factor $\kappa_2(X)$:
+\[
+\min_i|\lambda_i-\nu_k|
+\leq\kappa_2(X)\|r_k\|_2.
+\]
+When the eigenvectors are badly conditioned, this factor
+can be large. Separately, the accuracy of the Ritz vector
+as an approximation to an individual eigenvector depends
+on spectral separation. For example, even a tiny
+residual may allow a vector to be a combination of
+eigenvectors associated with tightly clustered eigenvalues.
+
+This distinction between residual, backward error, and
+forward error is important when implementing eigenvalue
+algorithms.
+\end{solution}
+
+\begin{problem}
+Consider the linear system $Au=f$ with
+\[
+A=\operatorname{tridiag}(-1,2+ch^2,-1)
+\in\R^{(n-1)\times(n-1)},\qquad n\geq2,\quad c\geq0.
+\]
+This matrix arises from a finite difference discretization
+of a differential equation with Dirichlet boundary
+conditions. For $c=0$, it is the scaled discretization
+matrix for the one-dimensional Poisson equation.
+
+Split $A=D-E-F$, where $D$ is diagonal and $E,F$ are
+strictly lower and upper triangular, respectively.
+
+\begin{enumerate}
+\item[(a)] Starting from the weighted Jacobi iteration
+\[
+u^{(m+1)}
+=(1-\omega)u^{(m)}
++\omega D^{-1}\bigl((E+F)u^{(m)}+f\bigr),
+\qquad 0<\omega\leq1,
+\]
+show that
+\[
+u^{(m+1)}=G_Ju^{(m)}+\frac{\omega}{2+ch^2}f,\qquad
+G_J=I-\frac{\omega}{2+ch^2}A.
+\]
+Prove that $G_J$ shares the eigenvectors of $A$ and has
+eigenvalues
+\[
+\mu_k=1-\omega\frac{ch^2+4\sin^2(k\pi/(2n))}
+{2+ch^2},\qquad k=1,\ldots,n-1.
+\]
+\item[(b)] Determine the relaxation parameter that
+optimally damps high-frequency error modes over the
+frequency interval $[\pi/2,\pi]$. In particular,
+derive the balancing condition written formally as
+$-\mu_{n/2}=\mu_n$ in Fourier-mode notation and show
+that $\omega_{\mathrm{opt}}=2/3$ for $c=0$.
+Distinguish this frequency-interval estimate from
+the exact optimum on a finite grid.
+\item[(c)] Explain the multigrid method, particularly
+the role of the smoother, the restriction (projection)
+operator, and the interpolation operator.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Derivation of the weighted Jacobi iteration.}
+
+To understand where the matrix comes from, consider the
+boundary value problem
+\[
+-u''(x)+cu(x)=g(x),\qquad u(0)=u(1)=0.
+\]
+Take $h=1/n$ and define grid points $x_j=jh$,
+$j=0,\ldots,n$. At an interior node, central differences
+give
+\[
+-\frac{u_{j-1}-2u_j+u_{j+1}}{h^2}+cu_j
+\approx g(x_j).
+\]
+Multiplying by $h^2$ yields
+\[
+-u_{j-1}+(2+ch^2)u_j-u_{j+1}=h^2g(x_j).
+\]
+Collecting the equations for $j=1,\ldots,n-1$, and
+using the known boundary values, gives $Au=f$, with
+$f_j=h^2g(x_j)$ for these homogeneous boundary
+conditions.
+
+The ordinary Jacobi iteration follows from
+\[
+Du=(E+F)u+f.
+\]
+Thus the ordinary Jacobi candidate at step $m+1$ is
+\[
+u_J^{(m+1)}=D^{-1}\bigl((E+F)u^{(m)}+f\bigr).
+\]
+Weighted Jacobi forms a weighted combination of this
+candidate and the current approximation:
+\[
+u^{(m+1)}=(1-\omega)u^{(m)}+\omega u_J^{(m+1)}.
+\]
+In particular, the right-hand side must also be multiplied
+by $\omega$. Otherwise, for general $\omega\ne1$ and
+$f\ne0$, the fixed point would not be the solution of
+$Au=f$.
+
+We now expand the iteration:
+\begin{align*}
+u^{(m+1)}
+&=\bigl((1-\omega)I+\omega D^{-1}(E+F)\bigr)
+u^{(m)}+\omega D^{-1}f\\
+&=\bigl(I-\omega D^{-1}D+\omega D^{-1}(E+F)\bigr)
+u^{(m)}+\omega D^{-1}f\\
+&=\bigl(I-\omega D^{-1}(D-E-F)\bigr)
+u^{(m)}+\omega D^{-1}f\\
+&=(I-\omega D^{-1}A)u^{(m)}+\omega D^{-1}f.
+\end{align*}
+Since $D=(2+ch^2)I$, we obtain
+\[
+\boxed{G_J=I-\frac{\omega}{2+ch^2}A,\qquad
+u^{(m+1)}=G_Ju^{(m)}+\frac{\omega}{2+ch^2}f.}
+\]
+This also shows that weighted Jacobi is a Richardson
+iteration with diagonal preconditioning.
+
+\textbf{Find the eigenvalues and eigenvectors of $A$.}
+
+We can establish the supplied eigenvalue formula directly.
+Let $\theta_k=k\pi/n$ and define
+\[
+w_k=\begin{pmatrix}
+\sin(\theta_k)\\
+\sin(2\theta_k)\\
+\vdots\\
+\sin((n-1)\theta_k)
+\end{pmatrix},
+\quad k=1,\ldots,n-1.
+\]
+These vectors correspond to sine waves sampled on the
+interior grid. Extending them to the boundary indices
+gives $(w_k)_0=(w_k)_n=0$, as required by the
+homogeneous Dirichlet conditions.
+
+For any interior index $j$,
+\begin{align*}
+(Aw_k)_j
+&=-\sin((j-1)\theta_k)
++(2+ch^2)\sin(j\theta_k)\\
+&\quad-\sin((j+1)\theta_k).
+\end{align*}
+Using the trigonometric identity
+\[
+\sin((j-1)\theta)+\sin((j+1)\theta)
+=2\sin(j\theta)\cos\theta,
+\]
+we obtain
+\begin{align*}
+(Aw_k)_j
+&=(2+ch^2-2\cos\theta_k)\sin(j\theta_k)\\
+&=\left(ch^2+4\sin^2\frac{\theta_k}{2}\right)(w_k)_j.
+\end{align*}
+Thus
+\[
+\boxed{\lambda_k=ch^2+4\sin^2\left(\frac{k\pi}{2n}\right),
+\quad Aw_k=\lambda_k w_k.}
+\]
+Since these $n-1$ eigenvalues are distinct and positive,
+the corresponding eigenvectors form an orthogonal basis
+of $\R^{n-1}$. Their squared norms are $n/2$, so
+multiplying them by $\sqrt{2/n}$ gives an orthonormal basis.
+
+\textbf{Find the eigenvalues of $G_J$.}
+
+Because $G_J$ is a linear polynomial in $A$,
+\begin{align*}
+G_Jw_k
+&=\left(I-\frac{\omega}{2+ch^2}A\right)w_k\\
+&=\left(1-\frac{\omega\lambda_k}{2+ch^2}\right)w_k.
+\end{align*}
+This establishes that the eigenvectors are the same and
+that
+\[
+\boxed{\mu_k=
+1-\omega\frac{ch^2+4\sin^2(k\pi/(2n))}
+{2+ch^2}.}
+\]
+
+\textbf{(b) Fourier-mode analysis of Jacobi smoothing.}
+
+Let $u_*$ denote the exact discrete solution and define
+the error $e^{(m)}=u^{(m)}-u_*$. Subtracting the
+fixed-point equation for $u_*$ from the iteration gives
+\[
+e^{(m+1)}=G_Je^{(m)}.
+\]
+Thus $e^{(m)}=G_J^m e^{(0)}$. Express the initial
+error in the sine eigenbasis:
+\[
+e^{(0)}=\sum_{k=1}^{n-1}\rho_k w_k.
+\]
+Since $G_Jw_k=\mu_kw_k$, we obtain
+\[
+\boxed{e^{(m)}=\sum_{k=1}^{n-1}\rho_k\mu_k^m w_k.}
+\]
+Each frequency mode is multiplied by its corresponding
+factor $\mu_k$ in every iteration. If $|\mu_k|<1$,
+the mode is damped, whereas if $\mu_k<0$, its coefficient
+also changes sign at each step.
+
+In the Poisson case $c=0$, ordinary Jacobi ($\omega=1$)
+has
+\[
+\mu_k=1-2\sin^2\left(\frac{k\pi}{2n}\right)
+=\cos(k\pi/n).
+\]
+For small $k$, $\mu_k$ is near one. For $k$ close to $n$,
+it is near minus one. Hence ordinary Jacobi can damp
+very low and very high frequencies slowly. Weighting
+the iteration changes these factors.
+
+\textbf{Which frequencies are considered high?}
+
+For multigrid on a grid of spacing $h$, a conventional
+coarsening doubles the spacing to $2h$. Frequencies
+that are well represented on the coarse grid are the
+smooth, low-frequency modes relative to the fine grid.
+The high-frequency range in idealized local Fourier
+analysis is $\theta\in[\pi/2,\pi]$. Its modes oscillate
+too rapidly to be resolved faithfully on the coarse grid.
+
+Let $a=ch^2\geq0$ and write the Fourier symbol of
+weighted Jacobi as
+\[
+\mu(\theta)=1-\omega\frac{a+2-2\cos\theta}{a+2}.
+\]
+Over $\theta\in[\pi/2,\pi]$, the quantity
+\[
+t(\theta)=\frac{a+2-2\cos\theta}{a+2}
+\]
+increases from $1$ to $(a+4)/(a+2)$.
+
+We want to minimize the largest amplification magnitude
+among these high frequencies:
+\[
+\min_{0<\omega\leq1}\ 
+\max_{\theta\in[\pi/2,\pi]}|\mu(\theta)|.
+\]
+Since $t\mapsto |1-\omega t|$ is a convex function of
+$t$, its maximum on a closed interval is attained at
+one of the endpoints. Therefore it suffices to minimize
+\[
+\max\left\{|1-\omega|,
+\left|1-\omega\frac{a+4}{a+2}\right|\right\}.
+\]
+
+\textbf{Why balance the endpoint magnitudes?}
+
+For small positive $\omega$, both endpoint factors are
+positive and the first one is larger. Increasing $\omega$
+reduces it. Eventually the second factor becomes
+negative and its magnitude begins to increase. The
+best compromise is to choose $\omega$ so the two
+endpoint factors are equal in magnitude and opposite
+in sign:
+\[
+\mu(\pi/2)=-\mu(\pi).
+\]
+This is the minimax or equioscillation condition.
+Formally using the index $k=n\theta/\pi$, it is the
+condition $-\mu_{n/2}=\mu_n$ written in the problem.
+
+Substituting the endpoint factors gives
+\[
+1-\omega=-\left(1-\omega\frac{a+4}{a+2}\right).
+\]
+Hence
+\[
+2=\omega\left(1+\frac{a+4}{a+2}\right)
+=\omega\frac{2a+6}{a+2},
+\]
+so
+\[
+\boxed{\omega_{\mathrm{opt}}=\frac{a+2}{a+3}
+=\frac{ch^2+2}{ch^2+3}.}
+\]
+For $c=0$, this reduces to
+\[
+\boxed{\omega_{\mathrm{opt}}=\frac23.}
+\]
+The optimal worst-case high-frequency amplification
+factor over the continuous interval is
+\[
+\boxed{\max_{\theta\in[\pi/2,\pi]}|\mu(\theta)|
+=\frac1{a+3}.}
+\]
+For the Poisson equation, this factor is $1/3$.
+Each high-frequency error mode is reduced in magnitude
+by at least a factor of three per smoothing iteration
+in this idealized Fourier estimate.
+
+\textbf{A distinction: Finite grids versus Fourier intervals.}
+
+The actual matrix has only $n-1$ eigenvectors, so $k=n$
+is not a physical sine eigenmode: $\sin(j\pi)=0$ at
+every integer $j$. Hence the condition involving $\mu_n$
+uses the limiting endpoint $\theta=\pi$ of the frequency
+interval, not an additional eigenvector of the discrete
+matrix.
+
+On a finite grid ($n\geq3$), if the high-frequency
+indices are chosen as
+\[
+k_{\min}=\lceil n/2\rceil,\qquad k_{\max}=n-1,
+\]
+the exact minimax parameter over those modes is
+\[
+\omega_{\mathrm{finite}}=
+\frac{2(2+a)}
+{2a+4\sin^2(k_{\min}\pi/(2n))
++4\sin^2((n-1)\pi/(2n))}.
+\]
+The two endpoints are again balanced, because the
+normalized eigenvalues increase with $k$. As the grid
+is refined, the endpoint frequencies approach $\pi/2$
+and $\pi$, respectively, so the Fourier-interval result
+$ (a+2)/(a+3)$ becomes the corresponding limiting
+formula (with $a=ch^2$ evaluated at that grid).
+
+\textbf{Smoothing is not the same as global convergence.}
+
+If we optimize the largest amplification factor over
+\emph{all} modes of this matrix, the extremal eigenvalues
+satisfy
+\[
+\lambda_1+\lambda_{n-1}=2(a+2),
+\]
+so the globally optimal constant weighted Jacobi
+parameter is $\omega=1$. This is consistent with the
+Richardson minimax argument from earlier chapters.
+But in multigrid we choose $\omega=2/3$ for the
+Poisson problem not because it is the best standalone
+solver: rather, it efficiently removes high-frequency
+error, allowing the coarse grid to handle the remaining
+smooth error.
+
+A short MATLAB experiment illustrates this distinction:
+\begin{verbatim}
+n = 64;
+h = 1/n;
+c = 0;
+k = 1:n-1;
+a = c*h^2;
+lambda = a+4*sin(k*pi/(2*n)).^2;
+mu_jacobi = 1-lambda/(2+a);
+omega = (2+a)/(3+a);
+mu_weighted = 1-omega*lambda/(2+a);
+plot(k,abs(mu_jacobi),'--', ...
+     k,abs(mu_weighted),'-','LineWidth',1.5);
+xlabel('Mode index k'); ylabel('Amplification magnitude');
+legend('Jacobi','Weighted Jacobi','Location','best');
+grid on
+\end{verbatim}
+The plot shows why weighted Jacobi is often much better
+as a multigrid smoother.
+
+\textbf{(c) The multigrid method.}
+
+The fundamental idea of multigrid is that an error that is
+smooth on a fine grid can often be represented accurately
+on a much coarser grid, whereas high-frequency errors
+cannot. Instead of expecting one iterative method to
+reduce all error components equally efficiently, we
+combine methods that target different frequency ranges.
+
+Suppose we want to solve the fine-grid system
+\[
+A_hu_h=f_h.
+\]
+Let $\widetilde u_h$ be the current approximation and
+define the error and residual by
+\[
+d_h=u_h-\widetilde u_h,\qquad
+r_h=f_h-A_h\widetilde u_h.
+\]
+Because $A_hu_h=f_h$,
+\[
+\boxed{A_hd_h=r_h.}
+\]
+Thus the error solves a linear system with the same
+coefficient matrix but with a computable residual as
+the right-hand side. We will try to approximate this
+error without solving the original fine-grid problem
+exactly.
+
+\textbf{Step 1: Pre-smoothing.}
+
+Apply a small number of relaxation steps, for example
+weighted Jacobi with $\omega=2/3$ for the
+one-dimensional Poisson equation. As shown in part (b),
+this efficiently eliminates high-frequency components.
+The remaining error is mainly smooth relative to the
+fine grid.
+
+\textbf{Step 2: Restriction to the coarse grid.}
+
+We cannot directly transfer the error, since $d_h$ is
+unknown. Instead, we transfer its computable residual:
+\[
+r_H=R_h^Hr_h,\qquad H=2h,
+\]
+where $R_h^H$ is the restriction operator mapping
+fine-grid vectors to coarse-grid vectors.
+
+For example, in one space dimension the full-weighting
+restriction is
+\[
+(r_H)_j=\frac14(r_h)_{2j-1}
++\frac12(r_h)_{2j}
++\frac14(r_h)_{2j+1}.
+\]
+It combines neighboring fine-grid residual values
+into a coarse-grid value, acting as a local average.
+Restriction is often referred to informally as projection
+onto the coarse grid, though a rectangular transfer
+matrix is not itself an idempotent square projector.
+
+\textbf{Step 3: Coarse-grid correction.}
+
+On the coarse grid, approximately solve the error
+equation
+\[
+A_Hd_H=r_H.
+\]
+Here $A_H$ may be a rediscretization of the same
+differential operator on the coarse grid, with consistent
+scaling, or it may be constructed algebraically using
+the Galerkin formula
+\[
+A_H=R_h^H A_h P_H^h,
+\]
+where $P_H^h$ is the interpolation (prolongation)
+operator. If the coarse grid is still too large to
+solve directly, we apply the same multigrid procedure
+recursively to this system.
+
+The important benefit is that smooth error can often be
+corrected at much lower cost on a coarse grid.
+
+\textbf{Step 4: Interpolate and correct.}
+
+We transfer the computed coarse-grid error approximation
+back to the fine grid:
+\[
+\widetilde d_h=P_H^h d_H.
+\]
+For linear interpolation in one dimension,
+\[
+(P_H^hd_H)_{2j}=(d_H)_j,\qquad
+(P_H^hd_H)_{2j+1}=
+\frac{(d_H)_j+(d_H)_{j+1}}{2}.
+\]
+We then update the fine-grid approximation:
+\[
+\boxed{\widetilde u_h\leftarrow
+\widetilde u_h+P_H^hd_H.}
+\]
+
+\textbf{Step 5: Post-smoothing.}
+
+Interpolation and the approximate coarse correction may
+leave some oscillatory errors, so we apply a few more
+smoothing iterations on the fine grid.
+
+The entire procedure is called a two-grid iteration
+when just two levels are used. If a two-grid correction
+is itself solved by a recursive correction on a still
+coarser grid, we obtain a multigrid V-cycle. A W-cycle
+uses two recursive coarse solves at each level, requiring
+more work but potentially improving the correction.
+
+\textbf{The error propagation matrix.}
+
+We can make the role of the three components precise.
+Let $G_h$ denote the error iteration matrix of the
+smoother, and suppose we use $\nu_1$ pre-smoothing steps
+and $\nu_2$ post-smoothing steps. Assume the coarse-grid
+system is solved exactly in this two-grid analysis.
+
+After pre-smoothing, the error becomes
+$G_h^{\nu_1}d_h$. The associated residual is
+$A_hG_h^{\nu_1}d_h$. Restricting and solving gives
+\[
+d_H=A_H^{-1}R_h^H A_hG_h^{\nu_1}d_h.
+\]
+Subtracting the interpolated correction from the current
+error yields
+\[
+\left(I-P_H^hA_H^{-1}R_h^HA_h\right)
+G_h^{\nu_1}d_h.
+\]
+Applying post-smoothing therefore leads to
+\[
+\boxed{
+G_{\mathrm{TG}}=G_h^{\nu_2}
+\left(I-P_H^hA_H^{-1}R_h^HA_h\right)
+G_h^{\nu_1}.
+}
+\]
+The middle factor is the coarse-grid correction operator.
+When $A_H=R_h^HA_hP_H^h$ is nonsingular, it annihilates
+every error in the range of interpolation, because
+\[
+(I-P_H^hA_H^{-1}R_h^HA_h)P_H^h=0.
+\]
+If $A_h$ is SPD and $R_h^H$ is a positive scalar multiple
+of $(P_H^h)^T$, this factor is the $A_h$-orthogonal
+projector onto the complement of the coarse-grid space.
+Thus it preserves precisely the part of the error that
+the coarse correction cannot represent.
+
+\textbf{An illustrative two-grid computation in MATLAB.}
+
+Below we use the scaled one-dimensional Poisson matrix,
+linear interpolation, and a Galerkin coarse matrix.
+For clarity, we consider an even number of fine-grid
+intervals, and solve the coarse problem directly.
+\begin{verbatim}
+n = 64;
+N = n-1;
+Nc = n/2-1;
+e = ones(N,1);
+A = spdiags([-e 2*e -e],-1:1,N,N);
+f = ones(N,1)/n^2;
+u = zeros(N,1);
+omega = 2/3;
+
+% Linear interpolation: coarse grid to fine grid.
+P = sparse(N,Nc);
+for j = 1:Nc
+    P(2*j,j) = 1;
+    P(2*j-1,j) = 1/2;
+    P(2*j+1,j) = 1/2;
+end
+R = (1/2)*P';
+Ac = R*A*P;
+
+res = zeros(11,1);
+res(1) = norm(f-A*u);
+for cycle = 1:10
+    for sweep = 1:2    % Pre-smoothing
+        u = u+omega*(f-A*u)./diag(A);
+    end
+    rc = R*(f-A*u);
+    ec = Ac\rc;
+    u = u+P*ec;
+    for sweep = 1:2    % Post-smoothing
+        u = u+omega*(f-A*u)./diag(A);
+    end
+    res(cycle+1) = norm(f-A*u);
+end
+semilogy(0:10,res,'o-');
+xlabel('Two-grid cycle'); ylabel('Residual norm');
+grid on
+\end{verbatim}
+
+In well-designed multigrid algorithms for appropriate
+elliptic problems, the number of cycles needed to reduce
+the error by a fixed factor can remain approximately
+independent of the mesh size. For standard geometric
+coarsening and sparse operators, a V-cycle can require
+work proportional to the number of fine-grid unknowns.
+These efficiency properties depend on effective smoothing,
+coarse-grid approximation, and stable transfer operators;
+they are not automatic for every matrix.
+
+To summarize, the smoother removes oscillatory errors,
+restriction transfers residual information to coarser
+levels, the coarse-grid solve approximates the smooth
+error, and interpolation brings that correction back to the
+fine-grid approximation. The methods complement each other.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$.
+\begin{enumerate}
+\item[(a)] Show that there exist an orthogonal matrix
+$Q\in\R^{n\times n}$ and a symmetric positive semidefinite
+matrix $S\in\R^{n\times n}$ such that $A=QS$.
+\item[(b)] Prove that for such a polar factor $Q$,
+\[
+\boxed{\|A-Q\|_F=
+\min_{Y^TY=I}\|A-Y\|_F.}
+\]
+Find an expression for the minimum squared Frobenius
+distance in terms of the singular values of $A$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) The polar decomposition.}
+
+In the case of a complex number $z$, we can write
+$z=re^{i\theta}$, where $r\geq0$ gives its magnitude
+and $e^{i\theta}$ has unit magnitude. The polar
+decomposition is a matrix analogue of this idea.
+It separates a matrix into an orthogonal transformation
+and a symmetric positive semidefinite stretching operation.
+
+Let $A=U\Sigma V^T$ be a full SVD, where $U,V$ are
+orthogonal and
+\[
+\Sigma=\operatorname{diag}(\sigma_1,\ldots,\sigma_n),
+\qquad \sigma_i\geq0.
+\]
+Since $V^TV=I$, we can insert the identity as
+\[
+A=U\Sigma V^T=UV^TV\Sigma V^T.
+\]
+Define
+\[
+\boxed{Q=UV^T,\qquad S=V\Sigma V^T.}
+\]
+Then $A=QS$.
+
+Let us verify the required properties separately.
+First,
+\[
+Q^TQ=(UV^T)^T(UV^T)=VU^TUV^T=I,
+\]
+so $Q$ is orthogonal.
+
+Next,
+\[
+S^T=(V\Sigma V^T)^T=V\Sigma V^T=S.
+\]
+For any $x\in\R^n$, setting $y=V^Tx$ gives
+\[
+x^TSx=y^T\Sigma y=\sum_{i=1}^n\sigma_i y_i^2\geq0.
+\]
+Thus $S$ is symmetric positive semidefinite. If $A$
+is nonsingular, every singular value is positive,
+and $S$ is positive definite.
+
+Notice also that
+\[
+S^2=V\Sigma^2V^T=A^TA.
+\]
+Since $S$ is symmetric positive semidefinite, it is the
+principal square root of $A^TA$:
+\[
+\boxed{S=(A^TA)^{1/2}.}
+\]
+This square root is unique: any positive semidefinite
+square root commutes with its square and restricts to a
+nonnegative square root on each eigenspace of $A^TA$.
+When $A$ is nonsingular, $S^{-1}$ exists and
+$Q=AS^{-1}$ is unique as well. If $A$ is singular,
+$Q$ may not be unique, although $S$ remains unique.
+
+\textbf{(b) Why is the polar factor the nearest orthogonal matrix?}
+
+We wish to find an orthogonal matrix $Y$ that approximates
+$A$ as closely as possible in the Frobenius norm:
+\[
+\min_{Y^TY=I}\|A-Y\|_F.
+\]
+This problem is useful whenever we have a nearly
+orthogonal matrix and want to replace it with an exactly
+orthogonal one, for example after a sequence of numerical
+updates.
+
+Recall the orthogonal invariance of the Frobenius norm
+proved in the previous chapter:
+\[
+\|UXV\|_F=\|X\|_F
+\]
+for orthogonal $U,V$ of compatible dimensions.
+
+Let $Z=U^TYV$. When $Y$ is orthogonal, so is $Z$,
+since
+\[
+Z^TZ=V^TY^TUU^TYV=I.
+\]
+Conversely, every orthogonal $Z$ defines an orthogonal
+$Y=UZV^T$. Thus multiplying $A-Y$ by $U^T$ on the
+left and $V$ on the right gives
+\[
+\|A-Y\|_F=\|U^T(A-Y)V\|_F=\|\Sigma-Z\|_F.
+\]
+The problem has been reduced to finding the closest
+orthogonal matrix to the diagonal, nonnegative matrix
+$\Sigma$.
+
+\textbf{Step 1: Compute the distance for the proposed optimum.}
+
+For $Q=UV^T$, the transformed orthogonal matrix is
+$U^TQV=I$. Hence
+\begin{align*}
+\|A-Q\|_F^2
+&=\|U(\Sigma-I)V^T\|_F^2\\
+&=\|\Sigma-I\|_F^2\\
+&=\boxed{\sum_{i=1}^n(\sigma_i-1)^2.}
+\end{align*}
+
+\textbf{Step 2: Establish a lower bound for every orthogonal $Z$.}
+
+Remember that $\|X\|_F^2=\operatorname{tr}(X^TX)$.
+Therefore
+\begin{align*}
+\|\Sigma-Z\|_F^2
+&=\operatorname{tr}\bigl((\Sigma-Z)^T(\Sigma-Z)\bigr)\\
+&=\operatorname{tr}(\Sigma^2)-\operatorname{tr}(\Sigma Z)
+-\operatorname{tr}(Z^T\Sigma)+\operatorname{tr}(Z^TZ).
+\end{align*}
+Since $Z^TZ=I$, the last trace equals $n$.
+Also, because $\Sigma$ is diagonal,
+\[
+\operatorname{tr}(\Sigma Z)=
+\operatorname{tr}(Z^T\Sigma)
+=\sum_{i=1}^n\sigma_i z_{ii}.
+\]
+Thus
+\[
+\|\Sigma-Z\|_F^2=\sum_{i=1}^n\sigma_i^2+n
+-2\sum_{i=1}^n\sigma_i z_{ii}.
+\]
+Every row of an orthogonal matrix is a unit vector, so
+$|z_{ii}|\leq1$. In particular, $z_{ii}\leq1$.
+Since each $\sigma_i$ is nonnegative,
+\[
+\sigma_i z_{ii}\leq\sigma_i.
+\]
+Hence
+\begin{align*}
+\|\Sigma-Z\|_F^2
+&\geq\sum_{i=1}^n\sigma_i^2+n-2\sum_{i=1}^n\sigma_i\\
+&=\sum_{i=1}^n(\sigma_i-1)^2.
+\end{align*}
+The identity $Z=I$ attains this lower bound. Returning
+to the original coordinates, we conclude that
+\[
+\boxed{\min_{Y^TY=I}\|A-Y\|_F
+=\|A-UV^T\|_F
+=\left(\sum_{i=1}^n(\sigma_i-1)^2\right)^{1/2}.}
+\]
+
+\textbf{Uniqueness.}
+
+If $A$ is nonsingular, all $\sigma_i>0$. Equality
+requires every $z_{ii}=1$, since
+\[
+\|\Sigma-Z\|_F^2-\|\Sigma-I\|_F^2
+=2\sum_{i=1}^n\sigma_i(1-z_{ii})=0
+\]
+is a sum of nonnegative terms. If $z_{ii}=1$ and row
+$i$ has unit norm, its off-diagonal entries must be
+zero. Thus $Z=I$, and the closest orthogonal matrix
+is uniquely $UV^T$.
+
+If $A$ is rank deficient, only the diagonal entries
+corresponding to positive singular values must equal one.
+For example, if $A=\operatorname{diag}(2,0)$, both
+$I_2$ and $\operatorname{diag}(1,-1)$ achieve the
+same minimum distance. More generally, for rank $r$,
+all minimizing $Z$ are
+$\operatorname{diag}(I_r,Z_0)$, with $Z_0$ orthogonal
+on the null singular-value block. These are precisely
+the possible orthogonal polar factors for the fixed
+positive semidefinite factor $S$. Hence the minimizing
+orthogonal factor need not be unique in the singular
+case.
+
+\textbf{A concrete example.}
+
+Let
+\[
+A=\begin{pmatrix}0&-2\\3&0\end{pmatrix}.
+\]
+Since $A^TA=\operatorname{diag}(9,4)$,
+\[
+S=(A^TA)^{1/2}=\begin{pmatrix}3&0\\0&2\end{pmatrix},
+\quad
+Q=AS^{-1}=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+The singular values are $3$ and $2$. Consequently,
+the minimum distance from $A$ to an orthogonal matrix is
+\[
+\|A-Q\|_F=\sqrt{(3-1)^2+(2-1)^2}=\sqrt5.
+\]
+Here the polar decomposition separates a scaling by
+$3$ and $2$ from a rotation through $\pi/2$.
+
+In MATLAB, the SVD gives the polar factors directly:
+\begin{verbatim}
+A = [0 -2; 3 0];
+[U,Sigma,V] = svd(A);
+Q = U*V';
+S = V*Sigma*V';
+norm(A-Q*S,'fro')
+norm(Q'*Q-eye(size(A,2)),'fro')
+norm(A-Q,'fro')
+\end{verbatim}
+The last quantity equals $\sqrt5$ up to floating-point
+roundoff.
+\end{solution}
+
+\begin{problem}
+Explain the main ideas behind dynamic low-rank
+approximation. Describe how it differs from ordinary
+truncated SVD and why it can be advantageous for the
+numerical solution of matrix differential equations.
+\end{problem}
+\begin{solution}
+\textbf{The motivation.}
+
+Suppose $X(t)\in\R^{m\times n}$ is a time-dependent
+matrix satisfying a differential equation of the form
+\[
+\frac{dX}{dt}=F(t,X(t)),\qquad X(0)=X_0.
+\]
+Such equations arise, for example, when discretizing
+time-dependent differential equations in two spatial
+variables, in kinetic theory, or when evolving a large
+collection of related states simultaneously.
+
+If $m$ and $n$ are large, storing $X(t)$ requires
+$mn$ numbers at each instant. Moreover, applying a
+numerical time integrator to the complete matrix can be
+expensive. However, in many applications $X(t)$ is
+approximately low-rank: most of its singular values
+are small compared with the leading ones.
+
+One possible approach is to solve for the entire
+matrix $X(t)$ and then use the truncated SVD at every
+time step. Although this yields the best rank-$r$
+approximation to the matrix available at that instant,
+it still requires us to compute the large matrix in
+the first place.
+
+The idea of \emph{dynamic low-rank approximation} is
+to evolve only its low-rank representation, instead of
+evolving the full matrix and compressing afterward.
+
+\textbf{Step 1: Represent the approximation using thin factors.}
+
+Let $Y(t)$ approximate $X(t)$ and impose
+\[
+\boxed{Y(t)=U(t)S(t)V(t)^T,\qquad
+U^TU=I_r,\quad V^TV=I_r.}
+\]
+Here $U\in\R^{m\times r}$ and $V\in\R^{n\times r}$
+contain orthonormal columns, while $S\in\R^{r\times r}$
+is nonsingular and need not be diagonal.
+
+The approximation has rank exactly $r$. Storing its
+factors requires only $mr+nr+r^2$ numbers rather than
+$mn$, which can be a substantial saving when
+$r\ll\min(m,n)$.
+
+Unlike a fixed low-rank basis, both $U(t)$ and $V(t)$
+are permitted to evolve with time. Consequently the
+approximation can adapt to changing directions in the
+column and row spaces of the solution.
+
+\textbf{Step 2: Understand the tangent space.}
+
+Let
+\[
+\mathcal M_r=\{Y\in\R^{m\times n}:\rank(Y)=r\}.
+\]
+This set of fixed-rank matrices is a smooth manifold.
+Intuitively, at any point $Y\in\mathcal M_r$, the tangent
+space $T_Y\mathcal M_r$ consists of all instantaneous
+directions in which we can move while following a smooth
+curve of matrices of rank $r$.
+
+Differentiating the product $Y=USV^T$ gives
+\[
+\dot Y=\dot U SV^T+U\dot SV^T+US\dot V^T.
+\]
+The factor variations are not unique, since rotations
+within the columns of $U$ and $V$ can be absorbed by
+$S$. We can remove this ambiguity locally by imposing
+the gauge conditions
+\[
+U^T\dot U=0,\qquad V^T\dot V=0.
+\]
+These conditions are consistent with differentiation of
+$U^TU=I$ and $V^TV=I$, and prevent unnecessary rotations
+within the two moving bases.
+
+With these gauges, the tangent directions have the form
+\[
+Z=\Delta U SV^T+U\Delta S V^T+US\Delta V^T,
+\quad U^T\Delta U=0,\quad V^T\Delta V=0.
+\]
+Because $S$ is nonsingular, all such directions can be
+produced by varying the factors. The tangent space
+contains variations of the central matrix $S$ as well
+as changes in the column and row spaces.
+
+\textbf{Step 3: Project the differential equation.}
+
+The vector field $F(t,Y)$ of the original differential
+equation need not belong to $T_Y\mathcal M_r$.
+Consequently, applying it directly as a matrix update
+can increase the rank. Instead, we select the tangent
+direction closest to $F(t,Y)$ in the Frobenius norm:
+\[
+\boxed{\dot Y=\arg\min_{Z\in T_Y\mathcal M_r}
+\|Z-F(t,Y)\|_F.}
+\]
+This is an instantaneous least-squares problem on a
+linear space. It is equivalent to taking the orthogonal
+projection of the full vector field onto the tangent
+space:
+\[
+\boxed{\dot Y=P_YF(t,Y),}
+\]
+where $P_Y$ denotes the tangent-space projector.
+
+We can derive the formula for this projector using only
+the orthogonal projection matrices $P_U=UU^T$ and
+$P_V=VV^T$. For any $m\times n$ matrix $Z$, write
+\begin{align*}
+Z={}&P_UZP_V+(I-P_U)ZP_V\\
+&+P_UZ(I-P_V)+(I-P_U)Z(I-P_V).
+\end{align*}
+These four blocks are mutually orthogonal in the
+Frobenius inner product
+$\langle Z_1,Z_2\rangle_F=\operatorname{tr}(Z_1^TZ_2)$.
+For example, any cross term containing
+$P_U(I-P_U)$ vanishes, and likewise for the right
+projectors.
+
+The first three terms belong to the tangent space,
+as they correspond to the variations of $S$, $U$, and
+$V$, respectively. The final term is perpendicular
+to all tangent directions: it changes both the column
+space and the row space simultaneously in directions
+outside the current bases. Therefore the tangent-space
+projection is obtained by removing this final block:
+\begin{align*}
+P_YZ&=Z-(I-P_U)Z(I-P_V)\\
+&=P_UZ+ZP_V-P_UZP_V.
+\end{align*}
+Thus
+\[
+\boxed{P_YZ=UU^TZ+ZVV^T-UU^TZVV^T.}
+\]
+This formula expresses the central idea of dynamic
+low-rank approximation: keep the portion of the vector
+field that can be realized by moving along the low-rank
+manifold.
+
+\textbf{Step 4: Derive differential equations for the factors.}
+
+For completeness, denote $F(t,Y)$ simply by $G$.
+Under the gauge conditions, premultiplying the
+product derivative by $U^T$ and postmultiplying by
+$V$ gives
+\[
+U^T\dot YV=\dot S.
+\]
+But $U^T(P_YG)V=U^TGV$. Hence
+\[
+\dot S=U^TGV.
+\]
+Similarly, premultiplying by $I-UU^T$ and
+postmultiplying by $V$ gives
+\[
+(I-UU^T)\dot YV=\dot U S.
+\]
+The projected equation yields
+\[
+\dot U S=(I-UU^T)GV,
+\]
+so $\dot U=(I-UU^T)GVS^{-1}$.
+Applying the same argument to the transpose,
+\[
+\dot V=(I-VV^T)G^TUS^{-T}.
+\]
+We therefore obtain
+\[
+\boxed{
+\begin{aligned}
+\dot S&=U^TF(t,USV^T)V,\\
+\dot U&=(I-UU^T)F(t,USV^T)VS^{-1},\\
+\dot V&=(I-VV^T)F(t,USV^T)^TUS^{-T}.
+\end{aligned}}
+\]
+The gauge conditions ensure that the orthonormality of
+the columns is preserved by the exact factor differential
+equations. In a numerical time integration, we must
+also preserve or restore this property appropriately.
+
+\textbf{Step 5: Numerical difficulties and time integration.}
+
+The displayed factor equations involve $S^{-1}$ and
+$S^{-T}$. If some retained singular values become very
+small, these matrices become ill-conditioned, which may
+lead to difficulties for straightforward time integration.
+Moreover, the fixed-rank manifold excludes matrices of
+rank less than $r$. Should the solution approach a lower
+rank, the factor differential equations can become
+poorly behaved in these coordinates.
+
+A useful class of algorithms called projector-splitting
+integrators takes advantage of the decomposition
+\[
+P_YG=GVV^T-UU^TGVV^T+UU^TG
+\]
+and evolves the corresponding subproblems using
+matrix factorizations, rather than explicitly inverting
+the small core matrix. Such methods can be robust even
+in the presence of small singular values. Rank-adaptive
+variants can also increase or decrease the approximation
+rank according to a suitable error criterion.
+
+The reduction in storage and computational work is
+most effective when products such as $F(t,Y)V$ and
+$F(t,Y)^TU$ can be evaluated using the low-rank factors
+or sparse operator actions, without forming the whole
+$m\times n$ vector field at every step. A low-rank
+representation alone does not guarantee a cheaper
+algorithm if these evaluations require dense full-size
+matrices.
+
+\textbf{A simple example distinguishing dynamic and static
+low-rank approximation.}
+
+Consider
+\[
+\dot X=LX,\qquad
+L=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\qquad X(0)=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+We know $X(t)=e^{tL}X(0)$, so
+\[
+X(t)=\begin{pmatrix}\cos t&0\\\sin t&0\end{pmatrix}.
+\]
+For every $t$ this matrix has rank one. However, its
+column space rotates continuously. An approximation
+restricted to the initial column space
+$\operatorname{span}\{(1,0)^T\}$ cannot describe the
+solution at $t=\pi/2$.
+
+A dynamic rank-one factorization, on the other hand, can
+take
+\[
+U(t)=\begin{pmatrix}\cos t\\\sin t\end{pmatrix},
+\quad S(t)=1,\quad V(t)=\begin{pmatrix}1\\0\end{pmatrix}.
+\]
+Then $\dot U=LU$, $\dot V=0$, and $\dot S=0$.
+Indeed $U^TLU=0$ by skew-symmetry of $L$, so these
+factors satisfy the projected differential equations
+derived above. In this example the dynamic low-rank
+solution reproduces the exact evolving matrix.
+
+In general the true solution need not remain low-rank,
+and dynamic low-rank approximation need not equal the
+pointwise truncated SVD of the exact solution at every
+time. It minimizes the instantaneous discrepancy in
+the tangent-space evolution, not the global error over
+all trajectories. Its advantage is that it follows the
+dominant moving subspaces directly, without computing
+the full solution first.
+
+This is the essential difference between static low-rank
+compression and dynamic low-rank evolution.
+\end{solution}

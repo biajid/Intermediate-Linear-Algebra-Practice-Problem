@@ -1,0 +1,1502 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics VI: Krylov Methods and SVD]{Advanced Topics VI: Projection Methods and Matrix Approximation}
+\label{chap:advanced-topics-vi}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 13, 2022, supplied in \texttt{tma4205\_h22.pdf}.
+All seven problems are included in their original order, with
+expanded proofs, corrected hypotheses, and additional explanations.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+In this chapter, we continue our investigation of projection
+methods, preconditioning, eigenvalue algorithms, and low-rank
+matrix approximation. In particular, we will distinguish
+some properties that depend on matrix symmetry from those
+that only require orthogonality of a Krylov basis.
+
+\begin{problem}
+Explain the idea of projection methods for solving large
+linear systems $Ax=b$. Distinguish error projection from
+residual projection, and explain what is meant by a Krylov
+subspace method.
+\end{problem}
+\begin{solution}
+Let $A\in\R^{n\times n}$ be nonsingular, and let $x_*=A^{-1}b$
+denote the exact solution. The discussion also applies over
+$\C$ upon replacing transposes by conjugate transposes.
+
+When $n$ is very large, a direct factorization of $A$ may
+require substantial time and memory, particularly because
+a sparse matrix can develop many nonzero entries during
+elimination. An alternative is to start with an approximation
+$x_0$ and successively improve it.
+
+Let $\mathcal K$ and $\mathcal L$ be subspaces of $\R^n$
+having the same dimension $m$. The space $\mathcal K$ is
+called the search or correction space, and $\mathcal L$
+is called the test or constraint space.
+
+The projection method seeks $x_m$ satisfying
+\[
+\boxed{x_m-x_0\in\mathcal K,\qquad
+r_m=b-Ax_m\perp\mathcal L.}
+\]
+The first condition restricts our search to the affine space
+$x_0+\mathcal K$. The second condition selects an approximation
+by imposing $m$ orthogonality constraints on its residual.
+
+\textbf{How do we translate these conditions into algebra?}
+
+Let $V=(v_1\ \cdots\ v_m)$ and $W=(w_1\ \cdots\ w_m)$
+be full-column-rank matrices whose columns form bases of
+$\mathcal K$ and $\mathcal L$, respectively. Since the
+correction belongs to $\mathcal K$, there exists
+$y\in\R^m$ such that
+\[
+x_m=x_0+Vy.
+\]
+Writing $r_0=b-Ax_0$, we obtain
+\[
+r_m=r_0-AVy.
+\]
+Orthogonality of $r_m$ to every column of $W$ means
+$W^Tr_m=0$. Consequently,
+\[
+W^T(r_0-AVy)=0,
+\]
+and the projection equation is
+\[
+\boxed{(W^TAV)y=W^Tr_0.}
+\]
+If the $m\times m$ matrix $W^TAV$ is nonsingular,
+there is a unique approximation satisfying both conditions.
+
+This is a fundamental observation: rather than solving an
+$n\times n$ system directly, we solve a small $m\times m$
+system after selecting suitable bases, ideally with
+$m\ll n$. The existence of a unique projected solution
+depends on the choice of spaces; it is not guaranteed
+merely because $A$ is invertible.
+
+\textbf{Error projection: $\mathcal L=\mathcal K$.}
+
+This choice is also called a Galerkin projection. The
+projected equation becomes
+\[
+V^TAVy=V^Tr_0.
+\]
+Suppose $A$ is symmetric positive definite (SPD). Define
+\[
+\langle u,v\rangle_A=u^TAv,\qquad
+\|v\|_A=\sqrt{v^TAv}.
+\]
+This is an inner product and its corresponding energy
+norm. Let $e_m=x_*-x_m$. Since $b=Ax_*$, we have
+\[
+r_m=Ae_m.
+\]
+The condition $r_m\perp\mathcal K$ therefore implies
+\[
+z^TAe_m=0\qquad\text{for every }z\in\mathcal K.
+\]
+In other words, the error is orthogonal to the
+correction space with respect to the $A$-inner product.
+
+Let $x$ be any other member of $x_0+\mathcal K$.
+Then $x-x_m\in\mathcal K$, and
+\[
+x_*-x=(x_*-x_m)-(x-x_m).
+\]
+The two terms on the right are orthogonal in the
+$A$-inner product. Expanding the squared energy norm,
+\begin{align*}
+\|x_*-x\|_A^2
+&=\|x_*-x_m\|_A^2+\|x-x_m\|_A^2\\
+&\geq\|x_*-x_m\|_A^2.
+\end{align*}
+Thus
+\[
+\boxed{x_m=\arg\min_{x\in x_0+\mathcal K}\|x_*-x\|_A
+\qquad(A\text{ SPD}).}
+\]
+This explains the terminology \emph{error projection}.
+For general nonsymmetric matrices, the Galerkin condition
+still makes sense, but it need not correspond to
+an orthogonal projection in an energy inner product.
+
+\textbf{Residual projection: $\mathcal L=A\mathcal K$.}
+
+In this case, the columns of $AV$ span the test space.
+The orthogonality condition becomes
+\[
+(AV)^T(r_0-AVy)=0.
+\]
+These are precisely the normal equations of the
+least-squares problem
+\[
+\min_{y\in\R^m}\|r_0-AVy\|_2.
+\]
+Therefore
+\[
+\boxed{x_m=\arg\min_{x\in x_0+\mathcal K}\|b-Ax\|_2.}
+\]
+Here we minimize the residual norm, not the energy norm
+of the error. Since $A$ is nonsingular and $V$ has
+independent columns, $AV$ has full column rank and the
+least-squares minimizer is unique.
+
+\textbf{Krylov subspace methods.}
+
+The next question is how to select $\mathcal K$ in a
+computationally useful way. Let $r_0=b-Ax_0\ne0$.
+By repeatedly applying $A$ to the initial residual,
+we construct
+\[
+\boxed{\mathcal K_m(A,r_0)=
+\operatorname{span}\{r_0,Ar_0,A^2r_0,\ldots,A^{m-1}r_0\}.}
+\]
+These spaces are nested:
+\[
+\mathcal K_1\subseteq\mathcal K_2\subseteq\cdots
+\subseteq\mathcal K_m.
+\]
+A Krylov subspace method chooses its correction from
+$\mathcal K_m$, and applies an appropriate projection
+condition. We ordinarily construct an orthonormal basis
+using Arnoldi or Lanczos instead of forming matrix
+powers explicitly.
+
+Several important methods fit this framework:
+\begin{enumerate}
+\item FOM uses the Galerkin condition
+$\mathcal L=\mathcal K_m$.
+\item CG is equivalent to FOM for SPD matrices in exact
+arithmetic, and exploits short recurrences.
+\item GMRES uses $\mathcal L=A\mathcal K_m$ and minimizes
+the Euclidean residual norm.
+\item MINRES also minimizes the residual norm over a
+growing Krylov space, but exploits the symmetry of $A$.
+\end{enumerate}
+One can also use one-dimensional projection spaces at
+each iteration. For example, with $\mathcal K=\mathcal L
+=\operatorname{span}\{r\}$, an SPD problem gives the
+steepest descent method. Taking
+$\mathcal K=\operatorname{span}\{r\}$ and
+$\mathcal L=\operatorname{span}\{Ar\}$ instead gives a
+one-step minimal residual iteration, distinct from the
+full MINRES algorithm.
+
+The essential idea is to exploit matrix-vector products
+to find useful low-dimensional representations of a
+large linear system.
+\end{solution}
+
+\begin{problem}
+Let $A=I+\alpha B$, where $\alpha\in\R$ and
+$B\in\R^{n\times n}$ is skew-symmetric:
+$B^T=-B$.
+\begin{enumerate}
+\item[(a)] Show that for every nonzero $x\in\R^n$,
+\[
+\frac{x^TAx}{x^Tx}=1.
+\]
+Then prove that the Arnoldi projected matrix has the
+tridiagonal form
+\[
+H_m=\begin{pmatrix}
+1&-\eta_2&0&\cdots&0\\
+\eta_2&1&-\eta_3&\ddots&\vdots\\
+0&\eta_3&1&\ddots&0\\
+\vdots&\ddots&\ddots&\ddots&-\eta_m\\
+0&\cdots&0&\eta_m&1
+\end{pmatrix}.
+\]
+\item[(b)] Does ordinary CG applied to this generally
+nonsymmetric matrix necessarily produce mutually
+orthogonal residuals? Explain the relationship between
+FOM, short recurrences, and residual orthogonality for
+this special matrix structure.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Rayleigh quotients and the projected matrix.}
+
+First, the quadratic form associated with a real
+skew-symmetric matrix is identically zero. Indeed,
+$x^TBx$ is a scalar, so
+\[
+x^TBx=(x^TBx)^T=x^TB^Tx=-x^TBx.
+\]
+Therefore $x^TBx=0$ for every real vector $x$.
+
+Now,
+\[
+x^TAx=x^T(I+\alpha B)x=x^Tx+\alpha x^TBx=x^Tx.
+\]
+Thus for every $x\ne0$,
+\[
+\boxed{\frac{x^TAx}{x^Tx}=1.}
+\]
+Although $x^TAx>0$ for every nonzero real $x$, the
+matrix is not symmetric unless $\alpha B=0$. In
+particular, it does not satisfy the usual SPD hypothesis
+required for ordinary conjugate gradients.
+
+It is worth observing that every real square matrix has
+the decomposition
+\[
+A=\frac{A+A^T}{2}+\frac{A-A^T}{2},
+\]
+into symmetric and skew-symmetric parts. Its real quadratic
+form depends only on the symmetric part. For our particular
+matrix the symmetric part is $I$.
+
+Moreover,
+\[
+A^TA=(I-\alpha B)(I+\alpha B)
+=I-\alpha^2B^2=I+\alpha^2B^TB.
+\]
+Consequently, $\|Ax\|_2^2=\|x\|_2^2+\alpha^2\|Bx\|_2^2$.
+Thus $A$ is nonsingular and its smallest singular value
+is at least one. This provides additional information
+that cannot be inferred just by treating the Rayleigh
+quotient as an eigenvalue.
+
+Now recall the Arnoldi relation. Let $V_m=(v_1\ \cdots\
+v_m)$ contain an orthonormal basis for the Krylov space.
+We have
+\[
+V_m^TV_m=I_m,\qquad H_m=V_m^TAV_m.
+\]
+Since $A=I+\alpha B$,
+\[
+H_m=I_m+\alpha V_m^TBV_m.
+\]
+Taking the transpose gives
+\[
+H_m^T=I_m-\alpha V_m^TBV_m.
+\]
+Hence
+\[
+\boxed{H_m+H_m^T=2I_m.}
+\]
+In particular every diagonal entry of $H_m$ equals one,
+and every off-diagonal entry satisfies $h_{ij}=-h_{ji}$.
+
+But Arnoldi also guarantees that $H_m$ is upper
+Hessenberg, so $h_{ij}=0$ whenever $i>j+1$. The
+skew-symmetry of its off-diagonal part then forces
+$h_{ij}=0$ whenever $j>i+1$. Therefore the matrix
+is tridiagonal, with diagonal ones and opposite signs
+on corresponding sub- and superdiagonal entries.
+
+Writing $\eta_{j+1}=h_{j+1,j}\geq0$ (the coefficient
+obtained by normalizing the new Arnoldi vector) gives
+exactly the stated form.
+
+This structure leads to a short Arnoldi recurrence:
+\[
+\boxed{
+\begin{aligned}
+w_j&=Av_j-v_j+\eta_jv_{j-1},\\
+\eta_{j+1}&=\|w_j\|_2,\\
+v_{j+1}&=w_j/\eta_{j+1}.
+\end{aligned}}
+\]
+Here $v_0=0$ and $\eta_1=0$, and we stop before division
+if $\eta_{j+1}=0$. The recurrence is closely related to
+the skew-symmetric Lanczos recurrence from the preceding
+chapter, with an additional diagonal term $v_j$.
+Equivalently, it uses
+$w_j=\alpha Bv_j+\eta_jv_{j-1}$.
+
+\textbf{(b) Ordinary CG versus a short-recurrence FOM method.}
+
+The fact that the projected matrix is tridiagonal may
+remind us of the derivation of CG from symmetric
+Lanczos. However, there is an essential distinction:
+the standard CG formulas depend on the symmetry of
+$A$, and tridiagonality alone is not sufficient to
+justify those formulas.
+
+To see this explicitly, consider
+\[
+A=\begin{pmatrix}1&-1\\1&1\end{pmatrix}
+=I+\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\qquad b=\begin{pmatrix}1\\0\end{pmatrix},\quad x_0=0.
+\]
+The ordinary CG iteration starts with
+$r_0=p_0=(1,0)^T$. The first step length is
+\[
+\alpha_0=\frac{r_0^Tr_0}{p_0^TAp_0}=1,
+\]
+so $x_1=(1,0)^T$ and
+\[
+r_1=r_0-\alpha_0Ap_0=\begin{pmatrix}0\\-1\end{pmatrix}.
+\]
+At this point $r_0^Tr_1=0$. But the next ordinary
+CG coefficient is
+\[
+\beta_0=\frac{r_1^Tr_1}{r_0^Tr_0}=1,\qquad
+p_1=r_1+\beta_0p_0=\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+Because $Ap_1=(2,0)^T$, we obtain
+\[
+\alpha_1=\frac{r_1^Tr_1}{p_1^TAp_1}=\frac12,\qquad
+r_2=r_1-\alpha_1Ap_1=\begin{pmatrix}-1\\-1\end{pmatrix}.
+\]
+Therefore $r_0^Tr_2=-1\ne0$. The residuals of ordinary
+CG are not mutually orthogonal in this example, even
+in exact arithmetic.
+
+\textbf{What happens if we use FOM instead?}
+
+FOM is based on the Galerkin condition regardless of whether
+$A$ is symmetric. In particular, it requires
+\[
+x_m=x_0+V_my_m,\qquad r_m\perp\mathcal K_m(A,r_0).
+\]
+Let $r_0\ne0$, $\beta=\|r_0\|_2$, and $v_1=r_0/\beta$.
+From the Galerkin condition,
+\[
+H_my_m=\beta e_1.
+\]
+The matrix $H_m$ is nonsingular in our problem: for any
+nonzero real vector $z$, the identity $H_m+H_m^T=2I$
+implies $z^TH_mz=\|z\|_2^2>0$. Thus $H_mz=0$ is
+impossible for nonzero $z$.
+
+The Arnoldi relation is
+\[
+AV_m=V_mH_m+\eta_{m+1}v_{m+1}e_m^T.
+\]
+Consequently,
+\begin{align*}
+r_m&=r_0-AV_my_m\\
+&=\beta v_1-V_mH_my_m
+-\eta_{m+1}v_{m+1}e_m^Ty_m\\
+&=-\eta_{m+1}(e_m^Ty_m)v_{m+1}.
+\end{align*}
+We therefore have
+\[
+\boxed{r_0=\beta v_1,\qquad
+r_m=-\eta_{m+1}(e_m^Ty_m)v_{m+1}.}
+\]
+Each residual is a scalar multiple of a different
+orthonormal Arnoldi vector. Therefore, in exact arithmetic,
+the FOM residuals are mutually orthogonal, up to termination.
+
+\textbf{How can we exploit the tridiagonal structure?}
+
+An LU factorization of $H_m$ can be constructed using
+scalar recurrences. To make this explicit, write
+$H_m=L_mU_m$, where $L_m$ is unit lower bidiagonal
+and $U_m$ is upper bidiagonal. Denote the diagonal
+entries of $U_m$ by $d_1,\ldots,d_m$ and those of
+the subdiagonal of $L_m$ by $\ell_2,\ldots,\ell_m$.
+Comparison of entries gives
+\[
+d_1=1,\qquad
+\ell_j=\frac{\eta_j}{d_{j-1}},\qquad
+d_j=1+\frac{\eta_j^2}{d_{j-1}}\quad(j\geq2).
+\]
+Indeed, the superdiagonal entry of $U_m$ in column $j$
+is $-\eta_j$. The product of this entry with $\ell_j$
+contributes $-\eta_j^2/d_{j-1}$ to the $j$th diagonal
+entry of $L_mU_m$. Adding $d_j$ must yield one, which
+gives the formula above. All pivots are positive.
+
+For the right-hand side $\beta e_1$, define
+$g=L_m^{-1}\beta e_1$. Forward substitution yields
+\[
+g_1=\beta,\qquad g_j=-\ell_jg_{j-1}.
+\]
+Let $P_m=V_mU_m^{-1}$, with columns $p_1,\ldots,p_m$.
+Since $P_mU_m=V_m$, comparing its $j$th column gives
+\[
+d_jp_j-\eta_jp_{j-1}=v_j.
+\]
+Thus $p_1=v_1/d_1$ and
+\[
+p_j=\frac{v_j+\eta_jp_{j-1}}{d_j}\qquad(j\geq2).
+\]
+Finally,
+\[
+x_m=x_0+V_mU_m^{-1}L_m^{-1}\beta e_1
+=x_0+\sum_{j=1}^m g_jp_j.
+\]
+Therefore the approximations can be updated by
+$x_j=x_{j-1}+g_jp_j$ using short recurrences.
+
+This is a legitimate FOM-based iteration specialized to
+$A=I+\alpha B$. It retains residual orthogonality and
+exploits tridiagonality, but it is not the ordinary CG
+algorithm for SPD matrices. In particular, the sign
+structure of the LU pivots differs from that of symmetric
+Lanczos, which explains why one must derive the
+appropriate recurrence rather than reuse the standard
+CG coefficients.
+\end{solution}
+
+\begin{problem}
+Explain the purpose of preconditioning a system $Ax=b$,
+such as one obtained by discretizing a partial differential
+equation. Discuss the relationship between preconditioning
+and the condition number. Suppose the entries of $A$ are
+not explicitly available, but a routine evaluates $Ax$
+for any given vector $x$. Explain how a preconditioner
+could be implemented in this matrix-free setting.
+\end{problem}
+\begin{solution}
+\textbf{Why are iterative methods sometimes slow?}
+
+Consider a discretization of a differential equation with
+many unknowns. Refining the discretization often increases
+both the size of the coefficient matrix and its condition
+number. Even a very efficient matrix-vector multiplication
+can lead to a slow solver if thousands of iterations are
+needed.
+
+For a nonsingular matrix $A$ and any induced matrix norm,
+the condition number is
+\[
+\kappa(A)=\|A\|\|A^{-1}\|.
+\]
+By submultiplicativity, $1=\|I\|\leq\|A\|\|A^{-1}\|$.
+Thus $\kappa(A)\geq1$.
+
+The condition number measures the sensitivity of the
+solution to perturbations in the data. For example, if
+$Ax=b$ and $A(x+\delta x)=b+\delta b$, then
+$A\delta x=\delta b$, so
+\[
+\|\delta x\|\leq\|A^{-1}\|\|\delta b\|.
+\]
+Since $\|b\|=\|Ax\|\leq\|A\|\|x\|$, for $b\ne0$ we
+obtain
+\[
+\frac{\|\delta x\|}{\|x\|}
+\leq\kappa(A)\frac{\|\delta b\|}{\|b\|}.
+\]
+A large condition number indicates that some perturbations
+may be considerably amplified.
+
+Conditioning also influences iterative convergence.
+For an SPD matrix, the CG energy-error bound is
+\[
+\|e_m\|_A\leq2
+\left(\frac{\sqrt{\kappa_2(A)}-1}
+{\sqrt{\kappa_2(A)}+1}\right)^m\|e_0\|_A.
+\]
+As $\kappa_2(A)$ grows, the factor on the right approaches
+one, and our worst-case convergence guarantee becomes
+less favorable. Eigenvalue clustering can lead to much
+better convergence than this estimate. For nonsymmetric
+GMRES, the condition number alone is not generally enough
+to characterize convergence; nonnormality and the starting
+residual also play a role.
+
+\textbf{The preconditioning idea.}
+
+Let $M$ be nonsingular and consider
+\[
+M^{-1}Ax=M^{-1}b.
+\]
+This is the same linear system in the sense that it has
+the same exact solution. We would like $M^{-1}$ to
+approximate $A^{-1}$, so that $M^{-1}A$ is close to
+the identity.
+
+There is a precise reason this intuition is useful.
+Suppose, in some induced norm,
+\[
+\|I-M^{-1}A\|\leq\delta<1.
+\]
+Writing $M^{-1}A=I-F$, where $\|F\|\leq\delta$,
+we have
+\[
+\|M^{-1}A\|\leq1+\delta.
+\]
+The Neumann series gives
+\[
+(I-F)^{-1}=\sum_{j=0}^{\infty}F^j,\qquad
+\|(I-F)^{-1}\|\leq\frac1{1-\delta}.
+\]
+Consequently,
+\[
+\boxed{\kappa(M^{-1}A)\leq\frac{1+\delta}{1-\delta}.}
+\]
+This bound illustrates that if the preconditioned operator
+is sufficiently close to the identity in norm, its condition
+number is close to one.
+
+A good preconditioner, however, must also be inexpensive
+to apply. Choosing $M=A$ would give $M^{-1}A=I$, but
+would require solving the entire original system whenever
+we apply the preconditioner!
+
+When using CG, both $A$ and $M$ should be SPD, and
+the relevant transformed operator is
+$M^{-1/2}AM^{-1/2}$, or equivalently $L^{-1}AL^{-T}$
+when $M=LL^T$. This preserves symmetry and positive
+definiteness, as derived in the previous chapter.
+
+\textbf{Matrix-free implementation.}
+
+We now suppose we do not have the entries of $A$ stored
+in memory. Instead, we have a function
+\[
+\operatorname{applyA}(x)=Ax.
+\]
+For example, the function may evaluate a finite-difference
+stencil or assemble local finite-element contributions
+without ever constructing the global matrix.
+
+In this situation, a preconditioner should similarly be
+viewed as an operation:
+\[
+\operatorname{applyPrec}(g)=M^{-1}g.
+\]
+To apply a left-preconditioned operator to $x$, we first
+compute $y=\operatorname{applyA}(x)$, then compute
+$\operatorname{applyPrec}(y)$. The original matrix and
+the inverse of the preconditioner need not be explicitly
+stored.
+
+There are several possible approaches.
+
+\textbf{1. A fixed number of inner iterations.}
+
+Suppose, for simplicity, that $A$ is SPD. Given a vector
+$g$, approximate the solution of $Az=g$ by taking $q$
+steps of Richardson iteration, starting from $z^{(0)}=0$:
+\[
+z^{(j+1)}=z^{(j)}+\omega(g-Az^{(j)}).
+\]
+All operations here use vectors and applications of $A$.
+Choose $\omega$ so that $0<\omega<2/\lambda_{\max}(A)$.
+
+Let $G=I-\omega A$. By successive substitution,
+\[
+z^{(1)}=\omega g,\quad
+z^{(2)}=\omega(I+G)g,\quad\ldots,\quad
+z^{(q)}=\omega\sum_{j=0}^{q-1}G^jg.
+\]
+Thus using a fixed $q$ and a fixed $\omega$ defines
+the linear approximate inverse
+\[
+\boxed{M^{-1}=\omega\sum_{j=0}^{q-1}(I-\omega A)^j.}
+\]
+Multiplying by $A$ and using the finite geometric
+series identity yields
+\[
+M^{-1}A=I-(I-\omega A)^q.
+\]
+Because $\rho(I-\omega A)<1$, the preconditioned operator
+approaches the identity as $q$ increases. The price is that
+each application of the preconditioner requires more
+matrix-vector multiplications.
+
+In this SPD setting, the approximate inverse is itself
+SPD. Indeed, on an eigenvector of $A$ with eigenvalue
+$\lambda>0$, it has eigenvalue
+\[
+\omega\sum_{j=0}^{q-1}(1-\omega\lambda)^j
+=\frac{1-(1-\omega\lambda)^q}{\lambda}>0,
+\]
+since $|1-\omega\lambda|<1$. It can therefore be used
+in standard preconditioned CG.
+
+For a general nonsymmetric matrix there is no such
+unconditional choice of $\omega$; a suitable stable
+inner iteration must be selected.
+
+\textbf{2. Use an approximate discretization.}
+
+If the matrix results from a differential operator, we
+may have information about that operator even if the
+matrix entries are not stored. For example, a high-order
+finite-element or finite-difference discretization can
+sometimes be preconditioned using a simpler low-order
+discretization of the same PDE. The approximate operator
+may have fewer couplings or admit a cheaper factorization.
+
+Diagonal preconditioning is another possibility if
+the diagonal is known from the discretization. With only
+an arbitrary black-box matrix-vector product, however,
+the diagonal is not supplied directly. It can be recovered
+using $Ae_i$ for every coordinate, but this requires $n$
+applications of $A$ and may be impractical.
+
+\textbf{3. Multigrid.}
+
+Multigrid is particularly attractive when the original
+system comes from an elliptic PDE on a hierarchy of
+meshes. It combines a small number of smoothing iterations
+on a fine grid with corrections on coarser grids. A single
+V-cycle or W-cycle, starting from zero, can serve as
+$\operatorname{applyPrec}(g)$.
+
+The important distinction is that multigrid requires
+some additional information, such as grid-transfer
+operators and coarse-level matrix actions. It is not
+possible to construct an effective multigrid hierarchy
+for every arbitrary matrix simply from the knowledge
+that a matrix-vector routine exists. For PCG, the cycle
+must also produce an appropriate fixed SPD approximate
+inverse, for example through symmetric smoothing and
+compatible coarse-grid solves.
+
+\textbf{Fixed versus variable preconditioners.}
+
+A fixed number of linear inner iterations with the same
+parameters and a zero initial guess defines a fixed
+linear operator. In contrast, an inner solver whose
+iteration count varies depending on the input may act
+as a nonlinear or iteration-dependent preconditioner.
+Standard PCG and standard preconditioned GMRES are
+normally derived for fixed linear preconditioners.
+Flexible Krylov methods, such as flexible GMRES, are
+designed to accommodate changing preconditioners.
+
+\textbf{A small matrix-free MATLAB example.}
+
+Consider the tridiagonal SPD matrix with diagonal two
+and off-diagonal entries $-1$, as arises in a one-dimensional
+finite-difference discretization with Dirichlet boundary
+conditions. Instead of storing the matrix, we define its
+action through the stencil
+\[
+(Ax)_i=2x_i-x_{i-1}-x_{i+1},
+\quad x_0=x_{n+1}=0.
+\]
+The following script uses three Richardson steps as a
+fixed polynomial preconditioner:
+\begin{verbatim}
+n = 100;
+Afun = @(x) 2*x-[0; x(1:end-1)]-[x(2:end); 0];
+b = ones(n,1);
+omega = 0.25;
+steps = 3;
+Mfun = @(g) approx_inverse(Afun,g,omega,steps);
+[x,flag,relres,it] = pcg(Afun,b,1e-10,1000,Mfun);
+fprintf('Iterations: %d, flag: %d\n',it,flag);
+fprintf('True relative residual: %.3e\n', ...
+        norm(b-Afun(x))/norm(b));
+
+function z = approx_inverse(Afun,g,omega,steps)
+    z = zeros(size(g));
+    for j = 1:steps
+        z = z+omega*(g-Afun(z));
+    end
+end
+\end{verbatim}
+Here $\lambda_{\max}(A)<4$, so the choice $\omega=1/4$
+satisfies the convergence condition for Richardson.
+The example illustrates the interface between an iterative
+solver and an approximate inverse, not a claim that three
+Richardson steps provide an optimal preconditioner for
+this PDE. The total cost, including the inner
+matrix-vector multiplications, should always be considered
+when comparing solvers.
+\end{solution}
+
+\begin{problem}
+Explain the main ideas behind the single-shift QR iteration
+for eigenvalue computations. Why is a preliminary
+reduction to upper Hessenberg form useful?
+\end{problem}
+\begin{solution}
+\textbf{1. Recall the objective of the QR algorithm.}
+
+Suppose $A$ is a real square matrix. We wish to compute its
+eigenvalues without explicitly finding the roots of its
+characteristic polynomial, which is usually impractical
+for large matrices.
+
+Instead, we transform $A$ into a matrix with a simpler
+structure whose eigenvalues can be read off easily. The
+desired transformations must preserve eigenvalues, so
+we use similarity transformations, preferably orthogonal
+ones because of their numerical stability.
+
+\textbf{2. First reduce to Hessenberg form.}
+
+Using Householder similarity transformations, compute
+\[
+H_0=Q_0^TAQ_0,
+\]
+where $Q_0$ is orthogonal and $H_0$ is upper Hessenberg.
+This costs $O(n^3)$ operations for a dense matrix.
+The form has the advantage that only one subdiagonal
+can contain nonzero entries. Each later QR factorization
+of such a matrix can be performed with at most $n-1$
+adjacent Givens rotations, at an $O(n^2)$ cost.
+
+\textbf{3. One single-shift QR step.}
+
+At iteration $k$, choose a real shift $\mu_k$ and compute
+\[
+H_k-\mu_k I=Q_kR_k,
+\qquad
+H_{k+1}=R_kQ_k+\mu_k I.
+\]
+Notice that the shift is first subtracted from the matrix,
+so each eigenvalue is temporarily moved by $-\mu_k$.
+After the QR factorization and reversal of the factors, it
+is added back.
+
+To see that the transformation preserves eigenvalues,
+use $Q_k^TQ_k=I$:
+\begin{align*}
+H_{k+1}
+&=Q_k^T(H_k-\mu_k I)Q_k+\mu_k I\\
+&=Q_k^TH_kQ_k.
+\end{align*}
+Thus $H_{k+1}$ is orthogonally similar to $H_k$ and
+hence to $A$.
+
+\textbf{Why does the Hessenberg structure remain?}
+
+In a QR factorization of an upper Hessenberg matrix, let
+$G_1,\ldots,G_{n-1}$ be the adjacent Givens rotations that
+eliminate the subdiagonal entries. Then
+\[
+R=G_{n-1}\cdots G_1(H_k-\mu_k I),\qquad
+Q=G_1^T\cdots G_{n-1}^T.
+\]
+The $j$th column of $Q$ has zeros below row $j+1$.
+Indeed, when the product acts on $e_j$, all rightmost
+rotations involving only coordinates beyond $j+1$ leave
+$e_j$ unchanged; the remaining rotations act solely
+within the first $j+1$ coordinates. Thus $Q$ is also
+upper Hessenberg. For $i>j+1$,
+\[
+(RQ)_{ij}=\sum_{\ell=1}^n R_{i\ell}Q_{\ell j}=0,
+\]
+since a nonzero term would require simultaneously
+$\ell\geq i$ and $\ell\leq j+1$, which is impossible.
+Hence the new iterate remains Hessenberg, and the initial
+reduction continues to save work throughout the iteration.
+
+\textbf{4. Why use the bottom-right entry as a shift?}
+
+One simple strategy is to take $\mu_k=(H_k)_{nn}$.
+If the subdiagonal element $(H_k)_{n,n-1}$ is already
+small, the trailing row is nearly separated from the
+rest of the matrix. Its diagonal entry is then a natural
+candidate for an eigenvalue estimate.
+
+Another way to understand shifted QR is through its action
+on the last orthogonal vector. Suppose $H_k-\mu_kI$
+is nonsingular. Transposing its QR factorization gives
+\[
+(H_k-\mu_k I)^TQ_k=R_k^T.
+\]
+The last column of the lower triangular matrix $R_k^T$
+is $(R_k)_{nn}e_n$, so if $q_n=Q_ke_n$,
+\[
+q_n=(R_k)_{nn}(H_k-\mu_k I)^{-T}e_n.
+\]
+For a symmetric matrix, this is a normalized step of
+inverse iteration applied to the bottom coordinate
+direction. An eigenvalue near $\mu_k$ is amplified by
+a large factor $(\lambda-\mu_k)^{-1}$. This provides
+intuition for the acceleration seen with suitable shifts.
+For nonsymmetric matrices, the analogous expression
+involves the transposed operator and does not guarantee
+selection of the nearest eigenvalue in every instance.
+
+\textbf{5. Deflation.}
+
+When the subdiagonal entry $h_{n,n-1}$ becomes sufficiently
+small, we set it to zero within a suitable tolerance.
+The matrix then has the block form
+\[
+\begin{pmatrix}
+H_{11}&h\\0&h_{nn}
+\end{pmatrix}.
+\]
+The bottom-right diagonal entry approximates an
+eigenvalue of the original matrix. The remaining eigenvalues
+can be computed by repeating the process on $H_{11}$,
+a smaller Hessenberg matrix.
+
+This is known as deflation. In real arithmetic, matrices
+with complex eigenvalues may require deflating an entire
+$2\times2$ block. Moreover, a particular single-shift
+strategy may stagnate in exceptional cases, so reliable
+eigensolvers use appropriate alternative shifts, deflation
+tests, and iteration safeguards.
+\end{solution}
+
+\begin{problem}
+Consider a single-shift QR step on an upper Hessenberg
+matrix $H_0\in\R^{3\times3}$, with shift $\mu=(H_0)_{33}$.
+Suppose that after applying the first Givens rotation
+\[
+\Omega_0=
+\begin{pmatrix}c_0&s_0&0\\-s_0&c_0&0\\0&0&1\end{pmatrix}
+\]
+to $H_0-\mu I$, we obtain
+\[
+R_0=\Omega_0(H_0-\mu I)=
+\begin{pmatrix}
+r_{11}&r_{12}&r_{13}\\
+0&r_{22}&\varepsilon\\
+0&\varepsilon&0
+\end{pmatrix},
+\qquad r_{22}\ne0.
+\]
+\begin{enumerate}
+\item[(a)] Find a second Givens rotation $\Omega_1$ that
+completes the QR factorization of $H_0-\mu I$. Specify
+$Q$ and $R$.
+\item[(b)] Show that after the shifted QR step the
+$(3,2)$ entry has magnitude of order $O(|\varepsilon|^3)$,
+for fixed nonzero $r_{22}$, or uniformly when
+$|r_{22}|$ is bounded away from zero. Explain the
+connection to cubic convergence.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Constructing the second rotation.}
+
+After the first rotation, the entry in position $(2,1)$
+has already been eliminated. The only remaining
+subdiagonal entry that prevents $R_0$ from being upper
+triangular is the $(3,2)$ entry $\varepsilon$.
+
+We need a rotation acting only on rows two and three.
+Define
+\[
+\gamma=\sqrt{r_{22}^2+\varepsilon^2},\qquad
+c_1=\frac{r_{22}}{\gamma},\qquad
+s_1=\frac{\varepsilon}{\gamma}.
+\]
+Since $c_1^2+s_1^2=1$, the matrix
+\[
+\boxed{\Omega_1=\begin{pmatrix}
+1&0&0\\0&c_1&s_1\\0&-s_1&c_1
+\end{pmatrix}}
+\]
+is orthogonal. Its lower $2\times2$ block maps
+$(r_{22},\varepsilon)^T$ onto $(\gamma,0)^T$.
+
+Let us show the calculation explicitly:
+\begin{align*}
+R=\Omega_1R_0
+&=\begin{pmatrix}
+1&0&0\\0&c_1&s_1\\0&-s_1&c_1
+\end{pmatrix}
+\begin{pmatrix}
+r_{11}&r_{12}&r_{13}\\
+0&r_{22}&\varepsilon\\
+0&\varepsilon&0
+\end{pmatrix}\\
+&=\begin{pmatrix}
+r_{11}&r_{12}&r_{13}\\
+0&c_1r_{22}+s_1\varepsilon&c_1\varepsilon\\
+0&-s_1r_{22}+c_1\varepsilon&-s_1\varepsilon
+\end{pmatrix}.
+\end{align*}
+Using the definitions of $c_1$ and $s_1$,
+\[
+c_1r_{22}+s_1\varepsilon
+=\frac{r_{22}^2+\varepsilon^2}{\gamma}=\gamma,
+\]
+and
+\[
+-s_1r_{22}+c_1\varepsilon
+=\frac{-\varepsilon r_{22}+r_{22}\varepsilon}{\gamma}=0.
+\]
+Thus
+\[
+\boxed{R=\begin{pmatrix}
+r_{11}&r_{12}&r_{13}\\
+0&\gamma&c_1\varepsilon\\
+0&0&-s_1\varepsilon
+\end{pmatrix}.}
+\]
+
+Since $R=\Omega_1\Omega_0(H_0-\mu I)$, the orthogonal
+factor is
+$Q=(\Omega_1\Omega_0)^T=\Omega_0^T\Omega_1^T$.
+Multiplying in the correct order gives
+\begin{align*}
+Q&=\begin{pmatrix}c_0&-s_0&0\\s_0&c_0&0\\0&0&1\end{pmatrix}
+\begin{pmatrix}1&0&0\\0&c_1&-s_1\\0&s_1&c_1\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}
+c_0&-s_0c_1&s_0s_1\\
+s_0&c_0c_1&-c_0s_1\\
+0&s_1&c_1
+\end{pmatrix}.}
+\end{align*}
+The result is $H_0-\mu I=QR$.
+
+\textbf{(b) Compute the new subdiagonal entry.}
+
+The shifted QR update is $H_1=RQ+\mu I$.
+We need only compute its final row. From part (a),
+the third row of $R$ is
+\[
+e_3^TR=\begin{pmatrix}0&0&-s_1\varepsilon\end{pmatrix}.
+\]
+Hence
+\begin{align*}
+e_3^TH_1
+&=e_3^TRQ+\mu e_3^T\\
+&=(-s_1\varepsilon)e_3^TQ+\mu e_3^T\\
+&=\begin{pmatrix}
+0&-s_1^2\varepsilon&\mu-s_1c_1\varepsilon
+\end{pmatrix}.
+\end{align*}
+The new subdiagonal entry is therefore
+\[
+\boxed{(H_1)_{32}
+=-\frac{\varepsilon^3}{r_{22}^2+\varepsilon^2}.}
+\]
+The initial $(3,2)$ entry of $H_0$ was also
+$\varepsilon$, because the first Givens rotation acted
+only on the first two rows and the shift changed only
+diagonal entries.
+
+Why is this called cubic reduction? If
+$|r_{22}|\geq c>0$ as $\varepsilon\to0$, then
+\[
+|(H_1)_{32}|\leq\frac1{c^2}|\varepsilon|^3.
+\]
+In particular, for fixed $r_{22}\ne0$,
+\[
+\frac{|(H_1)_{32}|}{|\varepsilon|^3}
+\longrightarrow\frac1{r_{22}^2}.
+\]
+Thus a sufficiently small subdiagonal entry is reduced
+roughly to its cube, up to a constant factor. For example,
+if $r_{22}=1$ and $\varepsilon=10^{-2}$, then the magnitude
+of the new subdiagonal is
+\[
+\frac{10^{-6}}{1+10^{-4}}\approx9.999\times10^{-7}.
+\]
+Under the uniform bound $|r_{22}|\geq c>0$ and the
+same trailing-block structure in subsequent iterations,
+this gives a local cubic convergence estimate.
+
+There is an important qualification: the assumption
+$r_{22}\ne0$ at a single iteration does not by itself
+establish cubic convergence for an entire sequence. If
+$r_{22}$ tends to zero at a comparable rate to
+$\varepsilon$, then the denominator is no longer bounded
+away from zero. For example, with
+$|r_{22}|=|\varepsilon|\ne0$, the size of the new
+entry is exactly $|\varepsilon|/2$ instead of a uniform
+cubic reduction. Also, the trailing-block form assumed
+in this problem is special; arbitrary nonsymmetric
+Hessenberg matrices need not satisfy it at each step.
+
+For the related symmetric $2\times2$ Rayleigh quotient
+shift, the role of a separated eigenvalue and the
+possibility of stagnation were discussed in Chapter 32.
+\end{solution}
+
+\begin{problem}
+Prove that a triangular normal matrix $R\in\C^{n\times n}$
+must be diagonal.
+
+\emph{Hint:} Compare the diagonal entries of $R^*R$ and
+$RR^*$ and proceed by induction. Here $*$ denotes
+conjugate transpose.
+\end{problem}
+\begin{solution}
+\textbf{Recall the definition of a normal matrix.}
+A square matrix $N$ is normal if
+\[
+N^*N=NN^*.
+\]
+Over $\R$, this becomes $N^TN=NN^T$. Hermitian,
+skew-Hermitian, and unitary matrices are all examples
+of normal matrices. However, a normal matrix need not
+itself be Hermitian.
+
+Suppose first that $R$ is upper triangular:
+\[
+R=\begin{pmatrix}
+r_{11}&r_{12}&\cdots&r_{1n}\\
+0&r_{22}&\cdots&r_{2n}\\
+\vdots&\ddots&\ddots&\vdots\\
+0&\cdots&0&r_{nn}
+\end{pmatrix}.
+\]
+The condition of normality gives information about the
+row and column norms. In fact,
+\[
+(R^*R)_{ii}=\sum_{j=1}^n|r_{ji}|^2,\qquad
+(RR^*)_{ii}=\sum_{j=1}^n|r_{ij}|^2.
+\]
+Thus the squared Euclidean norm of the $i$th column
+equals that of the $i$th row, for every $i$.
+
+\textbf{Step 1: Consider the first row and column.}
+
+Because $R$ is upper triangular, its first column
+contains only one possibly nonzero entry, $r_{11}$.
+Consequently,
+\[
+(R^*R)_{11}=|r_{11}|^2.
+\]
+In contrast,
+\[
+(RR^*)_{11}=|r_{11}|^2+|r_{12}|^2+\cdots+|r_{1n}|^2.
+\]
+Equating the two expressions gives
+\[
+\sum_{j=2}^n|r_{1j}|^2=0.
+\]
+Every term is nonnegative. The only way their sum can
+equal zero is if each term equals zero. Hence
+\[
+r_{12}=r_{13}=\cdots=r_{1n}=0.
+\]
+Thus the first row has no off-diagonal entries.
+
+\textbf{Step 2: Consider the second row and column.}
+
+The only potentially nonzero entries in the second
+column of an upper triangular matrix are $r_{12}$
+and $r_{22}$. But we have just established that
+$r_{12}=0$. Hence
+\[
+(R^*R)_{22}=|r_{22}|^2.
+\]
+The normality condition now gives
+\[
+|r_{22}|^2
+=(RR^*)_{22}=|r_{22}|^2+\sum_{j=3}^n|r_{2j}|^2.
+\]
+Therefore $r_{2j}=0$ for $j=3,\ldots,n$.
+
+\textbf{Step 3: Proceed by induction.}
+
+Suppose all the off-diagonal entries in rows
+$1,\ldots,i-1$ have been shown to vanish. By upper
+triangularity, every entry below the diagonal in column
+$i$ is zero, and by the induction hypothesis, all
+entries above the diagonal in column $i$ are zero.
+Thus
+\[
+(R^*R)_{ii}=|r_{ii}|^2.
+\]
+Normality gives
+\[
+|r_{ii}|^2
+=(RR^*)_{ii}
+=|r_{ii}|^2+\sum_{j=i+1}^{n}|r_{ij}|^2.
+\]
+Subtracting $|r_{ii}|^2$ proves
+\[
+\sum_{j=i+1}^n|r_{ij}|^2=0,
+\]
+so every off-diagonal entry in the $i$th row vanishes.
+This completes the induction, and $R$ is diagonal.
+
+If $R$ is lower triangular, then $R^*$ is upper
+triangular and normal. Applying the preceding proof to
+$R^*$ shows that it is diagonal, and therefore $R$
+is diagonal as well.
+
+\textbf{An important application: The spectral theorem.}
+
+Recall the complex Schur decomposition: any square
+complex matrix $A$ admits a factorization
+\[
+A=Q T Q^*,
+\]
+where $Q$ is unitary and $T$ is upper triangular.
+If $A$ is normal, then $T=Q^*AQ$ is normal as well,
+because
+\begin{align*}
+T^*T&=Q^*A^*AQ,\\
+TT^*&=Q^*AA^*Q.
+\end{align*}
+These are equal by normality of $A$. By the theorem we
+have just proved, the triangular matrix $T$ is diagonal.
+Thus every complex normal matrix admits a unitary
+diagonalization.
+
+Conversely, if $A=QDQ^*$ with $Q$ unitary and $D$
+diagonal, then $D^*D=DD^*$, and consequently
+$A^*A=AA^*$. We obtain the characterization
+\[
+\boxed{A\text{ normal}\quad\Longleftrightarrow\quad
+A\text{ unitarily diagonalizable over }\C.}
+\]
+A real symmetric matrix admits an orthogonal
+diagonalization over $\R$, whereas a general real
+normal matrix may have nonreal eigenvalues and may
+require complex eigenvectors.
+\end{solution}
+
+\begin{problem}
+Let $C\in\R^{n\times n}$ have singular value decomposition
+\[
+C=U\Sigma V^T,\qquad
+\sigma_1\geq\sigma_2\geq\cdots\geq\sigma_n\geq0.
+\]
+For $0\leq k\leq n$, define the truncated SVD
+\[
+C_k=\sum_{\ell=1}^k\sigma_\ell u_\ell v_\ell^T.
+\]
+\begin{enumerate}
+\item[(a)] Prove the Frobenius-norm version of the
+Eckart--Young--Mirsky theorem:
+\[
+\min_{\rank(B)\leq k}\|C-B\|_F^2
+=\|C-C_k\|_F^2
+=\sum_{j=k+1}^n\sigma_j^2.
+\]
+When $\rank(C)\geq k$, $C_k$ has rank $k$, so the same
+conclusion holds if we restrict the minimum to matrices
+of rank exactly $k$.
+\item[(b)] Let $A\in\R^{n\times n}$ have rank $k$
+and let $\widetilde A=A+E$. Denote the singular values
+of $\widetilde A$ by
+$\widetilde\sigma_1\geq\cdots\geq\widetilde\sigma_n$.
+Prove that
+\[
+\boxed{\sum_{j=k+1}^n\widetilde\sigma_j^2\leq\|E\|_F^2.}
+\]
+Explain why the Frobenius norm, rather than the induced
+two-norm without an additional factor, is needed for
+this sum-of-squares bound in general.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Preliminary discussion: The Frobenius norm.}
+
+For a real $n\times n$ matrix $X=(x_{ij})$, the Frobenius
+norm is defined by
+\[
+\|X\|_F=\sqrt{\sum_{i=1}^{n}\sum_{j=1}^{n}|x_{ij}|^2}.
+\]
+It is simply the Euclidean norm of the vector obtained by
+collecting all the entries of $X$. Notice that, unlike the
+induced two-norm, it accounts for all the entries and all the
+singular values of a matrix, rather than just the largest
+singular value.
+
+We may express its square using the trace:
+\[
+\|X\|_F^2=\operatorname{tr}(X^TX).
+\]
+Recall that the trace has the cyclic property
+$\operatorname{tr}(AB)=\operatorname{tr}(BA)$ whenever
+both products are square. This follows directly by
+expanding the diagonal entries and interchanging the order
+of summation.
+
+If $Q$ is an orthogonal matrix, then
+\begin{align*}
+\|QX\|_F^2
+&=\operatorname{tr}(X^TQ^TQX)\\
+&=\operatorname{tr}(X^TX)=\|X\|_F^2,
+\end{align*}
+and
+\begin{align*}
+\|XQ\|_F^2
+&=\operatorname{tr}(Q^TX^TXQ)\\
+&=\operatorname{tr}(X^TXQQ^T)\\
+&=\operatorname{tr}(X^TX)=\|X\|_F^2.
+\end{align*}
+Thus multiplication by an orthogonal matrix on either side
+preserves the Frobenius norm.
+
+Applying this result to an SVD, we obtain
+\[
+\|C\|_F^2=\|U\Sigma V^T\|_F^2=\|\Sigma\|_F^2
+=\sum_{j=1}^n\sigma_j^2.
+\]
+
+\textbf{Step 1: Reduce the approximation problem to a
+diagonal matrix.}
+
+For any $B$ with rank at most $k$, set $Z=U^TBV$.
+Orthogonal multiplication does not affect the rank, so
+$\rank(Z)=\rank(B)\leq k$. Moreover,
+\begin{align*}
+\|C-B\|_F
+&=\|U\Sigma V^T-B\|_F\\
+&=\|U^T(U\Sigma V^T-B)V\|_F\\
+&=\|\Sigma-Z\|_F.
+\end{align*}
+Conversely, every matrix $Z$ of rank at most $k$ corresponds
+to such a $B=UZV^T$. It is therefore sufficient to prove
+\[
+\min_{\rank(Z)\leq k}\|\Sigma-Z\|_F^2
+=\sum_{j=k+1}^n\sigma_j^2.
+\]
+
+At this point one may be tempted to say that the optimal
+$Z$ obviously must be diagonal, since $\Sigma$ is
+diagonal. But this is not by itself a proof. A rank-one
+matrix, for instance, can have a nonzero entry at every
+diagonal position. The rank constraint involves
+dependencies among rows and columns, not merely the number
+of nonzero diagonal entries. We need a lower bound that
+holds for \emph{every} rank-at-most-$k$ matrix, diagonal
+or not.
+
+\textbf{Step 2: Use rank--nullity to establish a lower bound.}
+
+Suppose $\rank(Z)\leq k$. By rank--nullity,
+$\dim\ker Z\geq n-k$. Choose $n-k$ orthonormal vectors
+$q_1,\ldots,q_{n-k}$ in $\ker Z$ and extend them to an
+orthonormal basis $q_1,\ldots,q_n$ of $\R^n$.
+
+Let $Q=(q_1\ \cdots\ q_n)$. Orthogonal invariance of the
+Frobenius norm gives
+\begin{align*}
+\|\Sigma-Z\|_F^2
+&=\|(\Sigma-Z)Q\|_F^2\\
+&=\sum_{\ell=1}^n\|(\Sigma-Z)q_\ell\|_2^2.
+\end{align*}
+Every summand is nonnegative. For the first $n-k$
+vectors, $Zq_\ell=0$. Therefore
+\[
+\|\Sigma-Z\|_F^2
+\geq\sum_{\ell=1}^{n-k}\|\Sigma q_\ell\|_2^2.
+\]
+This inequality expresses the geometric obstruction:
+a rank-at-most-$k$ approximation must vanish on a subspace
+of dimension at least $n-k$. On that subspace it cannot
+reproduce any nonzero action of $\Sigma$.
+
+Write $q_\ell=(q_{1\ell},\ldots,q_{n\ell})^T$.
+Since $\Sigma$ is diagonal,
+\[
+\sum_{\ell=1}^{n-k}\|\Sigma q_\ell\|_2^2
+=\sum_{i=1}^{n}\sigma_i^2
+\underbrace{\left(\sum_{\ell=1}^{n-k}
+|q_{i\ell}|^2\right)}_{t_i}.
+\]
+Let $t_i=\sum_{\ell=1}^{n-k}|q_{i\ell}|^2$.
+Because $Q$ is orthogonal, its rows and columns have unit
+norm. Hence
+\[
+0\leq t_i\leq1,\qquad
+\sum_{i=1}^n t_i=n-k.
+\]
+
+\textbf{Step 3: Show the minimum possible weighted sum
+is the sum of the smallest $n-k$ squared singular values.}
+
+Assume for the moment that $0<k<n$. We know
+$\sigma_1^2\geq\cdots\geq\sigma_n^2$. Consider the
+difference
+\begin{align*}
+\sum_{i=1}^n\sigma_i^2t_i-\sum_{i=k+1}^n\sigma_i^2
+&=\sum_{i=1}^k\sigma_i^2t_i
+-\sum_{i=k+1}^n\sigma_i^2(1-t_i).
+\end{align*}
+For $i\leq k$, $\sigma_i^2\geq\sigma_{k+1}^2$;
+for $i>k$, $\sigma_i^2\leq\sigma_{k+1}^2$. Hence
+\begin{align*}
+&\sum_{i=1}^k\sigma_i^2t_i
+-\sum_{i=k+1}^n\sigma_i^2(1-t_i)\\
+&\qquad\geq
+\sigma_{k+1}^2\left(
+\sum_{i=1}^k t_i-\sum_{i=k+1}^n(1-t_i)
+\right).
+\end{align*}
+The two sums inside the parentheses are equal because
+\[
+\sum_{i=1}^k t_i+\sum_{i=k+1}^n t_i=n-k.
+\]
+Therefore the right-hand side is zero.
+
+We conclude that
+\[
+\sum_{i=1}^n\sigma_i^2t_i\geq
+\sum_{i=k+1}^n\sigma_i^2,
+\]
+and consequently
+\[
+\boxed{\|\Sigma-Z\|_F^2\geq
+\sum_{i=k+1}^n\sigma_i^2
+\qquad\text{for every }Z\text{ with }\rank(Z)\leq k.}
+\]
+For $k=0$, $Z=0$ is the only admissible matrix; for
+$k=n$, the lower bound is zero. Thus the inequality
+also holds in both endpoint cases.
+
+\textbf{Step 4: Construct a matrix attaining the lower bound.}
+
+Define
+\[
+\Sigma_k=\operatorname{diag}
+(\sigma_1,\ldots,\sigma_k,0,\ldots,0).
+\]
+This matrix has rank at most $k$ and
+\[
+\|\Sigma-\Sigma_k\|_F^2
+=\sum_{i=k+1}^n\sigma_i^2.
+\]
+Therefore $\Sigma_k$ attains the lower bound. Returning
+to the original coordinates, we obtain
+\[
+C_k=U\Sigma_kV^T
+=\sum_{\ell=1}^k\sigma_\ell u_\ell v_\ell^T.
+\]
+Thus the desired theorem follows:
+\[
+\boxed{\min_{\rank(B)\leq k}\|C-B\|_F^2
+=\|C-C_k\|_F^2=\sum_{i=k+1}^n\sigma_i^2.}
+\]
+
+If $\sigma_k>0$ (for $k>0$), then $C_k$ has rank
+exactly $k$ and the result also holds with
+$\rank(B)=k$. If $\rank(C)<k$, a rank-exactly-$k$
+constraint is different: the infimum of the error is
+zero, but no rank-$k$ matrix equals $C$. For instance,
+one can add arbitrarily small nonzero diagonal entries
+in the unused singular directions. This explains why
+the standard theorem uses rank \emph{at most} $k$.
+
+\textbf{Geometric intuition and application.}
+
+The SVD expresses $C$ as a sum of rank-one matrices,
+with coefficients ordered according to their singular
+values. These rank-one matrices $u_i v_i^T$ are
+orthonormal under the Frobenius inner product:
+\begin{align*}
+\langle u_i v_i^T,u_j v_j^T\rangle_F
+&=\operatorname{tr}(v_i u_i^T u_j v_j^T)\\
+&=(u_i^Tu_j)(v_j^Tv_i)=\delta_{ij}.
+\end{align*}
+The truncated SVD retains the $k$ largest components of
+this orthogonal expansion. Our proof shows that even
+if we choose entirely different left and right directions,
+a rank-$k$ matrix cannot achieve a smaller Frobenius error.
+
+This result underlies low-rank image compression,
+dimension reduction, principal component analysis (PCA),
+and many approximations in scientific computing.
+For example, the relative squared Frobenius error of
+a truncated SVD of a nonzero matrix is
+\[
+\frac{\|C-C_k\|_F^2}{\|C\|_F^2}
+=\frac{\sum_{i=k+1}^n\sigma_i^2}{\sum_{i=1}^n\sigma_i^2}.
+\]
+Thus we can select the approximation rank by controlling
+the fraction of squared singular values discarded.
+
+\textbf{(b) Perturbation of a rank-deficient matrix.}
+
+Let $A$ have rank $k$ and let $\widetilde A=A+E$.
+Even when $E$ is small, $\widetilde A$ may have full
+rank. For this reason, exact rank is not a continuous
+property under perturbation. However, the singular values
+can reveal approximate low-rank structure.
+
+Since $A$ itself has rank $k$, it is an admissible candidate
+in the low-rank approximation problem for $\widetilde A$.
+Therefore
+\[
+\min_{\rank(B)\leq k}\|\widetilde A-B\|_F^2
+\leq\|\widetilde A-A\|_F^2=\|E\|_F^2.
+\]
+By part (a),
+\[
+\min_{\rank(B)\leq k}\|\widetilde A-B\|_F^2
+=\sum_{j=k+1}^n\widetilde\sigma_j^2.
+\]
+Combining the two relations gives
+\[
+\boxed{\sum_{j=k+1}^n\widetilde\sigma_j^2\leq\|E\|_F^2.}
+\]
+Thus the total squared magnitude of the singular values
+beyond rank $k$ cannot exceed the squared Frobenius norm
+of the perturbation. Notice that all terms are squared;
+in particular the norm of the truncated residual itself
+is the square root of their sum.
+
+\textbf{What if the perturbation is measured in the spectral norm?}
+
+In general, one cannot replace $\|E\|_F^2$ by
+$\|E\|_2^2$ in this sum-of-squares inequality.
+For a counterexample, let $n=3$, $k=1$, and choose
+\[
+A=\begin{pmatrix}1&0&0\\0&0&0\\0&0&0\end{pmatrix},
+\qquad E=\varepsilon I_3,\qquad \varepsilon>0.
+\]
+Then $\widetilde A=\operatorname{diag}(1+\varepsilon,
+\varepsilon,\varepsilon)$. The two smallest singular
+values are $\varepsilon$ and $\varepsilon$. Therefore
+\[
+\widetilde\sigma_2^2+\widetilde\sigma_3^2
+=2\varepsilon^2>\|E\|_2^2=\varepsilon^2.
+\]
+The Frobenius-norm bound remains valid, since
+$\|E\|_F^2=3\varepsilon^2$.
+
+A useful spectral-norm bound is that
+$\widetilde\sigma_{k+1}\leq\|E\|_2$ when $k<n$.
+To see this directly, consider the span of the first
+$k+1$ right singular vectors of $\widetilde A$. This
+space has dimension $k+1$, while $\ker A$ has dimension
+$n-k$. Their dimensions sum to $n+1$, so their
+intersection contains a nonzero vector. Choose a unit
+vector $x$ in that intersection. Then
+\[
+\|\widetilde Ax\|_2\geq\widetilde\sigma_{k+1},
+\qquad \widetilde Ax=Ax+Ex=Ex.
+\]
+Consequently $\widetilde\sigma_{k+1}\leq\|Ex\|_2
+\leq\|E\|_2$. Every smaller singular value is bounded
+by the same quantity, so
+\[
+\boxed{\sum_{j=k+1}^n\widetilde\sigma_j^2
+\leq(n-k)\|E\|_2^2.}
+\]
+This is the appropriate general form of the
+sum-of-squares estimate using the induced two-norm.
+
+\textbf{Numerical rank.}
+
+When examining real data, singular values that ought to
+be zero according to a mathematical model may in practice
+be small and nonzero because of measurement noise or
+floating-point roundoff. Methods that use a tolerance to
+distinguish significant from insignificant singular values
+are studying the \emph{numerical rank}, rather than
+the exact algebraic rank. The size of the noise and the
+scale of the data should guide the choice of tolerance.
+
+For illustration, the following MATLAB experiment starts
+with a rank-three matrix and adds noise:
+\begin{verbatim}
+rng(1);
+n = 12;
+k = 3;
+[U,~] = qr(randn(n,k),0);
+[V,~] = qr(randn(n,k),0);
+A = U*diag([5 3 1])*V';
+E = 1e-3*randn(n);
+At = A+E;
+s = svd(At);
+tail = sum(s(k+1:end).^2);
+bound = norm(E,'fro')^2;
+fprintf('Tail squared: %.6e\n',tail);
+fprintf('Noise squared: %.6e\n',bound);
+[Ut,St,Vt] = svd(At);
+Ak = Ut(:,1:k)*St(1:k,1:k)*Vt(:,1:k)';
+fprintf('Truncation error squared: %.6e\n', ...
+        norm(At-Ak,'fro')^2);
+\end{verbatim}
+The theorem guarantees that the sum of the squared
+trailing singular values is no greater than the squared
+Frobenius norm of the perturbation, apart from numerical
+roundoff. This is one reason the SVD is so useful in
+identifying and recovering approximate low-rank
+structure from noisy data.
+\end{solution}
