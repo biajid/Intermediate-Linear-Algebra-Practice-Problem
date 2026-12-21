@@ -1,0 +1,1449 @@
+% !TeX root = main.tex
+\chapter{Advanced Topics IV: Numerical Linear Algebra}
+\label{chap:advanced-topics-iv}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+November 24, 2025, supplied in \texttt{tma4205\_h25\_sol.pdf}.
+The five problems are presented in their original order, with
+expanded explanations, corrected notation, and additional
+derivations.}\par}
+
+\section{Matrix Algorithms and Perturbation Theory}
+
+In this chapter, we will encounter several algorithms whose
+underlying ideas are more important than the numerical
+calculations themselves. We will recall the relevant theory
+as we proceed. Unless otherwise specified, matrices and
+vectors are real, and $\|\cdot\|_2$ denotes the Euclidean
+vector norm or its induced matrix norm.
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] Find a Householder reflector $P$ satisfying
+\[
+P\begin{pmatrix}1\\2\\-2\\3\end{pmatrix}
+=\alpha\begin{pmatrix}1\\0\\0\\0\end{pmatrix}.
+\]
+It is sufficient to specify the scalar $\alpha$ and the
+vector defining $P$; do not explicitly construct the
+entire $4\times4$ matrix.
+\item[(b)] Explain how a sequence of Householder reflections
+can be used to compute the QR factorization of a matrix.
+Discuss the advantages and disadvantages of the Householder
+method compared with the Gram--Schmidt algorithm.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Recall the Householder reflection.}
+
+Let $w$ be any unit vector in $\R^n$. The matrix
+\[
+P=I-2ww^T
+\]
+is called a Householder reflector. Geometrically, it reflects
+a vector through the hyperplane perpendicular to $w$.
+Indeed, the component of a vector $x$ in the direction of
+$w$ is $(w^Tx)w$, so
+\[
+Px=x-2(w^Tx)w.
+\]
+This operation reverses the component along $w$ while
+leaving the perpendicular component unchanged.
+
+Let us quickly verify that $P$ is orthogonal. Since
+$P^T=P$ and $w^Tw=1$, we have
+\begin{align*}
+P^TP=P^2
+&=(I-2ww^T)(I-2ww^T)\\
+&=I-4ww^T+4w(w^Tw)w^T\\
+&=I.
+\end{align*}
+Consequently, $P^{-1}=P$ and
+\[
+\|Px\|_2^2=x^TP^TPx=x^Tx=\|x\|_2^2.
+\]
+In other words, a Householder reflector preserves lengths.
+
+\textbf{How do we choose the reflecting vector?}
+
+Suppose we wish to transform $x$ into another vector $y$
+of the same Euclidean norm. Assume $x\ne y$ and set
+\[
+d=x-y,\qquad w=\frac{d}{\|d\|_2}.
+\]
+To understand why this works, notice that
+\begin{align*}
+d^Tx&=(x-y)^Tx=\|x\|_2^2-y^Tx,\\
+d^Td&=\|x\|_2^2-2y^Tx+\|y\|_2^2\\
+&=2(\|x\|_2^2-y^Tx)=2d^Tx.
+\end{align*}
+Therefore,
+\begin{align*}
+Px&=x-2\frac{dd^T}{d^Td}x\\
+&=x-d\frac{2d^Tx}{d^Td}\\
+&=x-d=y.
+\end{align*}
+This establishes the formula rather than merely asking
+us to memorize it.
+
+In our problem, let
+\[
+x=\begin{pmatrix}1\\2\\-2\\3\end{pmatrix},
+\qquad y=\alpha e_1,
+\]
+where $e_1=(1,0,0,0)^T$. Since norms are preserved,
+\[
+|\alpha|=\|x\|_2=\sqrt{1+4+4+9}
+=\sqrt{18}=3\sqrt2.
+\]
+
+Either sign of $\alpha$ is mathematically possible.
+However, for numerical calculations we ordinarily choose
+$\alpha=-\operatorname{sign}(x_1)\|x\|_2$ when $x_1\ne0$.
+This avoids subtracting nearly equal numbers while forming
+$x-\alpha e_1$. Since $x_1=1>0$, choose $\alpha=-3\sqrt2$.
+Then
+\[
+d=x-\alpha e_1=
+\begin{pmatrix}1+3\sqrt2\\2\\-2\\3\end{pmatrix}
+\]
+and
+\begin{align*}
+d^Td&=(1+3\sqrt2)^2+2^2+(-2)^2+3^2\\
+&=36+6\sqrt2.
+\end{align*}
+Thus a suitable reflector is
+\[
+\boxed{
+P=I-2ww^T,\qquad
+w=\frac1{\sqrt{36+6\sqrt2}}
+\begin{pmatrix}1+3\sqrt2\\2\\-2\\3\end{pmatrix}.
+}
+\]
+By construction, $Px=-3\sqrt2\,e_1$.
+
+\textbf{(b) QR factorization using Householder reflectors.}
+
+Suppose $A\in\R^{n\times m}$ with $n\geq m$.
+The purpose of QR factorization is to express
+\[
+A=QR,
+\]
+where $Q\in\R^{n\times n}$ is orthogonal and
+$R\in\R^{n\times m}$ is upper trapezoidal, meaning
+$R_{ij}=0$ whenever $i>j$. If $A$ is square, $R$ is
+upper triangular.
+
+The idea is similar to Gaussian elimination: we eliminate
+entries below the diagonal one column at a time. However,
+instead of elementary row operations, we use orthogonal
+transformations, which preserve Euclidean lengths.
+
+\textbf{Step 1.} Let $a_1$ be the first column of $A$.
+Choose $P_1$ such that
+$P_1a_1=r_{11}e_1$, where $|r_{11}|=\|a_1\|_2$.
+Then
+\[
+P_1A=
+\begin{pmatrix}r_{11}& *\\0&A_1\end{pmatrix}.
+\]
+Here $A_1$ is the remaining $(n-1)\times(m-1)$
+submatrix. The first column now has zeros below its
+diagonal entry.
+
+\textbf{Step 2.} We want to eliminate the entries below
+$r_{22}$ without disturbing the first column. Construct
+a reflector $\widehat P_2$ acting on the trailing
+$n-1$ coordinates and embed it in a larger matrix:
+\[
+P_2=\begin{pmatrix}1&0\\0&\widehat P_2\end{pmatrix}.
+\]
+This leaves the first coordinate unchanged. Applying it
+to the transformed matrix gives
+\[
+P_2P_1A=\begin{pmatrix}
+r_{11}&r_{12}&*\\
+0&r_{22}&*\\
+0&0&A_2
+\end{pmatrix}.
+\]
+
+\textbf{Step 3.} Proceed in the same manner for each
+subsequent column. At step $j$, use
+\[
+P_j=\begin{pmatrix}I_{j-1}&0\\0&\widehat P_j\end{pmatrix}
+\]
+to eliminate the entries below position $(j,j)$.
+If the vector to be reduced is already zero, take the
+identity transformation for that step.
+
+After $k=\min(m,n-1)$ steps, we obtain
+\[
+P_kP_{k-1}\cdots P_1A=R.
+\]
+For a square matrix, $k=n-1$ suffices, while a tall
+matrix may require $m$ reflectors to eliminate the
+entries below its final diagonal entry.
+
+Because every $P_j$ is symmetric and orthogonal,
+$P_j^{-1}=P_j$. Multiplying by the inverse of the
+product gives
+\[
+A=P_1P_2\cdots P_kR.
+\]
+Hence
+\[
+\boxed{Q=P_1P_2\cdots P_k,\qquad A=QR.}
+\]
+The product of orthogonal matrices is orthogonal, so
+$Q^TQ=I$.
+
+For a tall matrix with full column rank, we may also
+write the reduced QR factorization
+\[
+A=Q_1R_1,\qquad Q_1^TQ_1=I_m,
+\]
+where $Q_1$ contains the first $m$ columns of $Q$ and
+$R_1$ is the leading $m\times m$ upper triangular block
+of $R$.
+
+\textbf{Comparison with Gram--Schmidt.}
+
+In exact arithmetic, classical Gram--Schmidt, modified
+Gram--Schmidt, and the Householder method all generate
+QR factorizations. The differences become important
+in floating-point arithmetic.
+
+Classical Gram--Schmidt may lose orthogonality when
+the input columns are nearly linearly dependent.
+Modified Gram--Schmidt improves numerical behavior
+by removing projections one at a time; reorthogonalization
+may still be needed for difficult problems.
+
+Householder QR uses orthogonal transformations and is
+backward stable in standard floating-point arithmetic.
+It usually produces a more nearly orthogonal $Q$ for
+ill-conditioned input. It is also well suited to blocked
+matrix operations in dense numerical linear algebra.
+
+For an $n\times m$ dense matrix with $n\geq m$, applying
+the reflectors without explicitly forming $Q$ requires
+approximately
+\[
+2nm^2-\frac23m^3
+\]
+floating-point operations, to leading order. Standard
+Gram--Schmidt with explicit thin $Q$ costs approximately
+$2nm^2$ operations. Thus computational comparisons depend
+on whether $Q$ is explicitly required, the matrix dimensions,
+and the implementation. Forming a full $n\times n$ matrix
+$Q$ unnecessarily can be expensive, especially when $n\gg m$.
+
+In practice, a reflector need not be stored as a matrix:
+\[
+PX=X-2w(w^TX).
+\]
+This uses matrix-vector products and a rank-one update.
+
+For example, in MATLAB the calculation in part (a)
+can be checked without forming $P$:
+\begin{verbatim}
+x = [1; 2; -2; 3];
+alpha = -norm(x);
+d = x;
+d(1) = d(1)-alpha;
+w = d/norm(d);
+Px = x-2*w*(w'*x)
+\end{verbatim}
+The last three entries should be zero up to roundoff.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ and $v\ne0$. The Arnoldi
+process constructs an orthonormal basis of the Krylov
+subspace
+\[
+\mathcal K_m(A,v)=\operatorname{span}
+\{v,Av,\ldots,A^{m-1}v\}.
+\]
+Set $v_1=v/\|v\|_2$. For $j=1,\ldots,m$, compute
+\[
+\begin{aligned}
+h_{ij}&=v_i^TAv_j,\qquad i=1,\ldots,j,\\
+w_j&=Av_j-\sum_{i=1}^{j}h_{ij}v_i,\\
+h_{j+1,j}&=\|w_j\|_2.
+\end{aligned}
+\]
+If $h_{j+1,j}=0$, terminate; otherwise set
+$v_{j+1}=w_j/h_{j+1,j}$.
+
+Assume for parts (a)--(c) that the process does not
+terminate in the first $m$ steps. Let
+$V_m=(v_1\ \cdots\ v_m)$ and let
+$\overline H_m\in\R^{(m+1)\times m}$ contain the coefficients
+$h_{ij}$, with $h_{ij}=0$ for $i>j+1$. Define $H_m$ by
+removing the last row of $\overline H_m$.
+
+\begin{enumerate}
+\item[(a)] Prove that
+\[
+AV_m=V_mH_m+w_me_m^T=V_{m+1}\overline H_m,
+\qquad V_m^TAV_m=H_m.
+\]
+Here $e_m$ is the last standard basis vector of $\R^m$.
+\item[(b)] The full orthogonalization method (FOM) uses
+$x_m=x_0+V_my_m$, where Arnoldi is started with
+$r_0=b-Ax_0\ne0$, and requires
+$b-Ax_m\perp\mathcal K_m(A,r_0)$.
+Find the equation for $y_m$ and show that
+\[
+r_m=-h_{m+1,m}(e_m^Ty_m)v_{m+1},
+\qquad
+\|r_m\|_2=h_{m+1,m}|e_m^Ty_m|.
+\]
+Assume $H_m$ is nonsingular when expressing $y_m$
+using its inverse.
+\item[(c)] Discuss the differences between FOM and GMRES.
+\item[(d)] Let
+\[
+A=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix},
+\qquad v=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+Explain why Arnoldi terminates after two iterations.
+How accurate is the FOM approximation $x_2$ if
+the initial residual is $r_0=v$?
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: What is a Krylov subspace?}
+
+Suppose we want to solve a large linear system $Ax=b$.
+Constructing a factorization of $A$ can be computationally
+expensive, particularly if the matrix is large and sparse.
+Instead, an iterative method may construct approximations
+by repeatedly applying $A$ to a vector and performing
+vector operations.
+
+Starting from $x_0$, let $r_0=b-Ax_0$. The successive
+Krylov subspaces are
+\[
+\begin{aligned}
+\mathcal K_1(A,r_0)&=\operatorname{span}\{r_0\},\\
+\mathcal K_2(A,r_0)&=\operatorname{span}\{r_0,Ar_0\},\\
+\mathcal K_3(A,r_0)&=\operatorname{span}\{r_0,Ar_0,A^2r_0\},
+\end{aligned}
+\]
+and so on. At iteration $m$, we search for a correction
+$x_m-x_0$ in $\mathcal K_m(A,r_0)$.
+
+There is a difficulty with using the raw vectors
+$r_0,Ar_0,A^2r_0,\ldots$: they can become nearly linearly
+dependent. Arnoldi avoids this problem by constructing an
+orthonormal basis of the same space.
+
+\textbf{(a) Derivation of the Arnoldi relation.}
+
+At the $j$th step, $Av_j$ is first projected onto each
+of the previously computed orthonormal vectors. In
+particular,
+\[
+h_{ij}=v_i^TAv_j
+\]
+is the component of $Av_j$ along $v_i$.
+Subtracting all these projections gives
+$w_j=Av_j-\sum_{i=1}^jh_{ij}v_i$. For each
+$k=1,\ldots,j$, orthonormality gives
+\begin{align*}
+v_k^Tw_j
+&=v_k^TAv_j-\sum_{i=1}^jh_{ij}v_k^Tv_i\\
+&=v_k^TAv_j-h_{kj}=0.
+\end{align*}
+Thus $w_j$ is orthogonal to all the existing basis vectors.
+If $w_j\ne0$, normalization produces a new unit vector
+$v_{j+1}$ orthogonal to them.
+
+By induction, the first $j$ vectors lie in
+$\mathcal K_j(A,v)$, and $Av_j$ belongs to
+$\mathcal K_{j+1}(A,v)$. So does $w_j$ and hence
+$v_{j+1}$. Since no breakdown occurs, we have $j+1$
+independent vectors in a space spanned by at most $j+1$
+vectors. Consequently they form an orthonormal basis of
+$\mathcal K_{j+1}(A,v)$. In particular, $V_m^TV_m=I_m$.
+
+Now rearrange the definition of $w_j$:
+\[
+Av_j=\sum_{i=1}^jh_{ij}v_i+w_j
+=\sum_{i=1}^{j+1}h_{ij}v_i.
+\]
+Writing the first few such equations,
+\[
+\begin{aligned}
+Av_1&=h_{11}v_1+h_{21}v_2,\\
+Av_2&=h_{12}v_1+h_{22}v_2+h_{32}v_3,\\
+Av_3&=h_{13}v_1+h_{23}v_2+h_{33}v_3+h_{43}v_4.
+\end{aligned}
+\]
+The important observation is that the $j$th column
+uses only vectors $v_1,\ldots,v_{j+1}$.
+
+Collecting the equations for $j=1,\ldots,m$, we obtain
+\[
+AV_m=V_{m+1}\underbrace{
+\begin{pmatrix}
+h_{11}&h_{12}&\cdots&h_{1m}\\
+h_{21}&h_{22}&\cdots&h_{2m}\\
+0&h_{32}&\cdots&h_{3m}\\
+\vdots&\ddots&\ddots&\vdots\\
+0&\cdots&h_{m,m-1}&h_{mm}\\
+0&\cdots&0&h_{m+1,m}
+\end{pmatrix}}_{\overline H_m}.
+\]
+The coefficient matrix is upper Hessenberg:
+all entries below the first subdiagonal are zero.
+Equivalently,
+\[
+\overline H_m=
+\begin{pmatrix}H_m\\h_{m+1,m}e_m^T\end{pmatrix},
+\qquad V_{m+1}=(V_m\ v_{m+1}).
+\]
+Block multiplication now yields
+\begin{align*}
+AV_m
+&=V_mH_m+h_{m+1,m}v_{m+1}e_m^T\\
+&=V_mH_m+w_me_m^T.
+\end{align*}
+Hence
+\[
+\boxed{AV_m=V_{m+1}\overline H_m
+=V_mH_m+w_me_m^T.}
+\]
+
+Premultiplying by $V_m^T$ gives
+\[
+V_m^TAV_m=V_m^TV_mH_m+V_m^Tw_me_m^T.
+\]
+Because $V_m^TV_m=I_m$ and $V_m^Tw_m=0$,
+\[
+\boxed{V_m^TAV_m=H_m.}
+\]
+In effect, $H_m$ is the $m\times m$ projected matrix
+representing the action of $A$ on the Krylov basis,
+after orthogonally projecting back into that subspace.
+
+If $A$ is symmetric, $H_m$ is also symmetric, since
+$(V_m^TAV_m)^T=V_m^TA^TV_m$. A symmetric upper
+Hessenberg matrix is tridiagonal. This explains why
+Arnoldi specializes to the three-term Lanczos recurrence
+when $A$ is symmetric, in exact arithmetic.
+
+\textbf{(b) Derivation of the full orthogonalization method.}
+
+Let $\beta=\|r_0\|_2$. Starting Arnoldi with $r_0$
+gives $v_1=r_0/\beta$, so
+\[
+r_0=\beta v_1=V_m(\beta e_1),\qquad
+V_m^Tr_0=\beta e_1.
+\]
+Here $e_1$ is a vector in $\R^m$, not the vector $v_1$
+in $\R^n$.
+
+FOM seeks an approximation
+\[
+x_m=x_0+V_my_m,\qquad y_m\in\R^m,
+\]
+whose residual is perpendicular to the search subspace.
+Since the columns of $V_m$ form its basis, this condition
+is equivalent to $V_m^Tr_m=0$. Now
+\[
+r_m=b-Ax_m=b-Ax_0-AV_my_m=r_0-AV_my_m.
+\]
+Consequently,
+\begin{align*}
+0&=V_m^Tr_m\\
+&=V_m^Tr_0-V_m^TAV_my_m\\
+&=\beta e_1-H_my_m.
+\end{align*}
+Thus the FOM equation is
+\[
+\boxed{H_my_m=\beta e_1.}
+\]
+If $H_m$ is nonsingular, then
+\[
+y_m=\beta H_m^{-1}e_1,\qquad
+x_m=x_0+\beta V_mH_m^{-1}e_1.
+\]
+In practice, we solve the small system instead of computing
+$H_m^{-1}$ explicitly. Note that even if $A$ is nonsingular,
+the projected matrix $H_m$ need not be nonsingular for a
+general nonsymmetric $A$. When $A$ is SPD, however, $H_m$
+is SPD as well, because for any $z\ne0$,
+\[
+z^TH_mz=(V_mz)^TA(V_mz)>0.
+\]
+
+To derive a formula for the residual, use part (a):
+\begin{align*}
+r_m
+&=r_0-(V_mH_m+w_me_m^T)y_m\\
+&=\beta V_me_1-V_mH_my_m-w_me_m^Ty_m\\
+&=V_m(\beta e_1-H_my_m)-w_me_m^Ty_m\\
+&=-w_m(e_m^Ty_m).
+\end{align*}
+The first term vanishes by the FOM equation. Since
+$w_m=h_{m+1,m}v_{m+1}$, it follows that
+\[
+\boxed{r_m=-h_{m+1,m}(e_m^Ty_m)v_{m+1}.}
+\]
+Taking the Euclidean norm and using $\|v_{m+1}\|_2=1$,
+we obtain
+\[
+\boxed{\|r_m\|_2=h_{m+1,m}|e_m^Ty_m|.}
+\]
+The scalar $e_m^Ty_m$ is simply the last component of
+$y_m$. This formula permits us to monitor convergence
+using only small quantities without forming the entire
+residual vector at each step (in exact arithmetic).
+
+\textbf{(c) FOM versus GMRES.}
+
+Both methods search for an approximate solution in the
+same affine space
+\[
+x_0+\mathcal K_m(A,r_0)
+=\{x_0+V_my:y\in\R^m\}.
+\]
+They differ in the condition used to select the
+approximation from that space.
+
+FOM imposes the Galerkin condition
+\[
+r_m\perp\mathcal K_m(A,r_0).
+\]
+As established above, this gives $H_my_m=\beta e_1$.
+
+GMRES (generalized minimal residual) chooses the vector
+minimizing the Euclidean norm of the residual:
+\[
+\boxed{x_m=\arg\min_{x\in x_0+\mathcal K_m(A,r_0)}
+\|b-Ax\|_2.}
+\]
+Using the Arnoldi relation, for any $y\in\R^m$ we have
+\begin{align*}
+b-A(x_0+V_my)
+&=r_0-AV_my\\
+&=V_{m+1}(\beta e_1-\overline H_my).
+\end{align*}
+Here $e_1\in\R^{m+1}$. Since the columns of $V_{m+1}$
+are orthonormal, multiplication by $V_{m+1}$ preserves
+the Euclidean norm of vectors in $\R^{m+1}$. Therefore
+\[
+\|b-A(x_0+V_my)\|_2
+=\|\beta e_1-\overline H_my\|_2.
+\]
+The large residual minimization problem reduces to the
+small least-squares problem
+\[
+\boxed{y_m=\arg\min_{y\in\R^m}
+\|\beta e_1-\overline H_my\|_2.}
+\]
+This problem can be solved efficiently using Givens
+rotations to triangularize the upper Hessenberg matrix.
+
+Why is the GMRES residual orthogonal to
+$A\mathcal K_m$? The normal equations for minimizing
+$\|r_0-AV_my\|_2$ are
+\[
+(AV_m)^T(r_0-AV_my_m)=0.
+\]
+Hence $r_m$ is orthogonal to the column space of $AV_m$,
+which is precisely $A\mathcal K_m(A,r_0)$. This condition
+is sometimes called a Petrov--Galerkin condition because
+the test space differs from the search space.
+
+\textbf{What does FOM minimize for an SPD matrix?}
+
+Let $x_*$ be the exact solution, and suppose $A$ is SPD.
+Recall the energy inner product and its corresponding norm:
+\[
+\langle u,v\rangle_A=u^TAv,\qquad
+\|u\|_A=\sqrt{u^TAu}.
+\]
+Since $b=Ax_*$, $r_m=A(x_*-x_m)$.
+The FOM orthogonality condition says that for every
+$z\in\mathcal K_m$,
+\[
+0=z^Tr_m=z^TA(x_*-x_m)
+=\langle z,x_*-x_m\rangle_A.
+\]
+Consider any other approximation $x$ in
+$x_0+\mathcal K_m$. Then $x-x_m\in\mathcal K_m$ and
+\[
+x_*-x=(x_*-x_m)-(x-x_m).
+\]
+The two terms on the right are orthogonal in the
+$A$-inner product. Expanding the squared norm gives
+\[
+\|x_*-x\|_A^2
+=\|x_*-x_m\|_A^2+\|x-x_m\|_A^2
+\geq\|x_*-x_m\|_A^2.
+\]
+Hence
+\[
+\boxed{x_m=\arg\min_{x\in x_0+\mathcal K_m}
+\|x_*-x\|_A\qquad(A\text{ SPD}).}
+\]
+This is precisely the optimality property of conjugate
+gradients. In exact arithmetic, FOM and CG therefore
+generate the same iterates for SPD systems with the same
+initial approximation. CG, however, exploits short
+recurrences and does not need to store the full Arnoldi basis.
+
+GMRES, in contrast, minimizes the residual norm even
+when $A$ is nonsymmetric. Its residual norms cannot
+increase in exact arithmetic as the Krylov spaces grow,
+because a minimizer from the previous step remains an
+admissible candidate at the next step. FOM residual norms
+need not be monotone.
+
+Both unrestarted Arnoldi-based methods require storage
+for the basis vectors and increasing work to orthogonalize
+each new vector. Restarted GMRES reduces the storage and
+work per cycle, although restarting can slow convergence.
+
+\textbf{(d) Exact termination after two steps.}
+
+Let $v=(1,1,1)^T$. Compute
+\[
+Av=\begin{pmatrix}3\\4\\3\end{pmatrix},
+\qquad
+A^2v=\begin{pmatrix}10\\14\\10\end{pmatrix}.
+\]
+The vectors $v$ and $Av$ are linearly independent, since
+$Av$ is not a scalar multiple of $v$. However,
+\[
+-2v+4Av
+=\begin{pmatrix}-2\\-2\\-2\end{pmatrix}
++\begin{pmatrix}12\\16\\12\end{pmatrix}
+=\begin{pmatrix}10\\14\\10\end{pmatrix}=A^2v.
+\]
+Consequently,
+\[
+\boxed{A^2v=-2v+4Av.}
+\]
+The space $\mathcal K_2(A,v)=\operatorname{span}\{v,Av\}$
+is invariant under $A$: multiplying either of its spanning
+vectors by $A$ gives another vector in the same space.
+More explicitly, for any $c_1,c_2\in\R$,
+\[
+A(c_1v+c_2Av)
+=-2c_2v+(c_1+4c_2)Av\in\mathcal K_2.
+\]
+Every subsequent power $A^jv$ therefore remains in
+$\mathcal K_2$.
+
+The smallest positive integer $d$ such that
+$A^dv\in\mathcal K_d(A,v)$ is called the
+\emph{grade} of $v$ with respect to $A$. Here the grade is
+two. Arnoldi cannot generate a third independent direction,
+so $w_2=0$.
+
+Let us also see this by explicitly performing the two
+Arnoldi steps. First,
+\[
+v_1=\frac1{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix},
+\qquad h_{11}=v_1^TAv_1=\frac{10}{3}.
+\]
+Thus
+\[
+w_1=\frac1{3\sqrt3}\begin{pmatrix}-1\\2\\-1\end{pmatrix},
+\qquad h_{21}=\frac{\sqrt2}{3},
+\qquad v_2=\frac1{\sqrt6}\begin{pmatrix}-1\\2\\-1\end{pmatrix}.
+\]
+For the second step,
+\[
+Av_2=\frac1{\sqrt6}\begin{pmatrix}0\\2\\0\end{pmatrix},
+\quad h_{12}=\frac{\sqrt2}{3},
+\quad h_{22}=\frac23.
+\]
+Subtracting both projections,
+\[
+w_2=Av_2-h_{12}v_1-h_{22}v_2=0.
+\]
+Thus Arnoldi terminates exactly, as expected.
+
+The original matrix is SPD, since for $x=(x_1,x_2,x_3)^T$,
+\[
+x^TAx=x_1^2+x_3^2+(x_1+x_2)^2+(x_2+x_3)^2>0
+\quad(x\ne0).
+\]
+The projected matrix
+\[
+H_2=\frac13\begin{pmatrix}10&\sqrt2\\\sqrt2&2\end{pmatrix}
+\]
+is therefore nonsingular. With $r_0=v$ and
+$\beta=\sqrt3$, FOM gives
+\[
+\frac13\begin{pmatrix}10&\sqrt2\\\sqrt2&2\end{pmatrix}y_2
+=\begin{pmatrix}\sqrt3\\0\end{pmatrix}.
+\]
+From the second equation, $(y_2)_2=-(y_2)_1/\sqrt2$.
+Substituting into the first equation yields
+\[
+y_2=\begin{pmatrix}1/\sqrt3\\-1/\sqrt6\end{pmatrix}.
+\]
+Consequently,
+\[
+x_2=x_0+V_2y_2=x_0+\begin{pmatrix}1/2\\0\\1/2\end{pmatrix}.
+\]
+To verify this directly,
+\[
+A\begin{pmatrix}1/2\\0\\1/2\end{pmatrix}
+=\begin{pmatrix}1\\1\\1\end{pmatrix}=r_0.
+\]
+Thus $Ax_2=Ax_0+r_0=b$, so
+\[
+\boxed{x_2=x_* \quad\text{in exact arithmetic}.}
+\]
+Termination with the exact solution is often called
+\emph{happy breakdown}. In floating-point arithmetic,
+the computed $w_2$ may be very small rather than exactly
+zero, so a numerical implementation should use a suitable
+tolerance and verify the actual residual.
+\end{solution}
+
+\begin{problem}
+Consider the real symmetric matrix
+\[
+A=\begin{pmatrix}w+z&\varepsilon\\\varepsilon&z\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Perform one shifted QR iteration with shift $z$:
+\[
+A-zI=QR,\qquad \widehat A=RQ+zI.
+\]
+Assuming $(w,\varepsilon)\ne(0,0)$, show that
+\[
+\widehat A=
+\begin{pmatrix}
+\widehat w+\widehat z&\widehat\varepsilon\\
+\widehat\varepsilon&\widehat z
+\end{pmatrix},
+\]
+where
+\[
+\widehat z=z-\frac{w\varepsilon^2}{w^2+\varepsilon^2},
+\quad
+\widehat w=w+\frac{2w\varepsilon^2}{w^2+\varepsilon^2},
+\quad
+\widehat\varepsilon=\pm\frac{\varepsilon^3}{w^2+\varepsilon^2}.
+\]
+The sign depends on the choice of QR factorization.
+\item[(b)] Explain what this result implies about the
+convergence of shifted QR iteration. What happens when
+$|w|$ is comparable to $|\varepsilon|$? Discuss the
+exceptional case $w=0$ as well.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Why do we use shifts?}
+
+The QR algorithm is an eigenvalue algorithm. Without
+shifts, it factors $A_k=Q_kR_k$ and sets
+$A_{k+1}=R_kQ_k$. Notice that
+\[
+A_{k+1}=Q_k^TA_kQ_k,
+\]
+so the new matrix is orthogonally similar to the old
+one and has exactly the same eigenvalues.
+
+A shifted QR step instead uses
+\[
+A_k-\mu_k I=Q_kR_k,\qquad A_{k+1}=R_kQ_k+\mu_k I.
+\]
+The same similarity relation holds:
+\begin{align*}
+A_{k+1}
+&=Q_k^T(A_k-\mu_k I)Q_k+\mu_k I\\
+&=Q_k^TA_kQ_k.
+\end{align*}
+Thus the shift changes the iteration without changing
+the eigenvalues. A good shift can substantially accelerate
+the elimination of off-diagonal entries.
+
+In this problem, the shift is chosen as the current
+bottom-right diagonal entry $z$. This is the
+Rayleigh quotient of $A$ for the second standard basis
+vector. It is called a Rayleigh quotient shift.
+
+\textbf{(a) Explicit calculation of one shifted QR step.}
+
+Subtracting the shift gives
+\[
+A-zI=\begin{pmatrix}w&\varepsilon\\\varepsilon&0\end{pmatrix}.
+\]
+Define $\alpha=\sqrt{w^2+\varepsilon^2}>0$ and
+\[
+c=\frac{w}{\alpha},\qquad s=\frac{\varepsilon}{\alpha}.
+\]
+Since $c^2+s^2=1$, the matrix
+\[
+Q=\begin{pmatrix}c&-s\\s&c\end{pmatrix}
+=\frac1\alpha
+\begin{pmatrix}w&-\varepsilon\\\varepsilon&w\end{pmatrix}
+\]
+is orthogonal. Its transpose is a Givens rotation that
+annihilates the subdiagonal entry in the first column
+of $A-zI$.
+
+To find $R$, multiply explicitly:
+\begin{align*}
+R&=Q^T(A-zI)\\
+&=\frac1\alpha
+\begin{pmatrix}w&\varepsilon\\-\varepsilon&w\end{pmatrix}
+\begin{pmatrix}w&\varepsilon\\\varepsilon&0\end{pmatrix}\\
+&=\frac1\alpha
+\begin{pmatrix}
+w^2+\varepsilon^2&w\varepsilon\\
+-\varepsilon w+w\varepsilon&-\varepsilon^2
+\end{pmatrix}\\
+&=\begin{pmatrix}
+\alpha&w\varepsilon/\alpha\\
+0&-\varepsilon^2/\alpha
+\end{pmatrix}.
+\end{align*}
+Thus $A-zI=QR$.
+
+The next QR iterate is obtained by reversing the product
+and adding the shift:
+\begin{align*}
+\widehat A
+&=RQ+zI\\
+&=\begin{pmatrix}
+\alpha&w\varepsilon/\alpha\\
+0&-\varepsilon^2/\alpha
+\end{pmatrix}
+\begin{pmatrix}w/\alpha&-\varepsilon/\alpha\\
+\varepsilon/\alpha&w/\alpha\end{pmatrix}+zI\\[3pt]
+&=\begin{pmatrix}
+w+\dfrac{w\varepsilon^2}{\alpha^2}
+&-\varepsilon+\dfrac{w^2\varepsilon}{\alpha^2}\\[4pt]
+-\dfrac{\varepsilon^3}{\alpha^2}
+&-\dfrac{w\varepsilon^2}{\alpha^2}
+\end{pmatrix}+zI.
+\end{align*}
+Simplify the upper-right entry:
+\[
+-\varepsilon+\frac{w^2\varepsilon}{\alpha^2}
+=\frac{\varepsilon(w^2-\alpha^2)}{\alpha^2}
+=-\frac{\varepsilon^3}{\alpha^2}.
+\]
+This also verifies that $\widehat A$ is symmetric, as it
+must be by orthogonal similarity. Substituting
+$\alpha^2=w^2+\varepsilon^2$, we obtain
+\[
+\widehat A=
+\begin{pmatrix}
+w+z+\dfrac{w\varepsilon^2}{w^2+\varepsilon^2}
+&-\dfrac{\varepsilon^3}{w^2+\varepsilon^2}\\[5pt]
+-\dfrac{\varepsilon^3}{w^2+\varepsilon^2}
+&z-\dfrac{w\varepsilon^2}{w^2+\varepsilon^2}
+\end{pmatrix}.
+\]
+Comparing the entries proves
+\[
+\boxed{
+\begin{aligned}
+\widehat z&=z-\frac{w\varepsilon^2}{w^2+\varepsilon^2},\\
+\widehat w&=w+\frac{2w\varepsilon^2}{w^2+\varepsilon^2},\\
+\widehat\varepsilon&=-\frac{\varepsilon^3}{w^2+\varepsilon^2}.
+\end{aligned}
+}
+\]
+With another sign convention for $Q$ and $R$ the
+off-diagonal entry may have the opposite sign, but its
+magnitude is unchanged. If $w=\varepsilon=0$, the matrix
+is $zI$ and is already diagonal.
+
+\textbf{(b) Convergence analysis.}
+
+We are primarily interested in the off-diagonal entry,
+since convergence to a diagonal matrix requires
+$\varepsilon\to0$. The exact recurrence is
+\[
+|\widehat\varepsilon|
+=\frac{|\varepsilon|^3}{w^2+\varepsilon^2}.
+\]
+Suppose the diagonal entries are separated so that
+$|w|$ is bounded away from zero. Then
+\[
+|\widehat\varepsilon|\leq\frac{|\varepsilon|^3}{w^2}.
+\]
+In particular, when $|\varepsilon|\ll|w|$,
+\[
+|\widehat\varepsilon|\approx
+\frac1{w^2}|\varepsilon|^3.
+\]
+This is cubic convergence of the off-diagonal entry.
+
+However, suppose $|w|\approx|\varepsilon|\ne0$.
+The recurrence instead gives
+\[
+|\widehat\varepsilon|
+\approx\frac{|\varepsilon|^3}{2\varepsilon^2}
+=\frac12|\varepsilon|.
+\]
+Thus we initially observe a linear reduction, by a factor
+of approximately $1/2$ when the magnitudes are equal.
+
+To understand what happens after several steps, observe that
+\[
+|\widehat w|=|w|
+\left(1+\frac{2\varepsilon^2}{w^2+\varepsilon^2}\right).
+\]
+For $w\ne0$, its magnitude cannot decrease. Meanwhile,
+\[
+\frac{|\widehat\varepsilon|}{|\varepsilon|}
+=\frac{\varepsilon^2}{w^2+\varepsilon^2}<1
+\]
+whenever $\varepsilon\ne0$.
+
+Let $w_0\ne0$ and $\varepsilon_0$ denote the initial
+values. At every subsequent iteration,
+$|w_k|\geq|w_0|$ and $|\varepsilon_k|\leq|\varepsilon_0|$.
+Therefore, for $\varepsilon_k\ne0$,
+\[
+\frac{|\varepsilon_{k+1}|}{|\varepsilon_k|}
+\leq\frac{\varepsilon_0^2}{w_0^2+\varepsilon_0^2}<1.
+\]
+It follows that $\varepsilon_k\to0$. Eventually
+$|\varepsilon_k|\ll|w_k|$, and the cubic convergence
+regime is recovered. Indeed, by invariance of the
+eigenvalue gap,
+\[
+w_k^2+4\varepsilon_k^2=w_0^2+4\varepsilon_0^2,
+\]
+so $|w_k|$ tends to the positive eigenvalue gap.
+
+\textbf{An important exceptional case.}
+If $w=0$ and $\varepsilon\ne0$, then
+\[
+\widehat w=0,\qquad
+\widehat z=z,\qquad
+|\widehat\varepsilon|=|\varepsilon|.
+\]
+Thus this particular shift fails to reduce the
+off-diagonal magnitude. In fact, the eigenvalues are
+$z\pm|\varepsilon|$, while the shift lies exactly
+between them. A different shift is needed.
+
+For instance, the Wilkinson shift is chosen to be the
+eigenvalue of the trailing $2\times2$ block closest to
+its bottom-right entry (with a consistent tie-breaking
+rule). In the present $2\times2$ problem, that shift is
+an exact eigenvalue and produces a diagonal matrix in
+one ideal QR step. In larger symmetric tridiagonal
+problems, using the trailing block in this way provides a
+practical shift without computing the entire spectrum.
+\end{solution}
+
+\begin{problem}
+Consider the $4\times2$ matrix
+\[
+A=\frac1{15}\begin{pmatrix}
+20&10\\-4&3\\6&8\\4&22
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Verify that $A=U\Sigma V^T$ is a reduced
+singular value decomposition (SVD), where
+\[
+U=\frac13\begin{pmatrix}
+2&-2\\0&1\\1&0\\2&2
+\end{pmatrix},\qquad
+\Sigma=\begin{pmatrix}2&0\\0&1\end{pmatrix},
+\qquad V^T=\frac15\begin{pmatrix}3&4\\-4&3\end{pmatrix}.
+\]
+\item[(b)] Find a rank-one matrix $B\in\R^{4\times2}$
+that minimizes $\|A-B\|_2$. Find the minimum error.
+\item[(c)] Use the SVD to solve the least-squares problem
+\[
+\min_{x\in\R^2}\|Ax-b\|_2,
+\qquad b=\begin{pmatrix}0\\1\\0\\0\end{pmatrix}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Recall the reduced singular value decomposition.}
+
+For a matrix $A\in\R^{n\times m}$ of full column rank
+with $n\geq m$, its reduced SVD has the form
+\[
+A=U\Sigma V^T,
+\]
+where $U\in\R^{n\times m}$ has orthonormal columns,
+$V\in\R^{m\times m}$ is orthogonal, and $\Sigma$ is
+diagonal with positive entries
+$\sigma_1\geq\cdots\geq\sigma_m>0$.
+
+It is useful to remember the geometric meaning of these
+factors. First, $V^T$ expresses an input vector in an
+orthonormal basis of the domain. Next, $\Sigma$ scales
+the coordinates by the singular values. Finally, $U$
+maps those scaled coordinates into the column space of $A$,
+using an orthonormal basis of that space.
+
+To verify the proposed SVD, we must check all three
+properties, not merely the matrix product.
+
+\textbf{Step 1: Verify the orthonormal columns of $U$.}
+We have
+\begin{align*}
+U^TU&=\frac19
+\begin{pmatrix}
+2&0&1&2\\
+-2&1&0&2
+\end{pmatrix}
+\begin{pmatrix}
+2&-2\\0&1\\1&0\\2&2
+\end{pmatrix}\\
+&=\frac19\begin{pmatrix}
+4+1+4&-4+4\\-4+4&4+1+4
+\end{pmatrix}=I_2.
+\end{align*}
+Thus its columns are orthonormal. However, $U$ is not
+a square orthogonal matrix; generally $UU^T\ne I_4$.
+Instead, $UU^T$ is the orthogonal projector onto the
+two-dimensional column space of $U$.
+
+\textbf{Step 2: Verify that $V$ is orthogonal.}
+Since
+\[
+V=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix},
+\]
+we obtain
+\[
+V^TV=\frac1{25}
+\begin{pmatrix}3&4\\-4&3\end{pmatrix}
+\begin{pmatrix}3&-4\\4&3\end{pmatrix}
+=\frac1{25}\begin{pmatrix}25&0\\0&25\end{pmatrix}=I_2.
+\]
+The proposed singular values satisfy $\sigma_1=2\geq
+\sigma_2=1>0$.
+
+\textbf{Step 3: Verify the matrix product.}
+\begin{align*}
+U\Sigma V^T
+&=\frac1{15}
+\begin{pmatrix}2&-2\\0&1\\1&0\\2&2\end{pmatrix}
+\begin{pmatrix}2&0\\0&1\end{pmatrix}
+\begin{pmatrix}3&4\\-4&3\end{pmatrix}\\
+&=\frac1{15}
+\begin{pmatrix}4&-2\\0&1\\2&0\\4&2\end{pmatrix}
+\begin{pmatrix}3&4\\-4&3\end{pmatrix}\\
+&=\frac1{15}
+\begin{pmatrix}20&10\\-4&3\\6&8\\4&22\end{pmatrix}
+=A.
+\end{align*}
+All conditions are satisfied; hence the given factorization
+is a valid reduced SVD.
+
+\textbf{(b) Best rank-one approximation.}
+
+Recall the Eckart--Young--Mirsky theorem: if
+\[
+A=\sum_{i=1}^r\sigma_i u_i v_i^T,
+\qquad \sigma_1\geq\cdots\geq\sigma_r>0,
+\]
+then truncating the sum after $k<r$ terms yields a
+best approximation of rank at most $k$ in the induced
+two-norm:
+\[
+A_k=\sum_{i=1}^k\sigma_i u_i v_i^T,\qquad
+\min_{\rank(B)\leq k}\|A-B\|_2=\sigma_{k+1}.
+\]
+There is an analogous result for the Frobenius norm,
+with error $\sqrt{\sum_{i=k+1}^{r}\sigma_i^2}$.
+
+In our case,
+\[
+u_1=\frac13\begin{pmatrix}2\\0\\1\\2\end{pmatrix},
+\quad v_1=\frac15\begin{pmatrix}3\\4\end{pmatrix},
+\quad\sigma_1=2.
+\]
+Therefore
+\begin{align*}
+B&=\sigma_1u_1v_1^T\\
+&=\frac2{15}\begin{pmatrix}2\\0\\1\\2\end{pmatrix}
+\begin{pmatrix}3&4\end{pmatrix}\\
+&=\boxed{\frac1{15}\begin{pmatrix}
+12&16\\0&0\\6&8\\12&16
+\end{pmatrix}.}
+\end{align*}
+Since it is the outer product of two nonzero vectors,
+its rank is exactly one.
+
+We can also prove optimality directly without invoking
+the general theorem. Notice that for any unit vector $x$,
+\[
+\|Ax\|_2^2=\|\Sigma V^Tx\|_2^2
+\geq\sigma_2^2\|V^Tx\|_2^2=1.
+\]
+If $C$ is any $4\times2$ matrix of rank at most one,
+rank--nullity guarantees that there exists a unit vector
+$x$ with $Cx=0$. Hence
+\[
+\|A-C\|_2\geq\|(A-C)x\|_2
+=\|Ax\|_2\geq1.
+\]
+On the other hand, the rank-one approximation just
+constructed satisfies
+\[
+A-B=\sigma_2u_2v_2^T.
+\]
+The induced two-norm of the outer product of two unit
+vectors is one: for every unit $x$,
+$\|u_2v_2^Tx\|_2=|v_2^Tx|\leq1$, with equality
+at $x=v_2$. Consequently,
+\[
+\boxed{\|A-B\|_2=\sigma_2=1.}
+\]
+We have found a matrix attaining the lower bound, which
+proves that it is optimal. We need not claim that this
+best approximation is unique in the spectral norm.
+
+\textbf{(c) Least squares using the SVD.}
+
+The system $Ax=b$ has four equations and two unknowns.
+It need not have an exact solution, so we seek the
+point $Ax$ in $\operatorname{Col}(A)$ closest to $b$.
+
+Recall that a least-squares solution satisfies
+\[
+A^TAx=A^Tb.
+\]
+Using $A=U\Sigma V^T$ gives
+\begin{align*}
+A^TA&=V\Sigma U^TU\Sigma V^T
+=V\Sigma^2V^T,\\
+A^Tb&=V\Sigma U^Tb.
+\end{align*}
+The normal equations become
+\[
+V\Sigma^2V^Tx=V\Sigma U^Tb.
+\]
+Multiplying first by $V^T$ and then by $\Sigma^{-2}$,
+we obtain
+\[
+V^Tx=\Sigma^{-1}U^Tb.
+\]
+Multiplication by $V$ yields the familiar formula
+\[
+\boxed{x_*=V\Sigma^{-1}U^Tb.}
+\]
+This is the pseudoinverse solution $A^\dagger b$.
+Here $A$ has full column rank, so it is the unique
+least-squares solution.
+
+Let us now carry out the matrix operations explicitly.
+First,
+\[
+U^Tb=\frac13
+\begin{pmatrix}2&0&1&2\\-2&1&0&2\end{pmatrix}
+\begin{pmatrix}0\\1\\0\\0\end{pmatrix}
+=\begin{pmatrix}0\\1/3\end{pmatrix}.
+\]
+Next,
+\[
+\Sigma^{-1}U^Tb
+=\begin{pmatrix}1/2&0\\0&1\end{pmatrix}
+\begin{pmatrix}0\\1/3\end{pmatrix}
+=\begin{pmatrix}0\\1/3\end{pmatrix}.
+\]
+Hence
+\[
+x_*=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix}
+\begin{pmatrix}0\\1/3\end{pmatrix}
+=\boxed{\frac1{15}\begin{pmatrix}-4\\3\end{pmatrix}.}
+\]
+
+To understand this geometrically, notice that
+\[
+Ax_*=U\Sigma V^TV\Sigma^{-1}U^Tb=UU^Tb.
+\]
+Thus the fitted vector is the orthogonal projection of
+$b$ onto $\operatorname{Col}(A)$. In our example,
+\[
+Ax_*=\frac13u_2=\frac19\begin{pmatrix}-2\\1\\0\\2\end{pmatrix}.
+\]
+The residual is
+\[
+r=b-Ax_*=\frac19\begin{pmatrix}2\\8\\0\\-2\end{pmatrix},
+\]
+which is orthogonal to both columns of $U$, as can be
+checked by direct inner products. Its norm is
+\[
+\|r\|_2=\frac{\sqrt{4+64+4}}9=\frac{2\sqrt2}{3}.
+\]
+
+Although we derived the solution using the normal equations,
+the SVD algorithm does not form $A^TA$. Instead, it works
+directly with the singular values, avoiding the squaring of
+the condition number. For a rank-deficient matrix, the
+pseudoinverse replaces nonzero singular values by their
+reciprocals and leaves the zero singular values at zero,
+giving the minimum-norm least-squares solution.
+
+A MATLAB verification is
+\begin{verbatim}
+A = [20 10; -4 3; 6 8; 4 22]/15;
+b = [0; 1; 0; 0];
+[U,S,V] = svd(A,'econ');
+B = U(:,1)*S(1,1)*V(:,1)';
+x = V*(S\(U'*b));
+norm(A-B,2)
+norm(b-A*x,2)
+\end{verbatim}
+The results are the quantities computed above, up to
+floating-point roundoff.
+\end{solution}
+
+\begin{problem}
+Let $A\in\C^{n\times n}$ have a simple eigenvalue
+$\lambda$, with nonzero right eigenvector $v$ and
+nonzero left eigenvector $u^*$, so that
+\[
+Av=\lambda v,\qquad u^*A=\lambda u^*.
+\]
+Here the superscript $*$ denotes conjugate transpose.
+
+Let $E\in\C^{n\times n}$ be fixed and consider the
+perturbed eigenvalue problem
+\[
+(A+\varepsilon E)v(\varepsilon)
+=\lambda(\varepsilon)v(\varepsilon),
+\qquad 0<\varepsilon\ll1.
+\]
+Assume $\lambda(\varepsilon)=\lambda+O(\varepsilon)$
+and $v(\varepsilon)=v+O(\varepsilon)$, with a consistent
+normalization of the eigenvector. Derive the first-order
+perturbation formula
+\[
+\lambda(\varepsilon)-\lambda
+=\varepsilon\frac{u^*Ev}{u^*v}+O(\varepsilon^2),
+\]
+and hence the first-order estimate
+\[
+|\lambda(\varepsilon)-\lambda|
+\approx\varepsilon\frac{|u^*Ev|}{|u^*v|}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Why study left eigenvectors?}
+
+In the introductory chapters, we defined an eigenvector
+through the equation $Av=\lambda v$. This is called a
+right eigenvector because the vector appears on the right
+of $A$.
+
+For a general matrix, it is also useful to consider a
+nonzero row vector $u^*$ satisfying
+\[
+u^*A=\lambda u^*.
+\]
+Equivalently, taking conjugate transposes gives
+$A^*u=\overline\lambda\,u$. Thus $u$ is a right
+eigenvector of $A^*$ with eigenvalue $\overline\lambda$.
+
+If $A$ is real symmetric (or complex Hermitian), the
+left and right eigenvectors may be chosen to agree.
+For a general nonsymmetric matrix, however, they can
+point in very different directions. As we will see,
+this difference influences how sensitive the eigenvalues
+are to perturbations.
+
+Why is the assumption that $\lambda$ is simple important?
+A simple eigenvalue has algebraic multiplicity one.
+In this case,
+\[
+u^*v\ne0.
+\]
+To see why, put $M=A-\lambda I$. The null space of
+$M$ is one-dimensional, and $u^*M=0$. Therefore the
+range of $M$ equals the hyperplane perpendicular to $u$:
+both spaces have dimension $n-1$ and the former is
+contained in the latter. If $u^*v=0$, then $v$ would
+belong to the range of $M$. There would exist $q$ such
+that
+\[
+Mq=v,\qquad Mv=0.
+\]
+The independent vectors $v,q$ would form a Jordan chain
+of length two for $\lambda$, contradicting its algebraic
+multiplicity one. Indeed, their span would be invariant
+under $A$, with a $2\times2$ Jordan block for $\lambda$.
+This justifies the division by $u^*v$ in the formula.
+
+\textbf{Step 1: Express the perturbations explicitly.}
+
+Define
+\[
+\delta v=v(\varepsilon)-v,\qquad
+\delta\lambda=\lambda(\varepsilon)-\lambda.
+\]
+By assumption, both are $O(\varepsilon)$. Substituting
+into the perturbed eigenvalue equation gives
+\[
+(A+\varepsilon E)(v+\delta v)
+=(\lambda+\delta\lambda)(v+\delta v).
+\]
+Expand both sides:
+\begin{align*}
+Av+A\delta v+\varepsilon Ev+\varepsilon E\delta v
+={}&\lambda v+\lambda\delta v\\
+&+\delta\lambda\,v+\delta\lambda\,\delta v.
+\end{align*}
+The terms $Av$ and $\lambda v$ cancel. Rearranging,
+\[
+(A-\lambda I)\delta v+\varepsilon Ev
+=\delta\lambda\,v+
+\delta\lambda\,\delta v-\varepsilon E\delta v.
+\]
+Since $\delta v=O(\varepsilon)$ and
+$\delta\lambda=O(\varepsilon)$, the last two terms
+are $O(\varepsilon^2)$. To first order,
+\[
+(A-\lambda I)\delta v+\varepsilon Ev
+=\delta\lambda\,v+O(\varepsilon^2).
+\]
+
+\textbf{Step 2: Eliminate the unknown vector perturbation.}
+
+At this point, we do not know $\delta v$. However, we
+can eliminate it by multiplying by the left eigenvector:
+\[
+u^*(A-\lambda I)\delta v+\varepsilon u^*Ev
+=\delta\lambda\,u^*v+O(\varepsilon^2).
+\]
+By the defining property of a left eigenvector,
+\[
+u^*(A-\lambda I)=u^*A-\lambda u^*=0.
+\]
+Hence the first term vanishes completely, leaving
+\[
+\varepsilon u^*Ev
+=\delta\lambda\,u^*v+O(\varepsilon^2).
+\]
+Dividing by the nonzero scalar $u^*v$, we obtain
+\[
+\boxed{\lambda(\varepsilon)-\lambda
+=\varepsilon\frac{u^*Ev}{u^*v}+O(\varepsilon^2).}
+\]
+Taking absolute values yields the first-order magnitude
+formula
+\[
+\boxed{|\lambda(\varepsilon)-\lambda|
+=\varepsilon\frac{|u^*Ev|}{|u^*v|}+O(\varepsilon^2).}
+\]
+If the first-order coefficient is zero, the magnitude
+is $O(\varepsilon^2)$ rather than being approximated
+by a nonzero multiple of $\varepsilon$.
+
+\textbf{Step 3: Interpret the eigenvalue condition number.}
+
+By the Cauchy--Schwarz inequality and the definition
+of the induced two-norm,
+\[
+|u^*Ev|\leq\|u\|_2\|Ev\|_2
+\leq\|u\|_2\|E\|_2\|v\|_2.
+\]
+It follows that
+\[
+|\lambda(\varepsilon)-\lambda|
+\leq\varepsilon
+\underbrace{\frac{\|u\|_2\|v\|_2}{|u^*v|}}_{\kappa(\lambda)}
+\|E\|_2+O(\varepsilon^2).
+\]
+The quantity
+\[
+\boxed{\kappa(\lambda)=
+\frac{\|u\|_2\|v\|_2}{|u^*v|}}
+\]
+is the absolute eigenvalue condition number for spectral-norm
+perturbations of a simple eigenvalue. It is the worst-case
+first-order amplification factor: equality in the bound
+on the first-order term is attained, for example, by
+$E=uv^*/(\|u\|_2\|v\|_2)$, which has norm one.
+
+If we normalize both eigenvectors to have unit norm, then
+\[
+\kappa(\lambda)=\frac1{|u^*v|}.
+\]
+For real vectors, $|u^Tv|=|\cos\theta|$, where $\theta$
+is the angle between them. When the vectors are nearly
+perpendicular, $|u^Tv|$ is small and the condition number
+is large. Consequently, a tiny perturbation of the matrix
+may produce a comparatively large change in its eigenvalue.
+
+If $A$ is normal, we can choose $u=v$ with unit norm,
+so $\kappa(\lambda)=1$ for a simple eigenvalue. Nonnormal
+matrices can have much larger eigenvalue condition numbers.
+For a nonzero eigenvalue, the corresponding normwise
+relative condition number is
+$\kappa(\lambda)\|A\|_2/|\lambda|$.
+
+\textbf{A concrete example.}
+Consider
+\[
+A=\begin{pmatrix}1&M\\0&2\end{pmatrix},
+\qquad M>0.
+\]
+The eigenvalue $\lambda=1$ has a right eigenvector
+$v=(1,0)^T$. A left eigenvector is $u=(1,-M)^T$, since
+\[
+(1,-M)\begin{pmatrix}1&M\\0&2\end{pmatrix}
+=(1,-M).
+\]
+Therefore
+\[
+u^Tv=1,\qquad
+\kappa(1)=\sqrt{1+M^2}.
+\]
+Even though the eigenvalues remain fixed at $1$ and $2$
+as $M$ increases, their sensitivity can become large.
+
+Choose the perturbation
+\[
+E=\begin{pmatrix}0&0\\1&0\end{pmatrix}.
+\]
+Then $u^TEv=-M$, so our first-order formula predicts
+\[
+\lambda(\varepsilon)=1-M\varepsilon+O(\varepsilon^2)
+\]
+for fixed $M$ as $\varepsilon\to0$.
+
+We can check this against the exact eigenvalues of
+\[
+A+\varepsilon E=\begin{pmatrix}1&M\\\varepsilon&2\end{pmatrix}.
+\]
+The characteristic equation is
+\[
+(\lambda-1)(\lambda-2)-M\varepsilon=0,
+\]
+giving the eigenvalue near one as
+\[
+\lambda(\varepsilon)=\frac{3-\sqrt{1+4M\varepsilon}}2.
+\]
+Expanding the square root for $|M\varepsilon|\ll1$ gives
+\[
+\lambda(\varepsilon)
+=1-M\varepsilon+O(M^2\varepsilon^2),
+\]
+which agrees with the first-order prediction.
+
+The important lesson is that eigenvalue sensitivity is
+not determined only by the eigenvalues. The geometry of
+the corresponding left and right eigenvectors also matters.
+For multiple or defective eigenvalues, this simple-eigenvalue
+first-order formula need not apply; separate perturbation
+analysis is required.
+\end{solution}
