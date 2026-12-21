@@ -1,0 +1,1790 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics XI: Matrix Splittings]{Advanced Topics XI: Singular Value Approximations, Matrix Splittings, and Krylov Projections}
+\label{chap:advanced-topics-xi}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 16, 2015, supplied in \texttt{tma4205\_h15.pdf}.
+All four examination problems and their thirteen subparts are
+presented in their original order, with detailed solutions and
+mathematical clarifications.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] Let
+\[
+A=\begin{pmatrix}0&2\\1&3\end{pmatrix}.
+\]
+Perform one iteration of the shifted QR method for
+computing eigenvalues, using the shift $\mu=1$.
+
+\item[(b)] Now let $A\in\R^{n\times n}$ be an arbitrary
+square matrix. Suppose the shift $\mu$ is equal to
+one of the eigenvalues of $A$. Explain how this
+can be detected from the QR factorization of the
+shifted matrix.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Carry out one shifted QR iteration.}
+
+Recall that a shifted QR step is defined by
+\[
+A-\mu I=QR,\qquad A_1=RQ+\mu I,
+\]
+where $Q$ is orthogonal and $R$ is upper triangular.
+For a complex shift, the corresponding factor $Q$ is
+unitary and $Q^T$ is replaced by $Q^*$, the conjugate
+transpose.
+
+The shift does not change the eigenvalues of the final
+iterate, because
+\[
+R=Q^T(A-\mu I)
+\]
+in the real case, so
+\[
+A_1=Q^T(A-\mu I)Q+\mu I=Q^TAQ.
+\]
+Thus $A_1$ and $A$ are orthogonally similar.
+
+\textbf{Step 1: Subtract the shift.}
+
+For $\mu=1$,
+\[
+A-I=\begin{pmatrix}-1&2\\1&2\end{pmatrix}.
+\]
+The columns are
+\[
+a_1=\begin{pmatrix}-1\\1\end{pmatrix},
+\qquad a_2=\begin{pmatrix}2\\2\end{pmatrix}.
+\]
+Notice that
+\[
+a_1^Ta_2=-2+2=0.
+\]
+They are already orthogonal, but they are not unit
+vectors. Their Euclidean norms are
+\[
+\|a_1\|_2=\sqrt2,\qquad \|a_2\|_2=2\sqrt2.
+\]
+
+\textbf{Step 2: Construct the QR factorization.}
+
+Normalizing each column gives
+\[
+q_1=\frac1{\sqrt2}\begin{pmatrix}-1\\1\end{pmatrix},
+\qquad
+q_2=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+There is no need to subtract the projection of $a_2$
+onto $q_1$, since $q_1^Ta_2=0$.
+
+Consequently,
+\[
+Q=\frac1{\sqrt2}\begin{pmatrix}-1&1\\1&1\end{pmatrix},
+\qquad R=\sqrt2\begin{pmatrix}1&0\\0&2\end{pmatrix}.
+\]
+Indeed,
+\[
+QR=\begin{pmatrix}-1&1\\1&1\end{pmatrix}
+\begin{pmatrix}1&0\\0&2\end{pmatrix}
+=\begin{pmatrix}-1&2\\1&2\end{pmatrix}.
+\]
+
+\textbf{Step 3: Reverse the factors and restore the shift.}
+
+\begin{align*}
+RQ
+&=\begin{pmatrix}1&0\\0&2\end{pmatrix}
+\begin{pmatrix}-1&1\\1&1\end{pmatrix}\\
+&=\begin{pmatrix}-1&1\\2&2\end{pmatrix}.
+\end{align*}
+Adding $I$ gives
+\[
+\boxed{A_1=\begin{pmatrix}0&1\\2&3\end{pmatrix}=A^T.}
+\]
+
+This is an interesting special example. Both $Q$ and $R$
+are symmetric, so $RQ=(QR)^T$. Thus the shifted
+iteration happens to transpose the original matrix.
+That is not a general property of the QR algorithm.
+
+Moreover, the characteristic polynomial of $A$ is
+\[
+p(\lambda)=\det(\lambda I-A)=\lambda^2-3\lambda-2,
+\]
+and the eigenvalues are
+\[
+\lambda_{\pm}=\frac{3\pm\sqrt{17}}2.
+\]
+The new matrix has exactly the same eigenvalues,
+but its diagonal entries have not changed.
+
+In fact, if we continue using this same fixed shift
+and positive-diagonal QR convention, the next shifted
+matrix is
+\[
+A_1-I=\begin{pmatrix}-1&1\\2&2\end{pmatrix}.
+\]
+Its columns are no longer orthogonal, so we should
+not assume that the next step again transposes the
+matrix. The first QR step illustrates why we must
+distinguish the invariant eigenvalues from the
+quality of their diagonal approximations after a
+particular iteration.
+
+\textbf{Part (b): Detect an exact eigenvalue shift.}
+
+Suppose $\mu$ is an eigenvalue of $A$.
+By the definition of an eigenvalue,
+\[
+\det(A-\mu I)=0.
+\]
+Therefore the shifted matrix is singular.
+
+Let
+\[
+A-\mu I=QR
+\]
+be a square QR factorization. Since $Q$ is orthogonal
+(or unitary, if the shift is complex), $Q$ is invertible.
+Taking determinants,
+\[
+0=\det(QR)=\det(Q)\det(R).
+\]
+The determinant of $Q$ is nonzero, and hence
+\[
+\det(R)=0.
+\]
+As $R$ is upper triangular, its determinant is simply
+the product of its diagonal entries:
+\[
+\det(R)=\prod_{j=1}^{n}r_{jj}.
+\]
+This product is zero if and only if at least one of its
+factors is zero. Thus
+\[
+\boxed{\mu\in\sigma(A)\iff
+r_{jj}=0\text{ for at least one }j.}
+\]
+The converse follows by reversing the argument.
+This gives a way of detecting an exact eigenvalue
+shift without computing any additional determinant.
+
+\textbf{A connection with deflation.}
+
+If $r_{nn}=0$, then the last row of the upper triangular
+matrix $R$ is zero. Consequently, the last row of
+$RQ$ is zero as well, and the next iterate has the form
+\[
+A_1=RQ+\mu I
+=\begin{pmatrix}T&w\\0&\mu\end{pmatrix}.
+\]
+Here $T$ is an $(n-1)\times(n-1)$ matrix. Its
+characteristic polynomial factors as
+\[
+\det(tI-A_1)=(t-\mu)\det(tI-T).
+\]
+The eigenvalue $\mu$ has been isolated, and the
+remaining eigenvalue problem can be reduced to $T$.
+This process is called deflation.
+
+However, knowing that some diagonal entry of $R$
+is zero does not, by itself, guarantee that the zero
+occurs in the last position. For example, if the
+first column of $A-\mu I$ is the zero vector, its
+first diagonal entry may be zero.
+If the first $n-1$ columns are linearly independent
+and $A-\mu I$ is singular, then $r_{11},\ldots,r_{n-1,n-1}$
+are nonzero and $r_{nn}=0$.
+
+In floating-point arithmetic, a computed diagonal
+entry may be very small rather than exactly zero.
+A small diagonal entry is a diagnostic of possible
+near-singularity, not a proof that a computed shift
+is an exact eigenvalue. Its magnitude must be judged
+relative to the scale of the matrix and numerical
+tolerances. More reliable rank tests can use pivoted
+QR or singular values.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [0 2; 1 3];
+mu = 1;
+[Q,R] = qr(A-mu*eye(2));
+A1 = R*Q+mu*eye(2);
+disp(A1)
+eig(A)
+eig(A1)
+% A shift equal to an analytically known eigenvalue.
+mu = (3+sqrt(17))/2;
+[Q,R] = qr(A-mu*eye(2));
+abs(diag(R))
+svd(A-mu*eye(2))
+\end{verbatim}
+The second shifted matrix has a smallest singular
+value near zero. MATLAB may use a different QR sign
+convention, so the sign of individual off-diagonal
+entries of the first iterate need not match the
+hand computation.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}1&3\\3&1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find a singular value decomposition of $A$.
+
+\item[(b)] Find a best rank-one approximation to $A^{-1}$
+in the spectral norm. In other words, find $p,q\in\R^2$
+minimizing
+\[
+\|pq^T-A^{-1}\|_2.
+\]
+
+\item[(c)] Let $B\in\R^{n\times n}$ be nonsingular, and let
+$B_1=pq^T$ be a rank-one approximation of $B^{-1}$.
+Given vectors $x_0,b\in\R^n$, consider a projection
+method for the left-multiplied system
+\[
+B_1Bx=B_1b,
+\]
+with search space $\mathcal K$ and constraint space
+$\mathcal L$.
+For a candidate $\widetilde x\in x_0+\mathcal K$, prove
+that the Petrov--Galerkin condition is satisfied
+if and only if at least one of the following holds:
+\[
+\text{(i) }b-B\widetilde x\perp q,
+\qquad
+\text{(ii) }p\perp\mathcal L.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Construct the SVD from the eigendecomposition.}
+
+The matrix $A$ is symmetric but not positive definite.
+For a symmetric matrix, the singular values are the
+absolute values of its eigenvalues. However, we must
+also account for the signs of the eigenvalues when
+constructing the left and right singular vectors.
+
+The characteristic polynomial is
+\begin{align*}
+p(\lambda)&=(\lambda-1)^2-9\\
+&=\lambda^2-2\lambda-8=(\lambda-4)(\lambda+2).
+\end{align*}
+Hence its eigenvalues are $4$ and $-2$.
+
+For the eigenvalue $4$,
+\[
+(A-4I)w=\begin{pmatrix}-3&3\\3&-3\end{pmatrix}w=0,
+\]
+so a normalized eigenvector is
+\[
+w_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+For the eigenvalue $-2$,
+\[
+(A+2I)w=\begin{pmatrix}3&3\\3&3\end{pmatrix}w=0,
+\]
+and we can take
+\[
+w_2=\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+The two eigenvectors are orthonormal. Thus the
+eigendecomposition is
+\[
+A=W\begin{pmatrix}4&0\\0&-2\end{pmatrix}W^T,
+\qquad W=\begin{pmatrix}w_1&w_2\end{pmatrix}.
+\]
+
+The definition of an SVD requires nonnegative singular
+values. To eliminate the negative sign in the second
+diagonal entry, move it to the second right singular
+vector. Define
+\[
+U=\begin{pmatrix}w_1&w_2\end{pmatrix},
+\quad
+\Sigma=\begin{pmatrix}4&0\\0&2\end{pmatrix},
+\quad
+V=\begin{pmatrix}w_1&-w_2\end{pmatrix}.
+\]
+Both $U$ and $V$ are orthogonal, and
+\[
+U\Sigma V^T=4w_1w_1^T-2w_2w_2^T=A.
+\]
+Therefore,
+\[
+\boxed{
+A=\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}}_U
+\underbrace{\begin{pmatrix}4&0\\0&2\end{pmatrix}}_\Sigma
+\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\-1&1\end{pmatrix}}_{V^T}.
+}
+\]
+Notice the distinction: the eigenvalues are $4,-2$,
+while the singular values are $4,2$.
+
+\textbf{Part (b): Best rank-one approximation to the inverse.}
+
+Recall that if a nonsingular matrix has SVD
+$A=U\Sigma V^T$, then
+\[
+A^{-1}=V\Sigma^{-1}U^T.
+\]
+Indeed,
+\[
+(U\Sigma V^T)(V\Sigma^{-1}U^T)
+=U\Sigma I\Sigma^{-1}U^T=I.
+\]
+The positive singular values of the inverse are the
+reciprocals of the singular values of $A$. Their
+order is reversed: the smallest singular value of
+$A$ gives the largest singular value of $A^{-1}$.
+
+In this example,
+\[
+A^{-1}=\frac14 w_1w_1^T-\frac12 w_2w_2^T.
+\]
+Thus its singular values, in decreasing order, are
+$1/2$ and $1/4$.
+
+The Eckart--Young--Mirsky theorem tells us that
+truncating the SVD after the largest $k$ singular
+values produces a best rank-$k$ approximation in
+the spectral norm, and that the optimal error equals
+the $(k+1)$st singular value.
+For $k=1$, we keep the singular component of
+$A^{-1}$ associated with the singular value $1/2$:
+\[
+B_1=-\frac12 w_2w_2^T.
+\]
+One possible factorization is
+\[
+p=-w_2=\frac1{\sqrt2}\begin{pmatrix}-1\\1\end{pmatrix},
+\qquad
+q=\frac12w_2=\frac1{2\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+The resulting matrix is
+\[
+\boxed{pq^T=\frac14\begin{pmatrix}-1&1\\1&-1\end{pmatrix}.}
+\]
+
+\textbf{Step 1: Verify the approximation error.}
+
+Computing the inverse directly,
+\[
+A^{-1}=\frac1{1-9}\begin{pmatrix}1&-3\\-3&1\end{pmatrix}
+=\frac18\begin{pmatrix}-1&3\\3&-1\end{pmatrix}.
+\]
+Thus
+\[
+A^{-1}-pq^T
+=\frac18\begin{pmatrix}1&1\\1&1\end{pmatrix}
+=\frac14 w_1w_1^T.
+\]
+For a unit vector $w_1$, the matrix $w_1w_1^T$
+is an orthogonal projector with spectral norm one.
+Therefore,
+\[
+\boxed{\|A^{-1}-pq^T\|_2=\frac14.}
+\]
+
+\textbf{Step 2: Why is this the smallest possible error?}
+
+We can also establish optimality directly, without
+using the general approximation theorem.
+
+Let $D$ be any rank-one $2\times2$ matrix. By
+rank--nullity, its kernel contains a unit vector $z$.
+Writing $z=c_1w_1+c_2w_2$, we have
+$c_1^2+c_2^2=1$. Since $Dz=0$,
+\begin{align*}
+\|(A^{-1}-D)z\|_2^2
+&=\|A^{-1}z\|_2^2\\
+&=\left\|\frac{c_1}{4}w_1-\frac{c_2}{2}w_2\right\|_2^2\\
+&=\frac{c_1^2}{16}+\frac{c_2^2}{4}
+\geq\frac1{16}.
+\end{align*}
+Since the spectral norm is the largest amplification
+over all unit vectors,
+\[
+\|A^{-1}-D\|_2\geq\|(A^{-1}-D)z\|_2\geq\frac14.
+\]
+The rank-one matrix $pq^T$ constructed above attains
+this lower bound, so it is optimal.
+
+\textbf{Remark on uniqueness.}
+
+A truncated SVD gives a best approximation in the
+spectral norm, but it need not be unique, even if
+the largest singular value is simple.
+For example, let
+\[
+D_t=-t w_2w_2^T,
+\qquad \frac14\leq t\leq\frac34.
+\]
+All these matrices have rank one, and
+\[
+A^{-1}-D_t=\frac14 w_1w_1^T+
+\left(t-\frac12\right)w_2w_2^T.
+\]
+Hence
+\[
+\|A^{-1}-D_t\|_2
+=\max\left\{\frac14,\left|t-\frac12\right|\right\}
+=\frac14.
+\]
+They are all optimal. The choice $t=1/2$ is the
+particular truncated-SVD answer. This is different
+from the corresponding Frobenius norm problem,
+for which the truncated SVD is unique here because
+the singular values are distinct.
+
+\textbf{Part (c): Understand the loss of information.}
+
+Ordinary left preconditioning seeks to replace
+\[
+Bx=b
+\]
+by
+\[
+M^{-1}Bx=M^{-1}b
+\]
+using a nonsingular approximation $M^{-1}$ to $B^{-1}$.
+Nonsingularity is crucial because it guarantees that
+the two systems have exactly the same solutions.
+
+Here, however, the proposed approximation is the
+rank-one matrix $B_1=pq^T$. When $n>1$, this is
+singular. It can annihilate nonzero residuals
+and the left-multiplied system is generally not
+equivalent to the original system.
+
+\textbf{Step 1: Write the Petrov--Galerkin conditions.}
+
+For a general linear system $Cx=d$, the
+Petrov--Galerkin conditions are
+\[
+\widetilde x\in x_0+\mathcal K,
+\qquad d-C\widetilde x\perp\mathcal L.
+\]
+The first says that the correction belongs to the
+search space. The second says that the residual is
+orthogonal to the constraint space.
+
+For the left-multiplied system, the corresponding
+residual is
+\[
+\widetilde r=B_1b-B_1B\widetilde x
+=B_1(b-B\widetilde x).
+\]
+Let $r=b-B\widetilde x$ be the original residual.
+Then
+\[
+\boxed{\widetilde r=p(q^Tr).}
+\]
+Since $q^Tr$ is a scalar, the transformed residual is
+either zero or a scalar multiple of the fixed vector $p$.
+
+The first Petrov--Galerkin condition is already
+assumed in the problem. We only need to consider
+$\widetilde r\perp\mathcal L$.
+
+\textbf{Step 2: Establish necessity and sufficiency.}
+
+For any $\ell\in\mathcal L$,
+\[
+\ell^T\widetilde r=(\ell^Tp)(q^Tr).
+\]
+If $q^Tr=0$, then $\widetilde r=0$ and it is
+orthogonal to every vector in $\mathcal L$.
+This is condition (i): $b-B\widetilde x\perp q$.
+
+If $p\perp\mathcal L$, then $\ell^Tp=0$ for every
+$\ell\in\mathcal L$. Thus the product above vanishes
+for every $\ell$, regardless of $r$. This is condition (ii).
+
+Conversely, assume $\widetilde r\perp\mathcal L$.
+If $q^Tr=0$, condition (i) holds.
+Otherwise $q^Tr\ne0$ and we may divide the identity
+\[
+(\ell^Tp)(q^Tr)=0
+\]
+by the nonzero scalar $q^Tr$ to conclude that
+$\ell^Tp=0$ for every $\ell\in\mathcal L$. Hence
+$p\perp\mathcal L$, which is condition (ii).
+
+We have proved
+\[
+\boxed{
+B_1(b-B\widetilde x)\perp\mathcal L
+\iff
+b-B\widetilde x\perp q\quad\text{or}\quad p\perp\mathcal L.
+}
+\]
+
+\textbf{Step 3: Explain the degeneracy of the projected system.}
+
+Suppose $W$ and $Z$ are matrices whose columns form
+bases for $\mathcal K$ and $\mathcal L$, respectively,
+and that both spaces have dimension $k\geq1$.
+Writing $\widetilde x=x_0+Wy$ and $r_0=b-Bx_0$,
+the projected equations become
+\[
+Z^TB_1BWy=Z^TB_1r_0.
+\]
+But
+\[
+Z^TB_1BW=(Z^Tp)(q^TBW),
+\]
+which is an outer product of a $k\times1$ column and
+a $1\times k$ row. It has rank at most one.
+As a result, if $k>1$, the projected matrix is
+necessarily singular. Even for $k=1$, it may be
+zero. Thus the approximation cannot provide
+a generally invertible projected system.
+
+For a simple example, take
+\[
+B=I_2,\quad p=q=e_1=\begin{pmatrix}1\\0\end{pmatrix},
+\qquad b=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+Then
+\[
+B_1=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+The left-multiplied system requires only $x_1=1$.
+The component $x_2$ is completely unconstrained.
+The vector $\widetilde x=(1,0)^T$ satisfies the
+left-multiplied equations exactly, but its original
+residual is
+\[
+b-B\widetilde x=\begin{pmatrix}0\\1\end{pmatrix}\ne0.
+\]
+This explains why a good low-rank approximation in
+a matrix norm does not automatically make a suitable
+standalone preconditioner. Low-rank corrections are
+often useful when combined with an invertible base
+preconditioner, but replacing the preconditioner
+by a singular low-rank matrix may discard essential
+information.
+
+\textbf{MATLAB verification for parts (a) and (b).}
+\begin{verbatim}
+A = [1 3; 3 1];
+U = [1 1; 1 -1]/sqrt(2);
+S = diag([4 2]);
+V = [1 -1; 1 1]/sqrt(2);
+norm(A-U*S*V','fro')
+p = [-1;1]/sqrt(2);
+q = [1;-1]/(2*sqrt(2));
+B1 = p*q';
+Ainv = A\eye(2);
+norm(Ainv-B1,2)
+rank(B1)
+\end{verbatim}
+The spectral-norm approximation error is $1/4$.
+\end{solution}
+
+\begin{problem}
+Let $A\in\C^{n\times n}$ be a complex square matrix.
+Write
+\[
+B=\frac{A+A^*}{2},
+\qquad
+C=\frac{A-A^*}{2},
+\]
+so that $A=B+C$. Here $A^*$ denotes the conjugate
+transpose of $A$ (also written $A^H$).
+\begin{enumerate}
+\item[(a)] Prove that $\sigma(B)\subseteq\R$ and
+$\sigma(C)\subseteq i\R$, where $\sigma$ denotes
+the spectrum and $i^2=-1$.
+
+\item[(b)] For any scalar $\alpha\in\C$, prove that
+$B+\alpha I$, $B-\alpha I$, $C+\alpha I$ and
+$C-\alpha I$ are unitarily diagonalizable.
+\end{enumerate}
+
+Assume that both $B+\alpha I$ and $C+\alpha I$
+are nonsingular. Consider the two-stage iteration
+\begin{align*}
+x_{k+1/2}
+&=(B+\alpha I)^{-1}\bigl[b-(C-\alpha I)x_k\bigr],\\
+x_{k+1}
+&=(C+\alpha I)^{-1}\bigl[b-(B-\alpha I)x_{k+1/2}\bigr],
+\qquad k=0,1,\ldots.
+\end{align*}
+\begin{enumerate}
+\item[(c)] Show that when $\alpha=0$, the two sequences
+of integer and half-integer iterates have limits,
+but these limits need not be equal or solve $Ax=b$.
+
+\item[(d)] Assume additionally that $A$ is nonsingular.
+Prove that the integer iterates converge to $A^{-1}b$
+for every initial guess $x_0\in\C^n$ if and only if
+\[
+\rho\left((C+\alpha I)^{-1}(B-\alpha I)
+(B+\alpha I)^{-1}(C-\alpha I)\right)<1.
+\]
+
+\item[(e)] Suppose $A$ is Hermitian positive definite.
+Show that the algorithm converges for every real
+$\alpha>0$ and every initial guess $x_0\in\C^n$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Matrices over the complex numbers.}
+
+In our earlier discussions we often worked with
+real matrices, for which symmetry means $A^T=A$.
+Over the complex numbers, the appropriate
+generalization involves the conjugate transpose.
+For $z\in\C^n$, the inner product gives
+\[
+z^*z=\sum_{j=1}^n\overline{z_j}z_j
+=\sum_{j=1}^n|z_j|^2=\|z\|_2^2.
+\]
+A matrix $U$ is unitary if $U^*U=UU^*=I$;
+it preserves the Euclidean norm, just as an
+orthogonal matrix does over the real numbers.
+
+A square matrix $M$ is called Hermitian if $M^*=M$,
+skew-Hermitian if $M^*=-M$, and normal if
+$M^*M=MM^*$.
+
+Every Hermitian or skew-Hermitian matrix is normal.
+The complex spectral theorem states that a matrix
+is normal if and only if there exists a unitary
+matrix $U$ and a diagonal matrix $D$ such that
+\[
+M=UDU^*.
+\]
+This fact will play a central role in the following
+proofs.
+
+\textbf{Part (a): Determine the spectra of $B$ and $C$.}
+
+First note that
+\begin{align*}
+B^*&=\left(\frac{A+A^*}{2}\right)^*
+=\frac{A^*+A}{2}=B,\\
+C^*&=\left(\frac{A-A^*}{2}\right)^*
+=\frac{A^*-A}{2}=-C.
+\end{align*}
+Thus $B$ is Hermitian and $C$ is skew-Hermitian.
+This is the decomposition of $A$ into its
+Hermitian and skew-Hermitian parts. It is unique: if $A=B_0+C_0$
+with $B_0^*=B_0$ and $C_0^*=-C_0$, then
+$A^*=B_0-C_0$; adding and subtracting these two
+equations recovers the formulas for $B$ and $C$.
+
+Let $Bv=\lambda v$ with $v\ne0$. Multiplying on
+the left by $v^*$ gives
+\[
+v^*Bv=\lambda v^*v=\lambda\|v\|_2^2.
+\]
+The conjugate of the scalar on the left is
+\[
+\overline{v^*Bv}=v^*B^*v=v^*Bv.
+\]
+Therefore $v^*Bv$ is real. Since $\|v\|_2^2>0$,
+\[
+\lambda=\frac{v^*Bv}{\|v\|_2^2}\in\R.
+\]
+This holds for every eigenvalue of $B$. Hence
+\[
+\boxed{\sigma(B)\subseteq\R.}
+\]
+
+Similarly, suppose $Cw=\gamma w$ for $w\ne0$.
+Then $w^*Cw=\gamma\|w\|_2^2$. Taking the
+complex conjugate,
+\[
+\overline{w^*Cw}=w^*C^*w=-w^*Cw.
+\]
+It follows that
+$\overline{\gamma}\|w\|_2^2=-\gamma\|w\|_2^2$.
+Dividing by $\|w\|_2^2$ gives
+$\overline{\gamma}=-\gamma$. Equivalently,
+the real part of $\gamma$ is zero. Thus
+\[
+\boxed{\sigma(C)\subseteq i\R.}
+\]
+The eigenvalue zero is allowed in either spectrum.
+For a general complex skew-Hermitian matrix, the
+purely imaginary eigenvalues need not occur in
+opposite pairs; that additional property holds
+for a real skew-symmetric matrix.
+
+\textbf{Part (b): Prove unitary diagonalizability after shifting.}
+
+Since $B^*=B$,
+\[
+B^*B=B^2=BB^*,
+\]
+and since $C^*=-C$,
+\[
+C^*C=-C^2=CC^*.
+\]
+Hence both matrices are normal. By the spectral
+theorem there exist unitary matrices $U,V$ such that
+\[
+B=U\operatorname{diag}(\lambda_1,\ldots,\lambda_n)U^*,
+\qquad
+C=V\operatorname{diag}(i\mu_1,\ldots,i\mu_n)V^*,
+\]
+where $\lambda_j,\mu_j\in\R$.
+
+Because $UIU^*=I$, for any complex scalar $\alpha$
+we have
+\begin{align*}
+B\pm\alpha I
+&=U\bigl(\operatorname{diag}(\lambda_1,\ldots,\lambda_n)
+\pm\alpha I\bigr)U^*\\
+&=U\operatorname{diag}(\lambda_1\pm\alpha,\ldots,
+\lambda_n\pm\alpha)U^*.
+\end{align*}
+Similarly,
+\[
+C\pm\alpha I=
+V\operatorname{diag}(i\mu_1\pm\alpha,\ldots,
+i\mu_n\pm\alpha)V^*.
+\]
+These are unitary diagonalizations of all four
+shifted matrices.
+
+An arbitrary complex shift can destroy the Hermitian
+property of $B$ or the skew-Hermitian property of $C$,
+but it does not destroy normality. To see this in
+general, let $M$ be normal. Then
+\begin{align*}
+(M+\alpha I)^*(M+\alpha I)
+&=M^*M+\alpha M^*+\overline\alpha M+|\alpha|^2I,\\
+(M+\alpha I)(M+\alpha I)^*
+&=MM^*+\overline\alpha M+\alpha M^*+|\alpha|^2I.
+\end{align*}
+The two expressions agree because $M^*M=MM^*$.
+This confirms the same result without explicitly
+diagonalizing the matrices.
+
+\[
+\boxed{B\pm\alpha I\text{ and }C\pm\alpha I
+\text{ are all normal and unitarily diagonalizable.}}
+\]
+
+\textbf{Preliminary discussion for parts (c)--(e):
+Why introduce two stages?}
+
+Since $A=B+C$, we can split the linear system in
+two different ways:
+\begin{align*}
+(B+\alpha I)x&=b-(C-\alpha I)x,\\
+(C+\alpha I)x&=b-(B-\alpha I)x.
+\end{align*}
+Each equation is algebraically equivalent to $Ax=b$.
+The idea is to use the current approximation on the
+right-hand side of the first equation, solve for the
+intermediate approximation $x_{k+1/2}$, and then use
+that approximation on the right-hand side of the
+second equation to obtain $x_{k+1}$.
+
+This type of iteration is known as a
+Hermitian and skew-Hermitian splitting (HSS) method.
+One complete iteration requires solving two linear
+systems, one with coefficient matrix $B+\alpha I$
+and the other with $C+\alpha I$. The inverse
+notation describes the solutions mathematically;
+an implementation should solve the systems rather
+than explicitly compute their inverses.
+
+\textbf{Part (c): Analyze the case $\alpha=0$.}
+
+Under the assumptions of the problem, setting
+$\alpha=0$ requires both $B$ and $C$ to be nonsingular.
+The updates reduce to
+\[
+x_{k+1/2}=B^{-1}(b-Cx_k),
+\qquad
+x_{k+1}=C^{-1}(b-Bx_{k+1/2}).
+\]
+Substitution of the intermediate update into the
+second gives
+\begin{align*}
+x_{k+1}
+&=C^{-1}\bigl[b-BB^{-1}(b-Cx_k)\bigr]\\
+&=C^{-1}\bigl[b-(b-Cx_k)\bigr]\\
+&=C^{-1}Cx_k=x_k.
+\end{align*}
+Consequently every integer iterate is exactly the
+initial guess:
+\[
+x_k=x_0\qquad(k\geq0).
+\]
+The intermediate iterates are also constant:
+\[
+x_{k+1/2}=B^{-1}(b-Cx_0)\qquad(k\geq0).
+\]
+Therefore the two sequences converge, with
+\[
+\boxed{
+\overline x=x_0,\qquad
+\widehat x=B^{-1}(b-Cx_0).
+}
+\]
+
+This is convergence in the sense of existence of
+limits, but it need not be convergence to a solution
+of the original system. In fact,
+\begin{align*}
+\widehat x-\overline x
+&=B^{-1}(b-Cx_0)-x_0\\
+&=B^{-1}(b-Ax_0).
+\end{align*}
+Since $B$ is invertible, the two limits agree if and
+only if $b-Ax_0=0$. Thus they agree exactly when the
+initial guess already solves the system.
+
+Also, $A\widehat x=b$ would imply
+\[
+C\widehat x=b-B\widehat x=Cx_0.
+\]
+Since $C$ is nonsingular, this implies
+$\widehat x=x_0$. Therefore, if $x_0$ is not a
+solution, neither limit solves the original equation.
+
+\textbf{A concrete example over $\C$.}
+
+Take the one-dimensional system
+\[
+A=2+i,\qquad b=1,\qquad x_0=0.
+\]
+Its Hermitian and skew-Hermitian parts are
+\[
+B=2,\qquad C=i,
+\]
+both nonsingular. With $\alpha=0$,
+\[
+x_{1/2}=\frac12,\qquad
+x_1=\frac1i\left(1-2\cdot\frac12\right)=0.
+\]
+The integer sequence remains zero, while every
+half-integer iterate equals $1/2$. However, the
+true solution is
+\[
+x_*=\frac1{2+i}=\frac{2-i}{5}.
+\]
+Neither sequence finds this solution.
+
+This illustrates why an algorithm must be judged not
+just by whether its iterates stop changing, but also
+by whether the residual $b-Ax_k$ becomes small.
+
+\textbf{Part (d): Derive the full iteration matrix.}
+
+Let $x_*=A^{-1}b$ be the exact solution, which exists
+because we now assume $A$ to be nonsingular.
+From $Ax_*=b$, we have
+\[
+(B+\alpha I)x_*=b-(C-\alpha I)x_*,
+\qquad
+(C+\alpha I)x_*=b-(B-\alpha I)x_*.
+\]
+Thus $x_*$ is unchanged by either stage.
+
+Define the error vectors
+\[
+e_k=x_k-x_*,
+\qquad e_{k+1/2}=x_{k+1/2}-x_*.
+\]
+Subtracting the equation for $x_*$ from the first
+stage gives
+\begin{align*}
+(B+\alpha I)e_{k+1/2}
+&=-(C-\alpha I)e_k,\\
+e_{k+1/2}
+&=-(B+\alpha I)^{-1}(C-\alpha I)e_k.
+\end{align*}
+Likewise, for the second stage,
+\begin{align*}
+(C+\alpha I)e_{k+1}
+&=-(B-\alpha I)e_{k+1/2},\\
+e_{k+1}
+&=-(C+\alpha I)^{-1}(B-\alpha I)e_{k+1/2}.
+\end{align*}
+There is a minus sign in each separate error update.
+They cancel when the two stages are combined:
+\[
+e_{k+1}=T_\alpha e_k,
+\]
+where
+\[
+\boxed{
+T_\alpha=(C+\alpha I)^{-1}(B-\alpha I)
+(B+\alpha I)^{-1}(C-\alpha I).
+}
+\]
+The order of the factors matters, since $B$ and $C$
+need not commute.
+
+Repeated substitution gives
+\[
+e_k=T_\alpha^k e_0.
+\]
+
+\textbf{Step 1: Recall why the spectral radius determines
+convergence.}
+
+For any square matrix $T$, its spectral radius is
+\[
+\rho(T)=\max\{|\lambda|:\lambda\in\sigma(T)\}.
+\]
+A standard theorem of stationary iterations states
+that $T^k\to0$ if and only if $\rho(T)<1$.
+
+Here is one explanation. If $\rho(T)<1$, then in
+complex Jordan form, all Jordan blocks correspond
+to eigenvalues $\lambda$ of modulus strictly less
+than one. Powers of a Jordan block have entries
+consisting of binomial coefficients multiplied by
+powers of $\lambda$. For a fixed block size, the
+binomial coefficients grow only polynomially with
+$k$, while $|\lambda|^k$ decreases exponentially.
+Consequently every entry tends to zero. A Jordan
+block with eigenvalue zero is nilpotent, so its
+powers eventually vanish. Since similarity
+preserves convergence to the zero matrix,
+$T^k\to0$.
+
+Conversely, if $T$ has an eigenvalue $\lambda$ with
+$|\lambda|\geq1$, choose a corresponding nonzero
+eigenvector $v$. Then
+\[
+T^kv=\lambda^kv,
+\qquad\|T^kv\|_2=|\lambda|^k\|v\|_2.
+\]
+This does not tend to zero, so convergence cannot
+hold for every initial error.
+
+\textbf{Step 2: Apply the theorem.}
+
+Since the initial guess $x_0$ can be arbitrary,
+the initial error $e_0=x_0-x_*$ is arbitrary as well.
+Therefore
+\begin{align*}
+\|x_k-x_*\|_2\to0\text{ for every }x_0
+&\iff T_\alpha^ke_0\to0\text{ for every }e_0\\
+&\iff\rho(T_\alpha)<1.
+\end{align*}
+Hence
+\[
+\boxed{
+x_k\longrightarrow A^{-1}b\text{ for every }x_0
+\iff\rho(T_\alpha)<1.
+}
+\]
+If this condition holds, the intermediate iterates
+also converge to $x_*$, because
+\[
+e_{k+1/2}=-(B+\alpha I)^{-1}(C-\alpha I)e_k
+\longrightarrow0
+\]
+as a fixed matrix times a vector tending to zero.
+
+Notice that when $\alpha=0$ and the two factors are
+nonsingular, $T_0=C^{-1}BB^{-1}C=I$. Thus
+$\rho(T_0)=1$, agreeing with our finding in part (c).
+
+\textbf{Part (e): The Hermitian positive definite case.}
+
+If $A$ is Hermitian, then $A^*=A$, so
+\[
+B=\frac{A+A^*}{2}=A,
+\qquad
+C=\frac{A-A^*}{2}=0.
+\]
+Moreover, since $A$ is positive definite,
+its eigenvalues $\lambda_1,\ldots,\lambda_n$ are
+strictly positive.
+
+For a real $\alpha>0$, both shifted matrices are
+nonsingular: $B+\alpha I=A+\alpha I$ has positive
+eigenvalues $\lambda_j+\alpha$, and
+$C+\alpha I=\alpha I$ has eigenvalues $\alpha$.
+
+The iteration matrix simplifies to
+\begin{align*}
+T_\alpha
+&=(\alpha I)^{-1}(A-\alpha I)
+(A+\alpha I)^{-1}(-\alpha I)\\
+&=-(A-\alpha I)(A+\alpha I)^{-1}\\
+&=(\alpha I-A)(A+\alpha I)^{-1}.
+\end{align*}
+Let $Au_j=\lambda_j u_j$. Then
+$(A+\alpha I)^{-1}u_j=(\lambda_j+\alpha)^{-1}u_j$,
+and therefore
+\[
+T_\alpha u_j=\frac{\alpha-\lambda_j}
+{\alpha+\lambda_j}u_j.
+\]
+The eigenvalues of $T_\alpha$ are
+\[
+\theta_j=\frac{\alpha-\lambda_j}{\alpha+\lambda_j}.
+\]
+Since $\alpha>0$ and $\lambda_j>0$,
+\[
+|\alpha-\lambda_j|<\alpha+\lambda_j.
+\]
+Consequently $|\theta_j|<1$ for every $j$, so
+\[
+\boxed{
+\rho(T_\alpha)=\max_j
+\left|\frac{\alpha-\lambda_j}{\alpha+\lambda_j}\right|<1.
+}
+\]
+By part (d), the iteration converges for every
+initial guess and every positive real $\alpha$.
+
+\textbf{Further observation 1: Find the best parameter.}
+
+The examination proves convergence for every positive
+parameter, but a student may naturally ask: Which
+parameter gives the fastest convergence?
+
+Let
+\[
+m=\lambda_{\min}(A)>0,
+\qquad M=\lambda_{\max}(A).
+\]
+For a fixed $\alpha>0$, the function
+$(\alpha-\lambda)/(\alpha+\lambda)$ is strictly
+decreasing in $\lambda>0$, since its derivative is
+$-2\alpha/(\alpha+\lambda)^2$. Hence the maximum
+absolute value over the spectrum is attained at
+one of its two endpoints:
+\[
+q(\alpha)=\rho(T_\alpha)
+=\max\left\{
+\left|\frac{\alpha-m}{\alpha+m}\right|,
+\left|\frac{\alpha-M}{\alpha+M}\right|
+\right\}.
+\]
+
+When $\alpha<m$, both endpoint expressions before
+taking absolute values are negative; increasing
+$\alpha$ toward $m$ decreases the maximum.
+When $\alpha>M$, both are positive; decreasing
+$\alpha$ toward $M$ decreases the maximum.
+Thus a minimizing parameter lies in $[m,M]$.
+
+On that interval,
+\[
+q(\alpha)=\max\left\{
+\frac{\alpha-m}{\alpha+m},
+\frac{M-\alpha}{M+\alpha}
+\right\}.
+\]
+The first function is increasing in $\alpha$, while
+the second is decreasing. Therefore the maximum
+is minimized when the two quantities are equal:
+\[
+\frac{\alpha-m}{\alpha+m}=
+\frac{M-\alpha}{M+\alpha}.
+\]
+Cross-multiplication and expansion give
+\begin{align*}
+(\alpha-m)(M+\alpha)&=(M-\alpha)(\alpha+m),\\
+\alpha M+\alpha^2-mM-m\alpha
+&=M\alpha+Mm-\alpha^2-\alpha m,\\
+2\alpha^2&=2mM.
+\end{align*}
+Since the parameter is positive,
+\[
+\boxed{\alpha_{\mathrm{opt}}=\sqrt{mM}.}
+\]
+Substitution gives
+\[
+\boxed{q(\alpha_{\mathrm{opt}})
+=\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}
+=\frac{\sqrt{\kappa_2(A)}-1}{\sqrt{\kappa_2(A)}+1}.}
+\]
+When $m=M$, the optimal choice is $\alpha=m$ and
+the iteration matrix is zero; the integer iterate
+is exact after one full iteration.
+
+For a Hermitian positive definite matrix,
+$T_\alpha$ is Hermitian as well, so
+$\|T_\alpha\|_2=\rho(T_\alpha)$ and this optimal factor
+is the exact worst-case Euclidean contraction per
+full iteration.
+
+\textbf{Further observation 2: The more general HSS theorem.}
+
+The convergence assertion in part (e) can be extended
+to nonsymmetric complex matrices whose Hermitian
+part $B$ is positive definite. This is a useful
+theoretical result, so let us derive it.
+
+Suppose $B$ is Hermitian positive definite and $C$
+is skew-Hermitian. Take a real parameter $\alpha>0$.
+Then $B+\alpha I$ is nonsingular because its
+eigenvalues are positive. Also, $C+\alpha I$ has
+eigenvalues $\alpha+i\mu_j$ and is nonsingular.
+
+Moreover, $A=B+C$ is nonsingular: if $Az=0$ for a
+nonzero vector $z$, then
+\[
+0=\operatorname{Re}(z^*Az)=z^*Bz>0,
+\]
+a contradiction. Thus the hypotheses of part (d)
+are satisfied.
+
+Define
+\[
+S_B=(B-\alpha I)(B+\alpha I)^{-1},
+\qquad
+S_C=(C-\alpha I)(C+\alpha I)^{-1}.
+\]
+Our iteration matrix satisfies
+\[
+(C+\alpha I)T_\alpha(C+\alpha I)^{-1}=S_BS_C.
+\]
+Therefore $T_\alpha$ is similar to $S_BS_C$ and
+their spectral radii are equal.
+Now $S_B$ is unitarily diagonalizable with eigenvalues
+$(\lambda_j-\alpha)/(\lambda_j+\alpha)$, where
+$\lambda_j>0$ are the eigenvalues of $B$.
+Thus
+\[
+\|S_B\|_2=\max_j
+\left|\frac{\lambda_j-\alpha}{\lambda_j+\alpha}\right|<1.
+\]
+The matrix $S_C$ is also unitarily diagonalizable, with
+eigenvalues
+\[
+\frac{i\mu_j-\alpha}{i\mu_j+\alpha}.
+\]
+Each has modulus one, since
+$|i\mu_j-\alpha|^2=|i\mu_j+\alpha|^2=\mu_j^2+\alpha^2$.
+Consequently $S_C$ is unitary and $\|S_C\|_2=1$.
+
+Using the submultiplicativity of the spectral norm,
+\begin{align*}
+\rho(T_\alpha)
+&=\rho(S_BS_C)\leq\|S_BS_C\|_2\\
+&\leq\|S_B\|_2\|S_C\|_2
+=\|S_B\|_2<1.
+\end{align*}
+Hence the HSS algorithm converges for every real
+$\alpha>0$ whenever the Hermitian part $B$ is positive
+definite, even if $A$ itself is not Hermitian.
+
+Writing $m=\lambda_{\min}(B)$ and
+$M=\lambda_{\max}(B)$, the preceding calculation
+provides a bound
+\[
+\rho(T_\alpha)\leq\max_{\lambda\in\sigma(B)}
+\left|\frac{\lambda-\alpha}{\lambda+\alpha}\right|.
+\]
+The choice $\sqrt{mM}$ minimizes this upper bound by
+the same endpoint calculation as before. In the
+nonsymmetric case it need not minimize the actual
+spectral radius of $T_\alpha$, since the inequality
+can be strict. Also, $T_\alpha$ need not be normal,
+so a spectral radius bound alone is not necessarily
+an immediate one-step contraction in the original
+Euclidean norm.
+
+\textbf{MATLAB experiment.}
+
+The following example uses a nonsymmetric matrix
+with positive definite Hermitian part:
+\[
+A=\begin{pmatrix}2&3\\-3&5\end{pmatrix},
+\qquad B=\begin{pmatrix}2&0\\0&5\end{pmatrix},
+\qquad C=\begin{pmatrix}0&3\\-3&0\end{pmatrix}.
+\]
+The Hermitian-part bound is optimized at $\alpha=\sqrt{10}$.
+
+\begin{verbatim}
+A = [2 3; -3 5];
+B = (A+A')/2;
+C = (A-A')/2;
+b = [1;2];
+I = eye(2);
+lam = eig(B);
+alpha = sqrt(min(lam)*max(lam));
+T = (C+alpha*I)\((B-alpha*I)* ...
+    ((B+alpha*I)\(C-alpha*I)));
+rho = max(abs(eig(T)));
+bound = max(abs((lam-alpha)./(lam+alpha)));
+fprintf('rho = %.6f, bound = %.6f\n',rho,bound);
+x = zeros(2,1);
+for k = 1:30
+    xh = (B+alpha*I)\(b-(C-alpha*I)*x);
+    x = (C+alpha*I)\(b-(B-alpha*I)*xh);
+end
+disp(x)
+norm(b-A*x)
+norm(x-(A\b))
+\end{verbatim}
+For a complex matrix, MATLAB's apostrophe operator
+\verb|A'| computes the conjugate transpose, which is
+what this decomposition requires. The operator
+\verb|A.'| computes the ordinary transpose and
+should not be used in its place.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric positive definite,
+let $b\in\R^n$, and write $x_*=A^{-1}b$.
+
+\begin{enumerate}
+\item[(a)] The standard conjugate gradient estimate
+in the $A$-norm is
+\[
+\|x_m-x_*\|_A
+\leq 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m
+\|x_0-x_*\|_A,
+\]
+where
+\[
+\kappa=\frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}.
+\]
+Prove the corresponding Euclidean norm estimate
+\[
+\|x_m-x_*\|_2
+\leq 2\sqrt\kappa
+\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m
+\|x_0-x_*\|_2.
+\]
+\end{enumerate}
+
+Now start the Arnoldi process with the nonzero residual
+$r_0=b-Ax_0$. Suppose it has generated $2m$ orthonormal
+vectors without breakdown before that point, for $m\geq1$.
+Write
+\[
+V_{2m}=\begin{pmatrix}v_1&v_2&\cdots&v_{2m}\end{pmatrix},
+\qquad H_{2m}=V_{2m}^TAV_{2m}.
+\]
+Retain only the odd-numbered basis vectors:
+\[
+\widehat V_m=\begin{pmatrix}v_1&v_3&\cdots&v_{2m-1}\end{pmatrix},
+\qquad
+\widehat H_m=\widehat V_m^TA\widehat V_m.
+\]
+
+\begin{enumerate}
+\item[(b)] Prove that $\widehat H_m$ is a nonsingular
+diagonal matrix.
+
+\item[(c)] Let $\mathcal K=\mathcal L=\operatorname{Col}(\widehat V_m)$.
+Use the orthogonal projection method to find
+$\widehat x_m\in x_0+\mathcal K$ satisfying
+\[
+b-A\widehat x_m\perp\mathcal L.
+\]
+Show that
+\[
+\widehat x_m=x_0+\frac{r_0^Tr_0}{r_0^TAr_0}r_0.
+\]
+Thus the projected approximation agrees with one
+steepest descent step, independently of the number
+of retained odd-numbered basis vectors.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Convert the energy-norm estimate into
+a Euclidean-norm estimate.}
+
+Before using the estimate, let us review the
+meaning of the energy norm. For an SPD matrix $A$,
+we define
+\[
+\langle u,v\rangle_A=u^TAv,
+\qquad \|u\|_A=\sqrt{u^TAu}.
+\]
+In particular, the Euclidean norm corresponds to the
+special case $A=I$. The two norms do not generally
+have the same value, but they are related through
+the smallest and largest eigenvalues of $A$.
+
+Let
+\[
+\ell=\lambda_{\min}(A)>0,
+\qquad L=\lambda_{\max}(A)\geq\ell.
+\]
+By the spectral theorem for symmetric matrices,
+$A$ has an orthonormal eigenbasis $u_1,\ldots,u_n$,
+with eigenvalues $\lambda_1,\ldots,\lambda_n>0$.
+Every $x\in\R^n$ can be written as
+\[
+x=\sum_{j=1}^n c_j u_j.
+\]
+As the eigenvectors are orthonormal,
+\[
+\|x\|_2^2=\sum_{j=1}^n c_j^2.
+\]
+On the other hand,
+\begin{align*}
+\|x\|_A^2
+&=\left(\sum_{i=1}^n c_i u_i\right)^T
+ A\left(\sum_{j=1}^n c_j u_j\right)\\
+&=\sum_{i=1}^n\sum_{j=1}^n c_i c_j\lambda_j u_i^Tu_j
+=\sum_{j=1}^n\lambda_j c_j^2.
+\end{align*}
+All the $\lambda_j$ belong to $[\ell,L]$, so
+\[
+\ell\sum_{j=1}^n c_j^2\leq
+\sum_{j=1}^n\lambda_j c_j^2\leq
+L\sum_{j=1}^n c_j^2.
+\]
+Taking square roots,
+\[
+\boxed{
+\sqrt\ell\,\|x\|_2\leq\|x\|_A\leq\sqrt L\,\|x\|_2.
+}
+\]
+This is the norm equivalence inequality we will use.
+
+Let $e_m=x_m-x_*$ and
+\[
+q=\frac{\sqrt\kappa-1}{\sqrt\kappa+1},
+\qquad \kappa=\frac L\ell.
+\]
+The given CG convergence estimate is
+\[
+\|e_m\|_A\leq2q^m\|e_0\|_A.
+\]
+The left-hand side of the norm equivalence inequality
+allows us to bound $\|e_m\|_2$, while the right-hand
+side allows us to bound $\|e_0\|_A$. Combining them,
+\begin{align*}
+\|e_m\|_2
+&\leq\frac1{\sqrt\ell}\|e_m\|_A\\
+&\leq\frac2{\sqrt\ell}q^m\|e_0\|_A\\
+&\leq\frac{2\sqrt L}{\sqrt\ell}q^m\|e_0\|_2\\
+&=2\sqrt\kappa\,q^m\|e_0\|_2.
+\end{align*}
+Therefore
+\[
+\boxed{
+\|x_m-x_*\|_2
+\leq2\sqrt\kappa
+\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m
+\|x_0-x_*\|_2.
+}
+\]
+When $\kappa=1$, $A$ is a positive multiple of
+the identity, so CG terminates in one step and the
+zero contraction factor is consistent with the
+estimate for $m\geq1$.
+
+\textbf{Interpretation.}
+CG minimizes the energy norm of the error over
+successive Krylov affine spaces. It does not
+necessarily minimize the Euclidean error.
+The extra factor $\sqrt\kappa$ in the Euclidean estimate
+arises because we converted from one norm to another
+at both ends of the inequality. For an ill-conditioned
+matrix, this conversion can make the estimate less
+sharp.
+
+\textbf{An illustrative numerical bound.}
+
+Suppose $\kappa=100$. Then $q=9/11$ and
+\[
+\frac{\|e_m\|_2}{\|e_0\|_2}
+\leq20\left(\frac9{11}\right)^m.
+\]
+For a nonzero initial error, a sufficient condition
+for reduction by $10^{-6}$ is
+\[
+m\geq\frac{\log(10^{-6}/20)}{\log(9/11)}.
+\]
+The right-hand side is approximately $83.78$,
+so $84$ iterations suffice according to this bound.
+The actual number may be much smaller. In exact
+arithmetic, CG terminates in no more than the
+number of distinct eigenvalues, which is at most $n$.
+
+\textbf{Part (b): Understand the structure of the Arnoldi matrix.}
+
+Let us first recall what the Arnoldi process does.
+Given the nonzero starting vector $r_0$, we set
+\[
+v_1=\frac{r_0}{\|r_0\|_2}.
+\]
+At each step, the process computes $Av_j$ and
+orthogonalizes it against all previous basis vectors.
+If the resulting vector is nonzero, it is normalized
+to obtain the next vector.
+
+In exact arithmetic,
+\[
+Av_j=\sum_{i=1}^{j+1}h_{ij}v_i.
+\]
+Consequently,
+\[
+h_{ij}=v_i^TAv_j=0
+\qquad\text{if }i>j+1,
+\]
+whenever the involved basis vectors have been generated.
+This means the matrix $H_{2m}=V_{2m}^TAV_{2m}$ is
+upper Hessenberg: all entries strictly below the
+first subdiagonal are zero.
+
+For example, when $2m=4$ the Hessenberg structure
+has the form
+\[
+H_4=\begin{pmatrix}
+h_{11}&h_{12}&h_{13}&h_{14}\\
+h_{21}&h_{22}&h_{23}&h_{24}\\
+0&h_{32}&h_{33}&h_{34}\\
+0&0&h_{43}&h_{44}
+\end{pmatrix}.
+\]
+The more common Arnoldi relation also involves
+an additional basis vector and an additional
+subdiagonal entry. Here the square projected
+matrix is $H_{2m}=V_{2m}^TAV_{2m}$; its structure
+is all that we need.
+
+\textbf{Step 1: Use the symmetry of $A$.}
+
+Because $A^T=A$,
+\[
+H_{2m}^T=(V_{2m}^TAV_{2m})^T
+=V_{2m}^TA^TV_{2m}=H_{2m}.
+\]
+Thus the upper Hessenberg matrix is symmetric.
+This forces all entries strictly above its first
+superdiagonal to be zero as well:
+if $j>i+1$, then $h_{ij}=h_{ji}=0$.
+Therefore
+\[
+\boxed{h_{ij}=0\quad\text{whenever }|i-j|>1.}
+\]
+In other words, $H_{2m}$ is symmetric tridiagonal.
+In the symmetric case the Arnoldi process reduces,
+in exact arithmetic, to the Lanczos process,
+since only neighboring basis vectors can have
+nonzero coupling under multiplication by $A$.
+
+For $2m=4$, the actual structure is
+\[
+H_4=\begin{pmatrix}
+d_1&\beta_1&0&0\\
+\beta_1&d_2&\beta_2&0\\
+0&\beta_2&d_3&\beta_3\\
+0&0&\beta_3&d_4
+\end{pmatrix}.
+\]
+
+\textbf{Step 2: Retain only the odd-numbered columns.}
+
+The matrix
+\[
+\widehat V_m=(v_1\;v_3\;\cdots\;v_{2m-1})
+\]
+consists of a subset of the columns of $V_{2m}$,
+so
+\[
+\widehat V_m^T\widehat V_m=I_m.
+\]
+Its projected matrix $\widehat H_m$ is the principal
+submatrix of $H_{2m}$ formed by retaining rows and
+columns $1,3,\ldots,2m-1$.
+
+For any pair $i,j\in\{1,\ldots,m\}$,
+\[
+(\widehat H_m)_{ij}=v_{2i-1}^TAv_{2j-1}
+=h_{2i-1,2j-1}.
+\]
+If $i\ne j$, then
+\[
+|(2i-1)-(2j-1)|=2|i-j|\geq2.
+\]
+Since $H_{2m}$ is tridiagonal, this entry must be zero.
+All off-diagonal entries of $\widehat H_m$ therefore
+vanish:
+\[
+\widehat H_m=
+\operatorname{diag}(v_1^TAv_1,v_3^TAv_3,\ldots,
+v_{2m-1}^TAv_{2m-1}).
+\]
+
+\textbf{Step 3: Establish nonsingularity.}
+
+Every basis vector is nonzero, and $A$ is positive
+definite. Hence
+\[
+v_{2i-1}^TAv_{2i-1}>0
+\qquad(i=1,\ldots,m).
+\]
+Thus every diagonal entry is positive.
+We conclude that
+\[
+\boxed{\widehat H_m\text{ is diagonal and SPD,
+hence nonsingular}.}
+\]
+
+One useful interpretation is that the retained
+Arnoldi vectors are not only mutually orthogonal
+in the ordinary Euclidean inner product, but are
+also mutually $A$-orthogonal:
+\[
+v_{2i-1}^TAv_{2j-1}=0\qquad(i\ne j).
+\]
+They are conjugate directions with respect to $A$.
+However, this alone does not guarantee that they
+are good directions for reducing the current residual,
+as we shall now see.
+
+\textbf{Part (c): Compute the projected approximation.}
+
+Recall that a Galerkin projection method for $Ax=b$
+imposes the conditions
+\[
+\widehat x_m\in x_0+\mathcal K,
+\qquad b-A\widehat x_m\perp\mathcal K,
+\]
+where the search and constraint spaces coincide.
+
+Here $\mathcal K=\operatorname{Col}(\widehat V_m)$.
+Therefore, for some $y\in\R^m$,
+\[
+\widehat x_m=x_0+\widehat V_m y.
+\]
+The residual of this approximation is
+\begin{align*}
+b-A\widehat x_m
+&=b-Ax_0-A\widehat V_m y\\
+&=r_0-A\widehat V_m y.
+\end{align*}
+Requiring orthogonality to every column of
+$\widehat V_m$ gives
+\[
+0=\widehat V_m^T(r_0-A\widehat V_m y).
+\]
+Equivalently,
+\[
+\boxed{\widehat H_m y=\widehat V_m^Tr_0.}
+\]
+
+\textbf{Step 1: Evaluate the projected right-hand side.}
+
+By construction $v_1=r_0/\|r_0\|_2$, and every
+other Arnoldi vector is orthogonal to $v_1$.
+Since $r_0=\|r_0\|_2v_1$, we have
+\[
+v_1^Tr_0=\|r_0\|_2,
+\qquad v_j^Tr_0=0\quad(j\geq2).
+\]
+Consequently,
+\[
+\widehat V_m^Tr_0
+=\|r_0\|_2\begin{pmatrix}1\\0\\\vdots\\0\end{pmatrix}
+=\|r_0\|_2e_1,
+\]
+where $e_1$ is the first standard basis vector of
+$\R^m$.
+
+\textbf{Step 2: Solve the diagonal projected equations.}
+
+From part (b), the projected system has the form
+\[
+\begin{pmatrix}
+v_1^TAv_1&0&\cdots&0\\
+0&v_3^TAv_3&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+0&0&\cdots&v_{2m-1}^TAv_{2m-1}
+\end{pmatrix}
+\begin{pmatrix}y_1\\y_2\\\vdots\\y_m\end{pmatrix}
+=\begin{pmatrix}\|r_0\|_2\\0\\\vdots\\0\end{pmatrix}.
+\]
+All the diagonal entries are positive, so
+\[
+y_1=\frac{\|r_0\|_2}{v_1^TAv_1},
+\qquad y_2=\cdots=y_m=0.
+\]
+Using $v_1=r_0/\|r_0\|_2$,
+\[
+v_1^TAv_1=\frac{r_0^TAr_0}{\|r_0\|_2^2}.
+\]
+This yields
+\[
+y_1=\frac{\|r_0\|_2^3}{r_0^TAr_0}.
+\]
+
+\textbf{Step 3: Recover the original approximation.}
+
+As every component of $y$ except the first is zero,
+\begin{align*}
+\widehat x_m
+&=x_0+\widehat V_my\\
+&=x_0+y_1v_1\\
+&=x_0+\frac{\|r_0\|_2^3}{r_0^TAr_0}
+\frac{r_0}{\|r_0\|_2}\\
+&=x_0+\frac{\|r_0\|_2^2}{r_0^TAr_0}r_0.
+\end{align*}
+Thus
+\[
+\boxed{\widehat x_m=x_0+
+\frac{r_0^Tr_0}{r_0^TAr_0}r_0.}
+\]
+This is exactly the result of one step of steepest
+descent from the initial approximation $x_0$.
+
+\textbf{Why does adding more odd-numbered directions fail?}
+
+Normally the CG approximation improves because
+it uses the entire Krylov space
+\[
+\mathcal K_k(A,r_0)=\operatorname{span}\{v_1,v_2,\ldots,v_k\}.
+\]
+In this problem we have retained only the odd
+vectors. The projected matrix is diagonal, and only
+the first component of the projected right-hand side
+is nonzero. The remaining directions are completely
+decoupled from it, so their correction coefficients
+are zero.
+
+We can also see this directly from the residual.
+For the first steepest descent approximation
+$x_{\mathrm{SD}}=x_0+\eta r_0$, where
+$\eta=r_0^Tr_0/(r_0^TAr_0)$,
+\[
+r_{\mathrm{SD}}=r_0-\eta Ar_0.
+\]
+Since $r_0=\|r_0\|_2v_1$, the first Arnoldi
+relation gives
+\[
+Ar_0=\|r_0\|_2(h_{11}v_1+h_{21}v_2).
+\]
+By the choice of steepest descent step,
+$\eta h_{11}=1$. It follows that
+\[
+r_{\mathrm{SD}}
+=-\eta\|r_0\|_2h_{21}v_2.
+\]
+Thus the residual is parallel to the very next
+Arnoldi vector $v_2$, which we discarded.
+It is orthogonal to every retained odd vector,
+so the Galerkin condition already holds and
+no further change is required.
+
+In particular, enlarging the search space by these
+odd directions does not improve the energy error.
+This does not contradict CG convergence, and it does
+not say that restarting steepest descent with the
+new residual would fail: both procedures use different
+search spaces from the fixed odd-column selection
+considered here.
+
+\textbf{A concrete example.}
+
+Take the SPD tridiagonal matrix
+\[
+A=\begin{pmatrix}
+2&-1&0&0&0\\
+-1&2&-1&0&0\\
+0&-1&2&-1&0\\
+0&0&-1&2&-1\\
+0&0&0&-1&2
+\end{pmatrix},
+\qquad b=e_1,\qquad x_0=0.
+\]
+It is SPD because for $z=(z_1,\ldots,z_5)^T$,
+\[
+z^TAz=z_1^2+\sum_{j=1}^4(z_j-z_{j+1})^2+z_5^2>0
+\quad(z\ne0).
+\]
+The first four Arnoldi basis vectors, with the usual
+positive normalization convention, are
+\[
+v_1=e_1,\qquad v_2=-e_2,\qquad
+v_3=e_3,\qquad v_4=-e_4.
+\]
+For example, $Av_1=2e_1-e_2$, and subtracting its
+component along $v_1$ gives $-e_2$, hence $v_2=-e_2$.
+The same calculation gives the later signed standard
+basis vectors.
+
+Choose $m=2$, so
+\[
+\widehat V_2=(e_1\;e_3),\qquad
+\widehat H_2=\begin{pmatrix}2&0\\0&2\end{pmatrix}.
+\]
+The projected equations give
+\[
+\begin{pmatrix}2&0\\0&2\end{pmatrix}y
+=\begin{pmatrix}1\\0\end{pmatrix},
+\qquad y=\begin{pmatrix}1/2\\0\end{pmatrix}.
+\]
+The resulting approximation is therefore
+\[
+\widehat x_2=\frac12e_1,
+\]
+with residual
+\[
+b-A\widehat x_2=e_1-\frac12(2e_1-e_2)=\frac12e_2.
+\]
+The residual is nonzero but already orthogonal to
+the retained space $\operatorname{span}\{e_1,e_3\}$.
+The Galerkin condition is satisfied, although the
+exact solution has not yet been found.
+
+\textbf{MATLAB experiment.}
+
+The following program constructs an Arnoldi basis
+and compares the projected approximation from all
+four columns with that constructed using only the
+first and third columns.
+\begin{verbatim}
+n = 5;
+A = 2*eye(n)-diag(ones(n-1,1),1) ...
+            -diag(ones(n-1,1),-1);
+b = zeros(n,1); b(1) = 1;
+x0 = zeros(n,1);
+r0 = b-A*x0;
+m = 2;
+V = zeros(n,2*m+1);
+V(:,1) = r0/norm(r0);
+for j = 1:2*m
+    w = A*V(:,j);
+    for i = 1:j
+        hij = V(:,i)'*w;
+        w = w-hij*V(:,i);
+    end
+    beta = norm(w);
+    if beta < 1e-12
+        error('Arnoldi breakdown');
+    end
+    V(:,j+1) = w/beta;
+end
+Vm = V(:,1:2*m);
+Vhat = Vm(:,1:2:2*m);
+Hhat = Vhat'*A*Vhat;
+xhat = x0+Vhat*(Hhat\(Vhat'*r0));
+xSD = x0+((r0'*r0)/(r0'*A*r0))*r0;
+xfull = x0+Vm*((Vm'*A*Vm)\(Vm'*r0));
+disp(Hhat)
+norm(xhat-xSD)
+norm(b-A*xhat)
+norm(b-A*xfull)
+\end{verbatim}
+The odd-column approximation agrees with steepest
+descent, while the full Krylov projection is free
+to use the discarded directions and can improve
+the solution. This example illustrates the importance
+of choosing an appropriate search subspace rather
+than relying on its dimension alone.
+\end{solution}
