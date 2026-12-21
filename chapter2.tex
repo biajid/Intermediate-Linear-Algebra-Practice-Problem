@@ -651,47 +651,101 @@ p(x)=\sum_{i=1}^n p(x_i) f_i(x)+\sum_{i=1}^n p'(x_i)g_i(x).
 \]
 This is the Hermite interpolation formula in its cardinal basis.
 
-\medskip\noindent\textbf{(3) Cubic basis functions for two nodes.} Put $h=x_2-x_1>0$ and $t=(x-x_1)/h$, so that $x=x_1$ corresponds to $t=0$ and $x=x_2$ corresponds to $t=1$.
+\medskip\noindent\textbf{(3) Cubic basis functions for two nodes.}
+When $n=2$, we want to construct four cubic polynomials $f_1, f_2, g_1, g_2 \in P_3[x]$ at two distinct nodes $x_1 < x_2$.
 
-We first determine $f_1,f_2$. Since their derivatives are polynomials of degree at most two vanishing at both nodes, they have the form
-\[
-f_i'(x)=a_i(x-x_1)(x-x_2).
-\]
-Integrating gives
-\[
-f_i(x)=a_i\left(\frac{x^3}{3}-\frac{x_1+x_2}{2}x^2+x_1x_2x\right)+c_i.
-\]
-Equivalently, in the normalized coordinate $t$, the derivative with respect to $t$ is proportional to $t(t-1)$. Integrating and imposing $f_1(x_1)=1$, $f_1(x_2)=0$ gives
-\[
-f_1(x)=1-3t^2+2t^3=(1-t)^2(1+2t).
-\]
-Similarly, $f_2(x_1)=0$, $f_2(x_2)=1$ gives
-\[
-f_2(x)=3t^2-2t^3=t^2(3-2t).
-\]
-These are equivalent to the expanded cubic polynomials obtained in the original solution.
+Instead of solving four messy systems of equations directly in terms of $x_1$ and $x_2$, it is much easier to use a two-step strategy:
+\begin{enumerate}
+    \item \textbf{Solve the easy case first:} find the four cubic basis polynomials on the unit interval $[0,1]$ (with nodes $0$ and $1$).
+    \item \textbf{Rescale to $[x_1, x_2]$:} shift and stretch the variable using $t = \dfrac{x - x_1}{h}$, where $h = x_2 - x_1$.
+\end{enumerate}
 
-Next consider $g_1$. Because it vanishes at both nodes and its derivative also vanishes at $x_2$, it has a double root at $x_2$. Thus
+\medskip
+\noindent\textbf{Step 1: Find the four cubics on $[0,1]$.}
+Call the four basis polynomials in the variable $t$ simply $F_1(t), F_2(t), G_1(t), G_2(t)$. Notice that three of them have a \emph{double root} (where both the polynomial and its derivative are zero), which lets us write them down almost instantly.
+
+\begin{itemize}
+    \item \textbf{Finding $G_1(t)$:} We need $G_1(0) = 0$, $G_1(1) = 0$, $G_1'(0) = 1$, and $G_1'(1) = 0$.\\
+    Because both $G_1(1) = 0$ and $G_1'(1) = 0$, the factor $(t-1)^2$ divides $G_1(t)$. Because $G_1(0) = 0$, the factor $t$ also divides it. Since $G_1$ is cubic, it must have the form
+    \[
+    G_1(t) = a\,t(t-1)^2
+    \]
+    for some constant $a$. By the product rule, $G_1'(t) = a\bigl((t-1)^2 + 2t(t-1)\bigr)$. Setting $t=0$ gives $G_1'(0) = a(-1)^2 = a$. Requiring $G_1'(0) = 1$ gives $a = 1$, so
+    \[
+    G_1(t) = t(t-1)^2 = t - 2t^2 + t^3.
+    \]
+
+    \item \textbf{Finding $G_2(t)$:} We need $G_2(0) = 0$, $G_2(1) = 0$, $G_2'(0) = 0$, and $G_2'(1) = 1$.\\
+    Now the double root is at $t=0$ and the simple root is at $t=1$, so
+    \[
+    G_2(t) = b\,t^2(t-1).
+    \]
+    Differentiating gives $G_2'(t) = b\bigl(2t(t-1) + t^2\bigr)$. Setting $t=1$ gives $G_2'(1) = b(1) = b$. Requiring $G_2'(1) = 1$ gives $b = 1$, so
+    \[
+    G_2(t) = t^2(t-1) = -t^2 + t^3.
+    \]
+
+    \item \textbf{Finding $F_2(t)$:} We need $F_2(0) = 0$, $F_2(1) = 1$, $F_2'(0) = 0$, and $F_2'(1) = 0$.\\
+    Because $F_2(0) = 0$ and $F_2'(0) = 0$, there is a double root at $t=0$, so $t^2$ divides $F_2(t)$. Since $F_2$ is cubic, it has the form
+    \[
+    F_2(t) = t^2(ct + d)
+    \]
+    for some constants $c, d$. Differentiating gives $F_2'(t) = 3ct^2 + 2dt$. Now apply the two conditions at $t=1$:
+    \[
+    F_2(1) = c + d = 1, \qquad F_2'(1) = 3c + 2d = 0.
+    \]
+    Solving this pair gives $c = -2$ and $d = 3$. Therefore,
+    \[
+    F_2(t) = t^2(3 - 2t) = 3t^2 - 2t^3.
+    \]
+
+    \item \textbf{Finding $F_1(t)$:} We need $F_1(0) = 1$, $F_1(1) = 0$, $F_1'(0) = 0$, and $F_1'(1) = 0$.\\
+    Rather than repeating the same algebra, notice that $1 - F_2(t)$ is still a cubic polynomial, and it flips the values at $0$ and $1$ while keeping both derivatives zero:
+    \[
+    F_1(t) = 1 - F_2(t) = 1 - 3t^2 + 2t^3 = (1-t)^2(1+2t).
+    \]
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 2: Rescale from $[0,1]$ to $[x_1, x_2]$.}
+Set $h = x_2 - x_1 > 0$ and define the linear change of variables
 \[
-g_1(x)=b_1(x-x_1)(x-x_2)^2.
+t = \frac{x - x_1}{h}.
 \]
-Using $g_1'(x_1)=1$ gives $b_1=1/(x_1-x_2)^2$. Analogously, $g_2$ has a double root at $x_1$ and $g_2'(x_2)=1$, which yields
+Then $t=0$ corresponds to $x=x_1$, and $t=1$ corresponds to $x=x_2$.
+
+Now check how the derivative changes. By the chain rule, $\dfrac{dt}{dx} = \dfrac{1}{h}$, so for any function $P(t)$:
 \[
-g_2(x)=\frac{(x-x_1)^2(x-x_2)}{(x_2-x_1)^2}.
+\frac{d}{dx}\bigl[P(t)\bigr] = \frac{1}{h}P'(t).
 \]
-Collecting the results, the four Hermite cubic basis functions are
+This single observation tells us how to convert all four polynomials from $[0,1]$ to $[x_1, x_2]$:
+\begin{itemize}
+    \item For $F_1(t)$ and $F_2(t)$, the derivatives at $0$ and $1$ are already $0$, and multiplying $0$ by $\frac{1}{h}$ is still $0$. So no adjustment is needed:
+    \[
+    f_1(x) = F_1(t), \qquad f_2(x) = F_2(t).
+    \]
+    \item For $G_1(t)$ and $G_2(t)$, the nonzero derivative becomes $\frac{1}{h}$ instead of $1$. To cancel that factor and restore the derivative to $1$, we simply multiply by $h$:
+    \[
+    g_1(x) = h\,G_1(t), \qquad g_2(x) = h\,G_2(t).
+    \]
+\end{itemize}
+
+\medskip
+\noindent\textbf{Final Answer.}
+Substituting our formulas from Step 1 gives the four Hermite cubic basis polynomials:
 \[
-\boxed{\begin{aligned}
-f_1(x)&=1-3t^2+2t^3,\\
-f_2(x)&=3t^2-2t^3,\\
-g_1(x)&=h(t-2t^2+t^3),\\
-g_2(x)&=h(-t^2+t^3),
-\end{aligned}\qquad t=\frac{x-x_1}{h},\quad h=x_2-x_1.}
+\boxed{
+\begin{aligned}
+f_1(x) &= 1 - 3t^2 + 2t^3, \\
+f_2(x) &= 3t^2 - 2t^3, \\
+g_1(x) &= h(t - 2t^2 + t^3), \\
+g_2(x) &= h(-t^2 + t^3),
+\end{aligned}
+\qquad t = \frac{x - x_1}{h}, \quad h = x_2 - x_1.
+}
 \]
-The factor $h$ in the last two functions is important: by the chain rule $d/dx=h^{-1}d/dt$, so it ensures the specified derivatives equal one, not $1/h$.
 \end{solution}
-
-\begin{problem}[Original Question VI; 7 points]
+\begin{problem}
 Let $A,B,C$ be real $n\times n$ matrices. Prove the following:
 \begin{enumerate}
 \item If there exist matrices $X,Y$ satisfying $XA-3BY=C$, then the two block matrices
