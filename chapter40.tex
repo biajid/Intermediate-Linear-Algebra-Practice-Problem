@@ -1,0 +1,1636 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics XII: Lanczos and Preconditioning]{Advanced Topics XII: Hermitian Dilations, Lanczos Factorizations, and Flexible Preconditioning}
+\label{chap:advanced-topics-xii}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 8, 2014, supplied in \texttt{tma4205\_h14.pdf}.
+The four examination problems and their ten subparts are
+presented in their original order. Several statements are
+clarified where the original wording is mathematically
+ambiguous.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] Consider the $1\times1$ matrix $A=(\alpha)$
+with $\alpha>0$. Its singular value decomposition is
+$A=U\Sigma V^*$, where $U=V=(1)$ and $\Sigma=(\alpha)$.
+Form the Hermitian matrix
+\[
+B=\begin{pmatrix}0&A^*\\A&0\end{pmatrix}.
+\]
+Compute its eigenvalues and an orthonormal set of
+eigenvectors.
+
+\item[(b)] Let $A\in\C^{n\times n}$ be arbitrary, and let
+$A=U\Sigma V^*$ be a singular value decomposition.
+For the same block matrix $B$, find its Schur
+factorization $B=QRQ^*$ in terms of $U,\Sigma,V$.
+\end{enumerate}
+Here $A^*$ denotes the conjugate transpose of $A$.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Relating two different
+matrix decompositions.}
+
+Eigenvalue decomposition and singular value decomposition
+are closely related, but they are not the same operation.
+A general matrix may have complex eigenvalues and may
+even fail to possess a basis of eigenvectors.
+In contrast, every real or complex matrix admits a
+singular value decomposition.
+
+In this problem, we construct a larger Hermitian
+matrix using $A$ and its conjugate transpose.
+The reason is that Hermitian matrices have real
+eigenvalues and an orthonormal eigenbasis. We will see
+that the eigenvalues of this larger matrix directly
+encode the singular values of the original matrix.
+
+The block matrix
+\[
+B=\begin{pmatrix}0&A^*\\A&0\end{pmatrix}
+\]
+is often called the Hermitian dilation of $A$.
+Indeed,
+\[
+B^*=\begin{pmatrix}0^*&A^*\\A&0^*\end{pmatrix}=B.
+\]
+This remains true even when $A$ itself is not Hermitian.
+
+\textbf{Part (a): The scalar example.}
+
+For $A=(\alpha)$, where $\alpha$ is positive and real,
+\[
+B=\begin{pmatrix}0&\alpha\\\alpha&0\end{pmatrix}.
+\]
+Its characteristic polynomial is
+\[
+\det(\lambda I-B)
+=\det\begin{pmatrix}\lambda&-\alpha\\-\alpha&\lambda\end{pmatrix}
+=\lambda^2-\alpha^2.
+\]
+Hence,
+\[
+\boxed{\lambda_+=\alpha,\qquad\lambda_-=-\alpha.}
+\]
+For $\lambda_+=\alpha$, the equation $(B-\alpha I)z=0$
+gives $z_1=z_2$. Taking a unit vector,
+\[
+q_+=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+For $\lambda_-=-\alpha$, the equation $(B+\alpha I)z=0$
+gives $z_1=-z_2$. Thus we may take
+\[
+q_-=\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+These vectors satisfy
+\[
+\|q_+\|_2=\|q_-\|_2=1,qquad q_+^*q_-=0.
+\]
+As a result, an orthogonal eigenvalue decomposition is
+\[
+\boxed{
+B=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+\begin{pmatrix}\alpha&0\\0&-\alpha\end{pmatrix}
+\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+}
+\]
+Observe that the singular value $\alpha$ of $A$
+appears in the eigenvalues of $B$ with both signs.
+The two eigenvectors correspond to choosing the
+same sign in both components or opposite signs.
+
+\textbf{Part (b): Generalize using singular vectors.}
+
+Let
+\[
+A=U\Sigma V^*,\qquad
+\Sigma=\operatorname{diag}(\sigma_1,\ldots,\sigma_n),
+\quad \sigma_1\geq\cdots\geq\sigma_n\geq0.
+\]
+The columns $u_j$ of $U$ and $v_j$ of $V$ satisfy
+\[
+Av_j=\sigma_j u_j,\qquad
+A^*u_j=\sigma_j v_j.
+\]
+These identities follow immediately by multiplying the
+SVD by $v_j$ and its conjugate transpose by $u_j$.
+
+Inspired by part (a), define the $2n$-dimensional vectors
+\[
+q_j^+=\frac1{\sqrt2}\begin{pmatrix}v_j\\u_j\end{pmatrix},
+\qquad
+q_j^-=\frac1{\sqrt2}\begin{pmatrix}v_j\\-u_j\end{pmatrix}.
+\]
+The order of the blocks is important: the upper block
+of $B$ contains $A^*$, so the first vector component
+must be a right singular vector.
+
+\textbf{Step 1: Verify the eigenvalue equations.}
+
+\begin{align*}
+Bq_j^+
+&=\frac1{\sqrt2}\begin{pmatrix}0&A^*\\A&0\end{pmatrix}
+\begin{pmatrix}v_j\\u_j\end{pmatrix}\\
+&=\frac1{\sqrt2}\begin{pmatrix}A^*u_j\\Av_j\end{pmatrix}
+=\frac1{\sqrt2}\begin{pmatrix}\sigma_jv_j\\\sigma_ju_j\end{pmatrix}
+=\sigma_jq_j^+.
+\end{align*}
+Similarly,
+\begin{align*}
+Bq_j^-
+&=\frac1{\sqrt2}\begin{pmatrix}-A^*u_j\\Av_j\end{pmatrix}\\
+&=\frac1{\sqrt2}\begin{pmatrix}-\sigma_jv_j\\\sigma_ju_j\end{pmatrix}
+=-\sigma_jq_j^-.
+\end{align*}
+Thus every singular value yields a pair of eigenvalues,
+$\sigma_j$ and $-\sigma_j$. This calculation also
+holds for $\sigma_j=0$.
+
+\textbf{Step 2: Verify orthonormality.}
+
+Because $U$ and $V$ are unitary,
+$v_i^*v_j=u_i^*u_j=\delta_{ij}$.
+Hence
+\begin{align*}
+(q_i^+)^*q_j^+&=\tfrac12(v_i^*v_j+u_i^*u_j)=\delta_{ij},\\
+(q_i^-)^*q_j^-&=\tfrac12(v_i^*v_j+u_i^*u_j)=\delta_{ij},\\
+(q_i^+)^*q_j^-&=\tfrac12(v_i^*v_j-u_i^*u_j)=0.
+\end{align*}
+We have $2n$ orthonormal vectors in $\C^{2n}$. They
+therefore form an orthonormal basis.
+
+\textbf{Step 3: Assemble the Schur factorization.}
+
+Let $Q$ contain first all the $q_j^+$ and then all
+the $q_j^-$:
+\[
+Q=\frac1{\sqrt2}\begin{pmatrix}V&V\\U&-U\end{pmatrix}.
+\]
+Let $R$ be the diagonal matrix of their corresponding
+eigenvalues:
+\[
+R=\begin{pmatrix}\Sigma&0\\0&-\Sigma\end{pmatrix}.
+\]
+The eigenvector identities prove $BQ=QR$, and
+orthonormality gives $Q^*Q=I_{2n}$. Hence
+\[
+\boxed{
+B=QRQ^*,\qquad
+Q=\frac1{\sqrt2}\begin{pmatrix}V&V\\U&-U\end{pmatrix},
+\qquad R=\begin{pmatrix}\Sigma&0\\0&-\Sigma\end{pmatrix}.
+}
+\]
+This is a Schur factorization because $Q$ is unitary
+and $R$ is upper triangular (in fact diagonal).
+Every Hermitian matrix has such a diagonal Schur form.
+
+We can also check the expression directly:
+\begin{align*}
+QRQ^*
+&=\frac12\begin{pmatrix}V\Sigma&-V\Sigma\\U\Sigma&U\Sigma\end{pmatrix}
+\begin{pmatrix}V^*&U^*\\V^*&-U^*\end{pmatrix}\\
+&=\begin{pmatrix}0&V\Sigma U^*\\U\Sigma V^*&0\end{pmatrix}
+=\begin{pmatrix}0&A^*\\A&0\end{pmatrix}.
+\end{align*}
+
+\textbf{Consequences and numerical interpretation.}
+
+If $A$ has rank $r$, then exactly $r$ singular values
+are positive. The matrix $B$ has $r$ positive eigenvalues,
+$r$ negative eigenvalues, and $2(n-r)$ zero eigenvalues.
+In particular,
+\[
+\rank(B)=2\rank(A),\qquad
+\|B\|_2=\|A\|_2.
+\]
+Unless $A=0$, the Hermitian dilation is indefinite.
+
+Another useful identity is
+\[
+B^2=\begin{pmatrix}A^*A&0\\0&AA^*\end{pmatrix}.
+\]
+It explains why the squared eigenvalues of the
+dilation coincide with the squared singular values
+of $A$. The dilation has eigenvalues of magnitudes
+$\sigma_j$, not $\sigma_j^2$. This matters numerically:
+forming a Gram matrix such as $A^*A$ squares the
+spectral condition number of an invertible $A$.
+
+The dilation is not automatically the cheapest way
+to compute an SVD because it doubles the matrix
+dimension. However, it gives a powerful conceptual
+connection between eigenvalue algorithms and
+singular value algorithms.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [1+1i, 2; 0, 3-1i];
+[U,S,V] = svd(A);
+n = size(A,1);
+B = [zeros(n) A'; A zeros(n)];
+Q = [V V; U -U]/sqrt(2);
+R = blkdiag(S,-S);
+norm(Q'*Q-eye(2*n),'fro')
+norm(B-Q*R*Q','fro')
+sort(eig(B))
+sort([diag(S);-diag(S)])
+\end{verbatim}
+MATLAB's apostrophe computes the conjugate transpose,
+as required for complex matrices.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric and nonsingular,
+and let $b,x\in\R^n$. Denote the residual by $r=b-Ax$.
+
+\begin{enumerate}
+\item[(a)] For a nonzero vector $v\in\R^n$, consider
+a one-dimensional projection method with search space
+$\mathcal K=\operatorname{span}\{v\}$ and constraint space
+$\mathcal L=A\mathcal K$.
+Let $x_{\mathrm{new}}$ be the result of one step from $x$,
+and $r_{\mathrm{new}}=b-Ax_{\mathrm{new}}$.
+Prove that
+\[
+\|r_{\mathrm{new}}\|_2^2=\|r\|_2^2-
+\left(\frac{r^TAv}{\|Av\|_2}\right)^2.
+\]
+
+\item[(b)] For $n>1$, show that there is always a nonzero
+choice of $v$ for which
+$\|r_{\mathrm{new}}\|_2=\|r\|_2$.
+Explain why merely using a residual-minimizing step
+does not guarantee convergence.
+
+\item[(c)] Now take a nonzero residual $r$ and choose
+each component of $v$ by
+\[
+v_i=\operatorname{sign}((A^Tr)_i),
+\qquad i=1,\ldots,n,
+\]
+where $\operatorname{sign}(t)=1$ for $t>0$,
+$-1$ for $t<0$, and $0$ when $t=0$.
+Prove the estimate
+\[
+\|r_{\mathrm{new}}\|_2^2
+\leq\left(1-\frac1{n\kappa_2(A)^2}\right)\|r\|_2^2,
+\]
+where $\kappa_2(A)=\|A\|_2\|A^{-1}\|_2$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Derive the residual-minimizing step.}
+
+Since the search space is one-dimensional, the
+new approximation must be of the form
+\[
+x_{\mathrm{new}}=x+\alpha v
+\]
+for some scalar $\alpha$. Therefore,
+\[
+r_{\mathrm{new}}=b-A(x+\alpha v)=r-\alpha Av.
+\]
+The Petrov--Galerkin condition requires
+$r_{\mathrm{new}}\perp A\mathcal K=\operatorname{span}\{Av\}$.
+Since $v\ne0$ and $A$ is nonsingular, $Av\ne0$.
+The orthogonality equation is
+\begin{align*}
+(Av)^T(r-\alpha Av)&=0,\\
+(Av)^Tr-\alpha\|Av\|_2^2&=0.
+\end{align*}
+Hence
+\[
+\boxed{\alpha=\frac{r^TAv}{\|Av\|_2^2}.}
+\]
+Notice that $A$ does not need to be positive definite.
+In fact, the argument does not require symmetry,
+since the denominator is $\|Av\|_2^2>0$.
+
+We can obtain the same step size by explicitly
+minimizing the residual norm along the search direction:
+\[
+\phi(\alpha)=\|r-\alpha Av\|_2^2
+=\|r\|_2^2-2\alpha r^TAv+\alpha^2\|Av\|_2^2.
+\]
+The condition $\phi'(\alpha)=0$ yields the same formula,
+and $\phi''(\alpha)=2\|Av\|_2^2>0$, so this step
+is the unique minimizer.
+
+\textbf{Compute the new squared residual norm.}
+
+Substitute $\alpha$ into the expanded expression:
+\begin{align*}
+\|r_{\mathrm{new}}\|_2^2
+&=\|r\|_2^2-2\frac{(r^TAv)^2}{\|Av\|_2^2}
++\frac{(r^TAv)^2}{\|Av\|_2^4}\|Av\|_2^2\\
+&=\|r\|_2^2-\frac{(r^TAv)^2}{\|Av\|_2^2}.
+\end{align*}
+Therefore,
+\[
+\boxed{\|r_{\mathrm{new}}\|_2^2
+=\|r\|_2^2-\left(\frac{r^TAv}{\|Av\|_2}\right)^2.}
+\]
+
+\textbf{Geometric interpretation.}
+
+Let $w=Av$. The orthogonal projection of $r$ onto
+$\operatorname{span}\{w\}$ is
+\[
+\operatorname{proj}_w(r)=\frac{r^Tw}{w^Tw}w.
+\]
+The new residual is
+\[
+r_{\mathrm{new}}=r-\operatorname{proj}_w(r).
+\]
+It is the portion of the original residual
+perpendicular to $w$.
+
+When $r\ne0$, let $\theta$ be the angle between
+$r$ and $Av$. Since
+\[
+r^TAv=\|r\|_2\|Av\|_2\cos\theta,
+\]
+the residual formula becomes
+\[
+\|r_{\mathrm{new}}\|_2^2
+=\|r\|_2^2(1-\cos^2\theta)
+=\|r\|_2^2\sin^2\theta.
+\]
+Thus the quality of the search direction is controlled
+by its image $Av$, not by the angle between $r$ and
+$v$ alone.
+
+\textbf{Part (b): Show that stagnation is possible.}
+
+From part (a), the residual norm can never increase.
+However, equality occurs precisely when
+\[
+r^TAv=0.
+\]
+Suppose first that $r\ne0$. Put $g=A^Tr$.
+As $A^T$ is nonsingular, $g\ne0$, and
+\[
+r^TAv=g^Tv.
+\]
+When $n>1$, the orthogonal complement of $g$ has
+dimension $n-1\geq1$, so there exists a nonzero
+$v\perp g$. For this choice, $g^Tv=0$.
+Consequently, the step size is zero and
+\[
+x_{\mathrm{new}}=x,\qquad r_{\mathrm{new}}=r.
+\]
+If $r=0$, the system is already solved and every
+nonzero direction also gives equality.
+Thus for all the cases in the problem we have shown
+the existence of a nonzero stagnating direction.
+
+For a concrete example,
+\[
+A=I_2,\qquad b=\begin{pmatrix}1\\0\end{pmatrix},
+\qquad x=0,\qquad v=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+The residual is $(1,0)^T$, while $Av=(0,1)^T$ is
+perpendicular to it. Hence the optimal step along
+this direction is zero. Repeating the same choice
+would never solve the system.
+
+A nonincreasing sequence of residual norms is guaranteed
+to have a limit, but the limit need not be zero.
+We require a direction-selection rule that guarantees
+a meaningful decrease whenever the residual is nonzero.
+
+\textbf{Part (c): Choose the signs of $A^Tr$.}
+
+The proposed choice is
+\[
+g=A^Tr,\qquad
+v=\operatorname{sign}(g)
+=\begin{pmatrix}\operatorname{sign}(g_1)\\\vdots\\
+\operatorname{sign}(g_n)\end{pmatrix}.
+\]
+The sign operation is applied componentwise.
+Since $r\ne0$ and $A$ is nonsingular, $g\ne0$,
+and $v$ is nonzero. If the residual were zero,
+the method would simply stop rather than use $v=0$.
+
+\textbf{Step 1: Evaluate the numerator in the decrease.}
+
+Using the definition of $v$,
+\begin{align*}
+r^TAv
+&=(A^Tr)^Tv=g^Tv\\
+&=\sum_{i=1}^n g_i\operatorname{sign}(g_i)
+=\sum_{i=1}^n |g_i|=\|g\|_1.
+\end{align*}
+Indeed, a positive component contributes itself,
+a negative component contributes its negative,
+and a zero component contributes zero.
+Therefore,
+\[
+\boxed{r^TAv=\|A^Tr\|_1.}
+\]
+
+\textbf{Step 2: Lower-bound this numerator.}
+
+For every vector $z$,
+\[
+\|z\|_1^2
+=\left(\sum_i|z_i|\right)^2
+=\sum_i |z_i|^2+2\sum_{i<j}|z_i||z_j|
+\geq\|z\|_2^2.
+\]
+Thus $\|z\|_1\geq\|z\|_2$.
+Also, since
+$r=A^{-T}A^Tr$, submultiplicativity gives
+\[
+\|r\|_2\leq\|A^{-T}\|_2\|A^Tr\|_2
+=\|A^{-1}\|_2\|A^Tr\|_2.
+\]
+The last equality uses the fact that transposition
+preserves the spectral norm.
+Combining both bounds,
+\[
+\boxed{
+r^TAv=\|A^Tr\|_1\geq\|A^Tr\|_2
+\geq\frac{\|r\|_2}{\|A^{-1}\|_2}.
+}
+\]
+
+\textbf{Step 3: Upper-bound the denominator.}
+
+Every entry $v_i$ belongs to $\{-1,0,1\}$. Hence
+\[
+\|v\|_2^2=\sum_{i=1}^n v_i^2\leq n.
+\]
+By the definition of the spectral norm,
+\[
+\boxed{\|Av\|_2\leq\|A\|_2\|v\|_2
+\leq\sqrt n\,\|A\|_2.}
+\]
+
+\textbf{Step 4: Combine the inequalities.}
+
+The numerator is positive because $g\ne0$.
+The denominator is also positive because $v\ne0$
+and $A$ is nonsingular. Therefore
+\[
+\frac{r^TAv}{\|Av\|_2}
+\geq\frac{\|r\|_2}{\sqrt n\,\|A\|_2\|A^{-1}\|_2}
+=\frac{\|r\|_2}{\sqrt n\,\kappa_2(A)}.
+\]
+Squaring,
+\[
+\left(\frac{r^TAv}{\|Av\|_2}\right)^2
+\geq\frac{\|r\|_2^2}{n\kappa_2(A)^2}.
+\]
+Substituting this into the exact residual formula
+from part (a), we obtain
+\begin{align*}
+\|r_{\mathrm{new}}\|_2^2
+&\leq\|r\|_2^2-\frac{\|r\|_2^2}{n\kappa_2(A)^2}\\
+&=\left(1-\frac1{n\kappa_2(A)^2}\right)\|r\|_2^2.
+\end{align*}
+Thus
+\[
+\boxed{
+\|r_{\mathrm{new}}\|_2^2
+\leq\left(1-\frac1{n\kappa_2(A)^2}\right)\|r\|_2^2.
+}
+\]
+
+Note that $A$ is allowed to be symmetric indefinite.
+For a nonsingular symmetric matrix,
+$\kappa_2(A)=\max_j|\lambda_j|/\min_j|\lambda_j|$.
+We must use absolute values, rather than a ratio of
+signed extreme eigenvalues, when $A$ is indefinite.
+
+\textbf{Convergence of repeated steps.}
+
+Let $x_k$ denote the iterate and $r_k=b-Ax_k$.
+At each nonzero residual choose $v_k=\operatorname{sign}(A^Tr_k)$
+and the exact minimizing step
+\[
+\alpha_k=\frac{r_k^TAv_k}{\|Av_k\|_2^2}.
+\]
+Then
+\[
+\|r_{k+1}\|_2^2\leq q^2\|r_k\|_2^2,
+\qquad
+q=\sqrt{1-\frac1{n\kappa_2(A)^2}}.
+\]
+Because $n\geq1$ and $\kappa_2(A)\geq1$, we have
+$0\leq q<1$. By induction, unless the residual has
+already become zero,
+\[
+\|r_k\|_2\leq q^k\|r_0\|_2\longrightarrow0.
+\]
+If $x_*=A^{-1}b$, then
+$x_*-x_k=A^{-1}r_k$. Hence
+\[
+\|x_*-x_k\|_2\leq\|A^{-1}\|_2\|r_k\|_2\longrightarrow0.
+\]
+The sign-based direction selection therefore guarantees
+convergence from any initial guess, even though the
+worst-case bound may be slow for large $n$ or large
+condition number.
+
+\textbf{Why choose $\operatorname{sign}(A^Tr)$?}
+
+Consider the least-squares objective function
+\[
+f(x)=\frac12\|b-Ax\|_2^2.
+\]
+Its gradient is $\nabla f(x)=-A^Tr$. The sign vector
+$v=\operatorname{sign}(A^Tr)$ maximizes the
+linearized decrease among all directions satisfying
+$\|v\|_\infty\leq1$, because for any such vector $w$,
+\[
+(A^Tr)^Tw\leq\sum_i|(A^Tr)_i|=\|A^Tr\|_1.
+\]
+The sign vector attains this upper bound. We then
+choose the actual step length by minimizing $f$
+along that direction. This explains the connection
+between the sign rule and steepest descent in
+the infinity-norm geometry.
+
+\textbf{MATLAB experiment.}
+
+The following matrix is symmetric and indefinite:
+\[
+A=\begin{pmatrix}2&1\\1&-1\end{pmatrix}.
+\]
+The sign-based method still converges, since the
+proof relies on nonsingularity rather than positive
+definiteness.
+\begin{verbatim}
+A = [2 1; 1 -1];
+b = [1;3];
+n = size(A,1);
+x = zeros(n,1);
+r = b-A*x;
+r0norm = norm(r);
+kappa = cond(A,2);
+q = sqrt(1-1/(n*kappa^2));
+for k = 1:500
+    if norm(r) <= 1e-12*r0norm
+        break
+    end
+    v = sign(A'*r);
+    Av = A*v;
+    alpha = (r'*Av)/(Av'*Av);
+    oldnorm = norm(r);
+    x = x+alpha*v;
+    r = b-A*x;
+    if norm(r) > q*oldnorm+1e-12*r0norm
+        warning('Contraction check failed');
+    end
+end
+disp(x)
+norm(b-A*x)
+norm(x-A\b)
+\end{verbatim}
+The convergence check includes a small allowance
+for floating-point rounding.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric, possibly
+indefinite. Starting from the nonzero residual
+$r_0=b-Ax_0$, suppose the Lanczos process generates
+the orthonormal basis $V_m=(v_1\;\cdots\;v_m)$ of
+$\mathcal K_m(A,r_0)$ without breakdown before that
+point. Let
+\[
+T_m=V_m^TAV_m=
+\begin{pmatrix}
+\alpha_1&\beta_2&&&0\\
+\beta_2&\alpha_2&\beta_3&&\\
+&\beta_3&\alpha_3&\ddots&\\
+&&\ddots&\ddots&\beta_m\\
+0&&&\beta_m&\alpha_m
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Show that a QR factorization $T_m=Q_mR_m$
+can be computed using $O(m)$ operations by Givens
+rotations, with $R_m$ upper triangular and having
+nonzeros only on the main diagonal and first two
+superdiagonals.
+
+\item[(b)] For the Galerkin projection method with
+$\mathcal K=\mathcal L=\mathcal K_m(A,r_0)$, assuming
+$T_m$ is nonsingular, show that
+\[
+x_m=x_0+V_mQ_mR_m^{-T}\|r_0\|_2e_1,
+\]
+where $R_m^{-T}=(R_m^T)^{-1}$ and $e_1\in\R^m$.
+
+\item[(c)] Given the QR factorization $T_{m-1}=Q_{m-1}R_{m-1}$,
+show that the new factors can be updated inexpensively,
+with
+\[
+Q_m=\begin{pmatrix}Q_{m-1}&0\\0&1\end{pmatrix}
+G_{m-1,m}^T,
+\]
+where $G_{m-1,m}$ is a Givens rotation on the last
+two coordinates. Show that the upper-left
+$(m-1)\times(m-1)$ block of $R_m$ differs from
+$R_{m-1}$ only in its bottom-right entry, and that
+at most two rotations suffice to update the banded
+factor, provided previous rotations are stored.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Lanczos projection.}
+
+The Krylov space of order $m$ generated by $A$ and
+$r_0$ is
+\[
+\mathcal K_m(A,r_0)=
+\operatorname{span}\{r_0,Ar_0,\ldots,A^{m-1}r_0\}.
+\]
+When $A$ is symmetric, the Lanczos process constructs
+an orthonormal basis for this space using a short
+recurrence. With $v_0=0$, $\beta_1=0$ and
+$v_1=r_0/\|r_0\|_2$, the recurrence is
+\begin{align*}
+w&=Av_j-\beta_jv_{j-1},\\
+\alpha_j&=v_j^Tw,\\
+w&\leftarrow w-\alpha_jv_j,\\
+\beta_{j+1}&=\|w\|_2,\\
+v_{j+1}&=w/\beta_{j+1},
+\end{align*}
+provided $\beta_{j+1}\ne0$. Rearranging gives
+\[
+Av_j=\beta_jv_{j-1}+\alpha_jv_j+\beta_{j+1}v_{j+1}.
+\]
+Thus in exact arithmetic the inner products
+$v_i^TAv_j$ vanish when $|i-j|>1$.
+The full Lanczos relation is
+\[
+AV_m=V_mT_m+\beta_{m+1}v_{m+1}e_m^T,
+\]
+when the next vector exists. If the next coefficient
+is zero, the last term vanishes and the Krylov space
+is invariant under $A$. In either case
+$V_m^TAV_m=T_m$.
+
+Tridiagonal structure is computationally valuable:
+it allows us to factor and solve the small projected
+systems much more efficiently than dense matrices.
+
+\textbf{Part (a): QR factorization using Givens rotations.}
+
+Recall that a Givens rotation changes only two
+coordinates. Given real scalars $a,b$, define
+\[
+\gamma=\sqrt{a^2+b^2},\qquad
+c=a/\gamma,\qquad s=b/\gamma
+\]
+when $\gamma\ne0$. Then
+\[
+G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},
+\qquad G^TG=I_2,
+\qquad
+G\begin{pmatrix}a\\b\end{pmatrix}
+=\begin{pmatrix}\gamma\\0\end{pmatrix}.
+\]
+Indeed, the first component equals
+$(a^2+b^2)/\gamma=\gamma$ and the second is
+$(-ba+ab)/\gamma=0$. If both entries are zero,
+we take $c=1,s=0$. In software, a stable hypotenuse
+calculation avoids unnecessary overflow or underflow.
+
+We can embed this block in the identity matrix
+of order $m$ to obtain an orthogonal matrix
+$G_{j,j+1}$ acting only on rows $j$ and $j+1$.
+
+\textbf{Step 1: Eliminate the subdiagonal entries.}
+
+For clarity, consider a $4\times4$ tridiagonal matrix
+with the schematic structure
+\[
+T_4=\begin{pmatrix}
+\times&\times&0&0\\
+\times&\times&\times&0\\
+0&\times&\times&\times\\
+0&0&\times&\times
+\end{pmatrix}.
+\]
+Here a cross denotes a potentially nonzero entry.
+Apply $G_{1,2}$ to eliminate the entry in position
+$(2,1)$:
+\[
+G_{1,2}T_4=
+\begin{pmatrix}
+\times&\times&\times&0\\
+0&\times&\times&0\\
+0&\times&\times&\times\\
+0&0&\times&\times
+\end{pmatrix}.
+\]
+Notice that a new entry may appear in position
+$(1,3)$. This is an example of \emph{fill-in}:
+a previously zero entry becomes nonzero
+during factorization.
+
+Next eliminate $(3,2)$ by applying $G_{2,3}$:
+\[
+G_{2,3}G_{1,2}T_4=
+\begin{pmatrix}
+\times&\times&\times&0\\
+0&\times&\times&\times\\
+0&0&\times&\times\\
+0&0&\times&\times
+\end{pmatrix}.
+\]
+Again, a new entry may appear on the second
+superdiagonal but not any farther to the right.
+Finally apply $G_{3,4}$:
+\[
+R_4=G_{3,4}G_{2,3}G_{1,2}T_4=
+\begin{pmatrix}
+\times&\times&\times&0\\
+0&\times&\times&\times\\
+0&0&\times&\times\\
+0&0&0&\times
+\end{pmatrix}.
+\]
+
+\textbf{Step 2: Establish the bandwidth for arbitrary $m$.}
+
+At step $j$, all entries in rows $j$ and $j+1$
+to the left of column $j$ have already been eliminated
+or were originally zero.
+
+Row $j+1$ has not been affected by earlier rotations,
+so its original possible nonzeros are confined to
+columns $j,j+1,j+2$. Row $j$ was affected by the
+previous rotation, but its remaining possible nonzeros
+are only in columns $j,j+1$. Indices outside the
+matrix are omitted.
+
+The new rotation therefore acts on at most six
+entries in these two rows and three columns.
+After row $j$ is finished, it can have nonzeros
+only in columns $j,j+1,j+2$; later rotations never
+touch this row.
+
+Continuing through $j=m-1$ gives
+\[
+R_m=G_{m-1,m}\cdots G_{2,3}G_{1,2}T_m.
+\]
+Let
+\[
+Q_m=G_{1,2}^T G_{2,3}^T\cdots G_{m-1,m}^T.
+\]
+Then $Q_m$ is orthogonal and $T_m=Q_mR_m$.
+We have proved
+\[
+\boxed{(R_m)_{ij}=0\quad\text{if }j<i\text{ or }j>i+2.}
+\]
+
+\textbf{Terminology clarification.}
+The source uses the term tridiagonal for $R_m$.
+Strictly speaking, a tridiagonal matrix has possible
+nonzeros on the main diagonal, first subdiagonal,
+and first superdiagonal. The QR factor here is
+upper triangular and may have a nonzero second
+superdiagonal. The precise description is
+an upper triangular band matrix of upper
+bandwidth two. It has at most three nonzero diagonals,
+but is not necessarily tridiagonal in the usual sense.
+
+\textbf{Step 3: Explain the operation count.}
+
+There are $m-1$ rotations. Each needs a fixed number
+of operations to determine its two parameters and
+updates at most six matrix entries. Consequently,
+\[
+\boxed{\text{The banded QR factorization costs }O(m).}
+\]
+The storage is linear in $m$: we keep the three
+diagonals of $R_m$ and the rotation parameters
+$c_j,s_j$.
+
+Here $Q_m$ is represented implicitly as the
+product of its rotations. Forming the full dense
+matrix $Q_m$ would require more work and storage,
+so the linear complexity claim refers to the
+implicit factorization. Applying $Q_m$ or $Q_m^T$
+to a vector, using the stored rotations, takes
+only $O(m)$ operations.
+
+\textbf{Part (b): Derive the Galerkin approximation.}
+
+The Galerkin conditions require
+\[
+x_m\in x_0+\mathcal K_m(A,r_0),
+\qquad
+b-Ax_m\perp\mathcal K_m(A,r_0).
+\]
+Write $x_m=x_0+V_my$ for some $y\in\R^m$.
+Then
+\[
+b-Ax_m=r_0-AV_my.
+\]
+As the columns of $V_m$ form a basis of the
+constraint space, the orthogonality condition is
+equivalent to
+\[
+V_m^T(r_0-AV_my)=0.
+\]
+Using $V_m^TAV_m=T_m$ and
+$V_m^Tr_0=\|r_0\|_2e_1$, we get
+\[
+\boxed{T_my=\|r_0\|_2e_1.}
+\]
+
+If $T_m$ is nonsingular, this gives
+$y=T_m^{-1}\|r_0\|_2e_1$. Normally the factorization
+$T_m=Q_mR_m$ implies
+\[
+T_m^{-1}=R_m^{-1}Q_m^T.
+\]
+But the question presents the factors in a different
+order. The key is symmetry:
+\[
+T_m=T_m^T=(Q_mR_m)^T=R_m^TQ_m^T.
+\]
+Taking the inverse of this second expression and
+reversing the order of the factors yields
+\[
+T_m^{-1}=(Q_m^T)^{-1}(R_m^T)^{-1}
+=Q_mR_m^{-T}.
+\]
+Thus $y=Q_mR_m^{-T}\|r_0\|_2e_1$, and
+\[
+\boxed{x_m=x_0+V_mQ_mR_m^{-T}\|r_0\|_2e_1.}
+\]
+
+Both expressions for the inverse are valid precisely
+because $T_m$ is symmetric. One must not reverse the
+order of factors in this way for an arbitrary
+nonsymmetric matrix.
+
+In practice, solve the lower triangular banded system
+\[
+R_m^Tz=\|r_0\|_2e_1
+\]
+by forward substitution, then apply $Q_m$ to $z$.
+There is no reason to form the matrix inverse.
+Since $R_m^T$ has two subdiagonals, the computation
+of each unknown involves at most two previously
+computed entries, and this triangular solve costs
+$O(m)$ operations.
+
+\textbf{Remark on indefinite problems.}
+
+Even if a symmetric indefinite matrix $A$ is
+nonsingular, its projected matrix $T_m$ may be
+singular. For example, take
+$A=\operatorname{diag}(1,-1)$ and
+$v_1=(1,1)^T/\sqrt2$. Then $T_1=v_1^TAv_1=0$.
+Thus the nonsingularity hypothesis on $T_m$ is
+essential here.
+
+This Galerkin method is the full orthogonalization
+method (FOM); for SPD matrices it agrees with CG
+in exact arithmetic. It is not MINRES. MINRES
+minimizes the Euclidean residual norm over the
+same Krylov affine space, using the rectangular
+Lanczos matrix
+\[
+\underline T_m=\begin{pmatrix}T_m\\
+\beta_{m+1}e_m^T\end{pmatrix}
+\]
+in a least-squares problem when the next vector
+exists. This difference is particularly important
+for indefinite systems.
+
+\textbf{Part (c): Update the QR factorization.}
+
+Suppose $T_{m-1}=Q_{m-1}R_{m-1}$. With $e_{m-1}$
+denoting the last canonical basis vector of
+$\R^{m-1}$, the nested tridiagonal structure gives
+\[
+T_m=\begin{pmatrix}
+T_{m-1}&\beta_m e_{m-1}\\
+\beta_m e_{m-1}^T&\alpha_m
+\end{pmatrix}.
+\]
+Let
+\[
+\overline Q=\begin{pmatrix}Q_{m-1}&0\\0&1\end{pmatrix}.
+\]
+Then
+\[
+\overline Q^TT_m=
+\begin{pmatrix}
+R_{m-1}&\beta_mQ_{m-1}^Te_{m-1}\\
+\beta_m e_{m-1}^T&\alpha_m
+\end{pmatrix}.
+\]
+Almost the entire matrix is already upper triangular.
+The only remaining subdiagonal entry is $\beta_m$
+in position $(m,m-1)$.
+
+\textbf{Step 1: Apply the last old rotation to the new column.}
+
+For $m\geq3$, the previous factorization satisfies
+\[
+Q_{m-1}^T=G_{m-2,m-1}\cdots G_{2,3}G_{1,2}.
+\]
+When this product acts on $e_{m-1}$, all rotations
+except the last one leave it unchanged: they
+act only on its zero coordinates.
+Writing $c_{m-2},s_{m-2}$ for the last old rotation
+parameters, we obtain
+\[
+Q_{m-1}^Te_{m-1}
+=s_{m-2}e_{m-2}+c_{m-2}e_{m-1}.
+\]
+Hence the new column of $\overline Q^TT_m$ has
+just three potentially nonzero entries, in rows
+$m-2,m-1,m$:
+\[
+\beta_m s_{m-2},\qquad
+\beta_m c_{m-2},\qquad \alpha_m,
+\]
+respectively.
+For $m=2$, $Q_1=1$ under the no-rotation convention,
+so there is no old rotation: the new column is simply
+$(\beta_2,\alpha_2)^T$.
+
+\textbf{Step 2: Eliminate the remaining subdiagonal.}
+
+Put $d=(R_{m-1})_{m-1,m-1}$ and let $p$ denote
+the entry in row $m-1$ of the transformed new column.
+For $m\geq3$, $p=\beta_m c_{m-2}$; for $m=2$,
+$p=\beta_2$ with the above convention.
+The active bottom-right block is
+\[
+\begin{pmatrix}d&p\\\beta_m&\alpha_m\end{pmatrix}.
+\]
+Construct the new rotation using
+\[
+\gamma=\sqrt{d^2+\beta_m^2},
+\qquad c=d/\gamma,
+\qquad s=\beta_m/\gamma.
+\]
+The no-breakdown hypothesis ensures $\beta_m\ne0$,
+so $\gamma>0$.
+Multiplication gives
+\begin{align*}
+\begin{pmatrix}c&s\\-s&c\end{pmatrix}
+\begin{pmatrix}d&p\\\beta_m&\alpha_m\end{pmatrix}
+&=\begin{pmatrix}
+cd+s\beta_m&cp+s\alpha_m\\
+-sd+c\beta_m&-sp+c\alpha_m
+\end{pmatrix}\\
+&=\begin{pmatrix}
+\gamma&cp+s\alpha_m\\
+0&-sp+c\alpha_m
+\end{pmatrix}.
+\end{align*}
+The entries in the last two rows of columns
+$1,\ldots,m-2$ were zero and remain zero. All
+earlier rows are untouched.
+The upper-left block thus changes only at
+$(m-1,m-1)$, from $d$ to $\gamma$.
+
+For $m\geq3$, the new last column has possible
+nonzeros
+\[
+\boxed{
+\begin{array}{ll}
+\text{row }m-2:&\beta_m s_{m-2},\\
+\text{row }m-1:&cp+s\alpha_m,\\
+\text{row }m:&-sp+c\alpha_m.
+\end{array}
+}
+\]
+The $m=2$ case uses just the last two formulas.
+
+\textbf{Step 3: Assemble the updated factors.}
+
+Since
+\[
+R_m=G_{m-1,m}\overline Q^TT_m,
+\]
+multiplying by the orthogonal inverses gives
+$T_m=\overline QG_{m-1,m}^TR_m$. Thus
+\[
+\boxed{
+Q_m=\begin{pmatrix}Q_{m-1}&0\\0&1\end{pmatrix}
+G_{m-1,m}^T.
+}
+\]
+Only one new Givens rotation is computed. In total,
+the last saved rotation is applied to the new column,
+and then the new rotation is applied to its final
+two entries and the remaining subdiagonal.
+Hence at most two rotations are used for each
+extension, and only a constant number of entries
+in the stored factors changes.
+
+\textbf{Illustrative example: Extend from $T_2$ to $T_3$.}
+
+Let
+\[
+T_2=\begin{pmatrix}2&1\\1&2\end{pmatrix},
+\qquad
+T_3=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}.
+\]
+First choose
+\[
+G_{1,2}=\frac1{\sqrt5}\begin{pmatrix}2&1\\-1&2\end{pmatrix},
+\quad
+R_2=G_{1,2}T_2=
+\begin{pmatrix}\sqrt5&4/\sqrt5\\0&3/\sqrt5\end{pmatrix},
+\quad Q_2=G_{1,2}^T.
+\]
+Applying the old rotation to the new column gives
+\[
+\begin{pmatrix}Q_2^T&0\\0&1\end{pmatrix}T_3=
+\begin{pmatrix}
+\sqrt5&4/\sqrt5&1/\sqrt5\\
+0&3/\sqrt5&2/\sqrt5\\
+0&1&2
+\end{pmatrix}.
+\]
+The remaining subdiagonal is $1$.
+Thus the new parameters are
+\[
+\gamma=\frac{\sqrt{14}}{\sqrt5},
+\quad c=\frac3{\sqrt{14}},
+\quad s=\frac{\sqrt5}{\sqrt{14}}.
+\]
+Applying the new rotation to rows two and three gives
+\[
+\boxed{
+R_3=\begin{pmatrix}
+\sqrt5&4/\sqrt5&1/\sqrt5\\
+0&\sqrt{14}/\sqrt5&16/\sqrt{70}\\
+0&0&4/\sqrt{14}
+\end{pmatrix}.
+}
+\]
+The original $R_2$ is preserved except for its
+bottom-right entry. Also, the nonzero entry $(1,3)$
+demonstrates the second-superdiagonal fill-in.
+
+\textbf{MATLAB implementation of banded QR.}
+
+We store the three diagonals of the factor separately.
+The loop below does not construct any dense matrices.
+\begin{verbatim}
+a = [2;2;2;2;2];
+b = [1;1;1;1];
+m = length(a);
+d = a;             % main diagonal of R
+u = b;             % first superdiagonal
+w = zeros(m-2,1);  % second superdiagonal
+c = zeros(m-1,1);
+s = zeros(m-1,1);
+for j = 1:m-1
+    g = hypot(d(j),b(j));
+    if g == 0
+        c(j) = 1; s(j) = 0;
+    else
+        c(j) = d(j)/g;
+        s(j) = b(j)/g;
+    end
+    d(j) = g;
+    t = u(j);
+    u(j) = c(j)*t+s(j)*d(j+1);
+    d(j+1) = -s(j)*t+c(j)*d(j+1);
+    if j < m-1
+        t = u(j+1);
+        w(j) = s(j)*t;
+        u(j+1) = c(j)*t;
+    end
+end
+% Form dense factors only for a small verification.
+T = diag(a)+diag(b,1)+diag(b,-1);
+R = diag(d)+diag(u,1)+diag(w,2);
+Q = eye(m);
+for j = 1:m-1
+    G = [c(j) s(j); -s(j) c(j)];
+    Q(:,j:j+1) = Q(:,j:j+1)*G';
+end
+norm(T-Q*R,'fro')
+norm(Q'*Q-eye(m),'fro')
+\end{verbatim}
+The original subdiagonal entry $b(j)$ is unchanged
+by all previous rotations, so it can be read directly
+without updating a separate subdiagonal array.
+
+The dense factors at the end are for checking only.
+For a large Lanczos projected system, keeping the banded
+factor and rotations is much more economical.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be nonsingular and consider
+a splitting
+\[
+A=A_1-A_2,
+\]
+where $A_1$ is nonsingular. For a vector $b$, the
+associated stationary iteration is
+\[
+A_1x^{(k+1)}=A_2x^{(k)}+b.
+\]
+We will construct a preconditioner by using this
+iteration as an approximate solver.
+
+\begin{enumerate}
+\item[(a)] Suppose applying $M^{-1}$ to a vector means
+performing a fixed number $\nu\geq1$ of stationary
+iterations starting from zero. Find an algebraic
+expression for the right-preconditioned matrix
+$AM^{-1}$.
+
+\item[(b)] Assume the stationary iteration converges
+for every initial vector and right-hand side. Let
+$\varepsilon>0$. The original examination proposes
+stopping the inner iteration when
+\[
+\|A_1x^{(k+1)}-A_2x^{(k)}-b\|_2
+\leq\varepsilon\|b\|_2.
+\]
+Discuss the behavior of the preconditioner using this
+literal condition. Then consider the intended stopping
+criterion based on the residual of the original
+system:
+\[
+\|b-Ax^{(k+1)}\|_2\leq\varepsilon\|b\|_2.
+\]
+Does a fixed algebraic preconditioner apply across
+successive outer GMRES iterations under this
+residual-based rule? Identify a Krylov method designed
+for such preconditioning strategies.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Inner and outer iterations.}
+
+Suppose we want to solve a large linear system
+$Ax=b$. We might use an outer Krylov method such
+as GMRES, but its convergence may be slow.
+Preconditioning aims to improve its convergence
+by providing a cheap approximate inverse of $A$.
+
+For right preconditioning, introduce a vector $y$
+and write
+\[
+x=M^{-1}y.
+\]
+The system becomes
+\[
+AM^{-1}y=b.
+\]
+When $M^{-1}$ is nonsingular, the two systems are
+equivalent. An ideal preconditioner would be
+$M^{-1}=A^{-1}$, making $AM^{-1}=I$, but applying
+$A^{-1}$ exactly would require solving our original
+problem. Instead, we hope that a few inexpensive
+inner iterations will provide a useful approximation.
+
+\textbf{Part (a): Derive the fixed-iteration preconditioner.}
+
+To avoid confusing the right-hand side of the
+outer system with the vector to which the
+preconditioner is applied, let $r$ denote an
+arbitrary input vector.
+
+The inner iteration is
+\[
+A_1z^{(j+1)}=A_2z^{(j)}+r,
+\qquad z^{(0)}=0.
+\]
+Since $A_1$ is nonsingular, define
+\[
+T=A_1^{-1}A_2.
+\]
+Then
+\[
+z^{(j+1)}=Tz^{(j)}+A_1^{-1}r.
+\]
+By definition, $M^{-1}r=z^{(\nu)}$.
+
+\textbf{Step 1: Compute the first few iterates.}
+
+Starting from zero,
+\begin{align*}
+z^{(1)}&=A_1^{-1}r,\\
+z^{(2)}&=TA_1^{-1}r+A_1^{-1}r
+=(I+T)A_1^{-1}r,\\
+z^{(3)}&=T(I+T)A_1^{-1}r+A_1^{-1}r\\
+&=(I+T+T^2)A_1^{-1}r.
+\end{align*}
+The pattern is clear, and induction gives
+\[
+z^{(\nu)}=\left(\sum_{j=0}^{\nu-1}T^j\right)A_1^{-1}r.
+\]
+Indeed, multiplying the sum up to index $\nu-1$
+by $T$ and adding $I$ produces the sum up to index
+$\nu$.
+
+Since the expression holds for every $r$, the
+preconditioning operator is
+\[
+\boxed{
+M^{-1}=\left(\sum_{j=0}^{\nu-1}(A_1^{-1}A_2)^j\right)A_1^{-1}.
+}
+\]
+A fixed number of iterations starting from zero
+defines a linear operator, because each iterate is
+a linear function of the input $r$.
+
+\textbf{Step 2: Form the right-preconditioned matrix.}
+
+Using $A=A_1-A_2=A_1(I-T)$, we obtain
+\begin{align*}
+AM^{-1}
+&=A_1(I-T)\left(\sum_{j=0}^{\nu-1}T^j\right)A_1^{-1}.
+\end{align*}
+The finite geometric series identity for a matrix
+is
+\[
+(I-T)(I+T+\cdots+T^{\nu-1})=I-T^\nu.
+\]
+This identity does not require $T$ to be nonsingular
+or diagonalizable; it follows by distributing
+the product and cancelling the successive powers.
+
+Hence
+\[
+\boxed{AM^{-1}=A_1(I-T^\nu)A_1^{-1}.}
+\]
+As
+\[
+A_1T^\nu A_1^{-1}
+=(A_1TA_1^{-1})^\nu
+=(A_2A_1^{-1})^\nu,
+\]
+we may also express the result directly in terms
+of the splitting matrices:
+\[
+\boxed{AM^{-1}=I-(A_2A_1^{-1})^\nu.}
+\]
+
+For comparison, the left-preconditioned matrix is
+\begin{align*}
+M^{-1}A
+&=\left(\sum_{j=0}^{\nu-1}T^j\right)A_1^{-1}A_1(I-T)\\
+&=I-T^\nu.
+\end{align*}
+Therefore,
+\[
+\boxed{M^{-1}A=I-(A_1^{-1}A_2)^\nu.}
+\]
+These two matrices are similar through $A_1$,
+but need not be equal: the multiplications
+of $A_1$ and $A_2$ cannot generally be interchanged.
+The similarity also does not imply identical
+Euclidean GMRES residual histories, because $A_1$
+need not be orthogonal.
+
+\textbf{Step 3: Connect the preconditioner to convergence.}
+
+The original stationary iteration converges for
+all starting points precisely when $\rho(T)<1$.
+If this is true, then $T^\nu\to0$ as $\nu\to\infty$,
+and hence
+\[
+M^{-1}A\to I,\qquad AM^{-1}\to I.
+\]
+Since $A$ is nonsingular, this means the
+fixed-iteration approximate inverse tends to
+$A^{-1}$ as the inner iteration count grows.
+
+Also, if $\lambda_j$ are the eigenvalues of $T$,
+the eigenvalues of the two preconditioned matrices are
+\[
+\theta_j=1-\lambda_j^\nu.
+\]
+When $\rho(T)<1$, all $\theta_j$ are nonzero, so
+the preconditioner itself is nonsingular for
+every positive integer $\nu$.
+Without the convergence assumption in part (a),
+the fixed-iteration operator could be singular;
+the algebraic expressions still hold.
+
+Of course, increasing $\nu$ comes at a cost:
+each outer iteration now requires more work.
+Thus one should balance the quality of the
+approximate inverse against the cost of applying it.
+Furthermore, eigenvalues clustered near one do not
+by themselves guarantee rapid GMRES convergence
+for a highly nonnormal matrix. The identity limit
+as $\nu$ grows, however, is an operator statement,
+not just an eigenvalue statement.
+
+\textbf{An important special case: Jacobi preconditioning.}
+
+Suppose $A_1=D$, the diagonal part of $A$, and
+$A_2=D-A$. Then the left-hand iteration matrix is
+$T=I-D^{-1}A$, as in the Jacobi method.
+For $\nu=1$,
+\[
+M^{-1}=D^{-1},\qquad AM^{-1}=AD^{-1}.
+\]
+For $\nu=2$,
+\[
+M^{-1}=(2I-D^{-1}A)D^{-1}.
+\]
+This generalizes the two-step Jacobi preconditioner
+we studied in the earlier advanced topics chapters.
+
+\textbf{Part (b): First inspect the literal stopping condition.}
+
+The given stationary iteration is defined by
+\[
+A_1x^{(k+1)}=A_2x^{(k)}+b.
+\]
+Consequently,
+\[
+A_1x^{(k+1)}-A_2x^{(k)}-b=0
+\]
+at every step in exact arithmetic. This is the
+residual of the inner equation defining $x^{(k+1)}$,
+not the residual of the original system $Ax=b$.
+
+Therefore the condition stated in the source,
+\[
+\|A_1x^{(k+1)}-A_2x^{(k)}-b\|_2
+\leq\varepsilon\|b\|_2,
+\]
+is automatically satisfied after the first update.
+If this literal rule is used, the algorithm always
+stops after one inner iteration from zero. In exact
+arithmetic, the preconditioner is then the fixed
+operator
+\[
+\boxed{M^{-1}=A_1^{-1}.}
+\]
+This is not an adaptive stopping condition.
+Unless the inner equations themselves are solved
+inexactly, the quantity being tested gives no
+information about how close $x^{(k+1)}$ is to solving
+$Ax=b$.
+
+\textbf{Step 1: Use the residual of the original system.}
+
+To check convergence of the stationary iteration,
+we should instead test
+\[
+\|b-Ax^{(k+1)}\|_2\leq\varepsilon\|b\|_2.
+\]
+Using $A=A_1-A_2$ and the update equation,
+\begin{align*}
+b-Ax^{(k+1)}
+&=b-A_1x^{(k+1)}+A_2x^{(k+1)}\\
+&=b-(A_2x^{(k)}+b)+A_2x^{(k+1)}\\
+&=A_2(x^{(k+1)}-x^{(k)}).
+\end{align*}
+The original system residual is generally nonzero.
+It vanishes at the exact solution.
+
+For an arbitrary input $r$, let $z_*=A^{-1}r$ and
+start the inner solver from zero. The error obeys
+\[
+z_*-z^{(j)}=T^j z_*.
+\]
+Hence the residual after $j$ inner steps is
+\begin{align*}
+r-Az^{(j)}
+&=AT^jA^{-1}r\\
+&=A_1T^jA_1^{-1}r\\
+&=(A_2A_1^{-1})^j r.
+\end{align*}
+In the second equality, we used $A=A_1(I-T)$ and
+the fact that $I-T$ commutes with $T^j$.
+This is also obtained directly by subtracting
+the right-preconditioned expression from the
+identity.
+
+The convergence assumption ensures that this residual
+tends to zero. Thus for each nonzero input $r$,
+a positive stopping tolerance is eventually
+satisfied. The required number of steps, however,
+can depend on the direction of $r$.
+
+\textbf{Step 2: Show that the preconditioner can change.}
+
+Let $\nu(r)$ denote the number of steps needed to
+satisfy the residual-based tolerance for the input $r$.
+Then the returned correction is
+\[
+\mathcal M(r)=\left(\sum_{j=0}^{\nu(r)-1}T^j\right)A_1^{-1}r.
+\]
+Because the truncation index depends on $r$, the
+mapping need not be representable by a single
+fixed matrix $M^{-1}$. It may even be nonlinear
+as a function of the input, despite each individual
+stationary update being linear.
+
+Here is an explicit example. Choose
+\[
+A_1=I_2,\qquad A_2=\begin{pmatrix}1/2&0\\0&1/4\end{pmatrix}.
+\]
+Then
+\[
+A=A_1-A_2=\begin{pmatrix}1/2&0\\0&3/4\end{pmatrix},
+\qquad T=A_2,
+\]
+so $\rho(T)=1/2<1$.
+Set $\varepsilon=0.3$ and require at least one
+inner step.
+
+For $r=e_1$, the residual norms relative to
+$\|r\|_2=1$ after one and two steps are respectively
+$1/2$ and $1/4$. The tolerance is first satisfied
+after two steps, and the returned vector is
+\[
+\mathcal M(e_1)=(I+T)e_1=\frac32e_1.
+\]
+For $r=e_2$, the first residual norm is $1/4$,
+so the tolerance is satisfied after just one step:
+\[
+\mathcal M(e_2)=e_2.
+\]
+Now consider $r=e_1+e_2$. Its first relative residual
+norm is
+\[
+\frac{\|T(e_1+e_2)\|_2}{\|e_1+e_2\|_2}
+=\sqrt{\frac{(1/2)^2+(1/4)^2}{2}}
+=\sqrt{5/32}>0.3.
+\]
+After the second step the relative residual is
+\[
+\sqrt{\frac{(1/4)^2+(1/16)^2}{2}}
+=\sqrt{17/512}<0.3.
+\]
+Therefore
+\[
+\mathcal M(e_1+e_2)=(I+T)(e_1+e_2)
+=\frac32e_1+\frac54e_2.
+\]
+But
+\[
+\mathcal M(e_1)+\mathcal M(e_2)=\frac32e_1+e_2
+\ne\mathcal M(e_1+e_2).
+\]
+This proves that the adaptively stopped inner solver
+is not necessarily a linear mapping. It cannot
+generally be treated as multiplication by a single
+fixed inverse preconditioner.
+
+\textbf{Step 3: Identify the appropriate outer Krylov method.}
+
+Ordinary right-preconditioned GMRES constructs a
+Krylov basis for a fixed linear operator $AM^{-1}$.
+Its mathematical foundation assumes that the same
+operator is applied at every Arnoldi step.
+
+For variable or nonlinear preconditioning, a suitable
+method is \emph{flexible GMRES} (FGMRES).
+The main idea is to store the preconditioned search
+directions separately from the Arnoldi basis vectors.
+
+For an initial guess $x_0$ with
+$r_0=b-Ax_0\ne0$, set
+\[
+\beta=\|r_0\|_2,\qquad v_1=r_0/\beta.
+\]
+At the $j$th outer step, apply the current
+preconditioning procedure to $v_j$:
+\[
+z_j=\mathcal M_j(v_j).
+\]
+For a residual-tolerance based inner solver,
+this means the number of inner iterations may
+change from one application to another.
+
+Now compute $w=Az_j$ and orthogonalize it against
+$v_1,\ldots,v_j$:
+\begin{align*}
+h_{ij}&=v_i^Tw,\qquad i=1,\ldots,j,\\
+w&\leftarrow w-h_{ij}v_i
+\quad\text{at each orthogonalization step},\\
+h_{j+1,j}&=\|w\|_2.
+\end{align*}
+If $h_{j+1,j}>0$, set $v_{j+1}=w/h_{j+1,j}$.
+This is the Arnoldi orthogonalization, but with
+$Az_j$ instead of a single fixed linear operator
+acting on $v_j$.
+
+After $m$ steps without breakdown, collect
+\[
+Z_m=\begin{pmatrix}z_1&\cdots&z_m\end{pmatrix},
+\qquad
+V_{m+1}=\begin{pmatrix}v_1&\cdots&v_{m+1}\end{pmatrix}.
+\]
+By construction,
+\[
+AZ_m=V_{m+1}\underline H_m,
+\]
+where $\underline H_m$ is $(m+1)\times m$ upper
+Hessenberg. The FGMRES approximation takes the form
+\[
+x_m=x_0+Z_my.
+\]
+Its original residual is
+\begin{align*}
+b-Ax_m&=r_0-AZ_my\\
+&=V_{m+1}(\beta e_1-\underline H_my).
+\end{align*}
+Since $V_{m+1}$ has orthonormal columns,
+\[
+\|b-Ax_m\|_2=\|\beta e_1-\underline H_my\|_2.
+\]
+Thus FGMRES obtains the coefficient vector by solving
+the small least-squares problem
+\[
+\boxed{y_m\in\operatorname*{arg\,min}_{y\in\R^m}
+\|\beta e_1-\underline H_my\|_2,
+\qquad x_m=x_0+Z_my_m.}
+\]
+
+This formulation does not require
+$Z_m=M^{-1}V_m$ for one fixed matrix $M^{-1}$.
+The individual $z_j$ can come from different
+preconditioning operations. If the same fixed
+linear preconditioner is used throughout, then
+$Z_m=M^{-1}V_m$ and the construction reduces to
+standard right-preconditioned GMRES.
+
+The price of flexibility is extra storage for
+the preconditioned directions $z_j$. Also, just as
+with other Krylov methods, breakdown and rank
+deficiency in the projected problem must be handled
+appropriately; flexibility by itself is not a guarantee
+that any arbitrarily chosen preconditioning strategy
+will converge.
+
+\[
+\boxed{\text{A suitable method for variable
+preconditioning is FGMRES.}}
+\]
+
+\textbf{MATLAB demonstration of the inner preconditioner.}
+
+We first verify the fixed-iteration expression.
+Then we demonstrate that the adaptive inner solver
+may use different numbers of steps.
+\begin{verbatim}
+A1 = eye(2);
+A2 = diag([1/2 1/4]);
+A = A1-A2;
+T = A1\A2;
+nu = 3;
+P = zeros(2);
+Tp = eye(2);
+for j = 1:nu
+    P = P+Tp;
+    Tp = Tp*T;
+end
+Minv = P/A1;
+norm(A*Minv-(eye(2)-(A2/A1)^nu),'fro')
+% Adaptive inner solve, starting from zero each time.
+tol = 0.3;
+for r = [1 0 1; 0 1 1]
+    z = zeros(2,1);
+    count = 0;
+    while true
+        z = A1\(A2*z+r);
+        count = count+1;
+        if norm(r-A*z) <= tol*norm(r)
+            break
+        end
+    end
+    fprintf('Inner steps: %d\n',count);
+    disp(z)
+end
+\end{verbatim}
+This prints inner step counts $2,1,2$ for the three
+input vectors. The first portion forms a matrix
+only to verify the formula on a small example.
+For large systems the fixed or adaptive
+preconditioner should be applied as an iterative
+procedure, without constructing an explicit inverse.
+
+\textbf{Summary of the stopping-criterion distinction.}
+With the literal examination criterion, the fixed
+one-step operator $A_1^{-1}$ is obtained.
+With the corrected residual-based criterion, the
+number of steps may depend on the input vector;
+flexible GMRES is designed to accommodate exactly
+this kind of variable preconditioning.
+\end{solution}
