@@ -1082,135 +1082,22 @@ equivalence transformations.
 
 \bigskip
 \noindent
-\textbf{Part (2): Equivalence implies solvability.}
+\textbf{Part (2): Converse implication.}
 
-The converse is more interesting because we are not
-given the matrices $X$ and $Y$.
-
-Instead, we know only that
+Suppose that
 \[
-M=
-\begin{pmatrix}
-A&0\\
-C&B
-\end{pmatrix}
-\]
-and
-\[
-D=
-\begin{pmatrix}
-A&0\\
-0&B
-\end{pmatrix}
+M=\begin{pmatrix}A&0\\C&B\end{pmatrix},
+\qquad
+D=\begin{pmatrix}A&0\\0&B\end{pmatrix}
 \]
 are equivalent.
 
 Since equivalent matrices have the same rank,
 \[
 \operatorname{rank}(M)
-=
-\operatorname{rank}(D).
+=\operatorname{rank}(D)
+=\operatorname{rank}(A)+\operatorname{rank}(B).
 \]
-
-Moreover, because $D$ is block diagonal,
-\[
-\operatorname{rank}(D)
-=
-\operatorname{rank}(A)+\operatorname{rank}(B).
-\]
-
-Thus,
-\begin{equation}
-\operatorname{rank}(M)
-=
-\operatorname{rank}(A)+\operatorname{rank}(B).
-\label{eq:roth-rank-equality}
-\end{equation}
-
-Our task is to use this rank equality to construct
-matrices $X$ and $Y$.
-
-\medskip
-\noindent
-\textbf{Step 1: Discover the necessary compatibility condition.}
-
-Before using the rank equality, let us temporarily
-suppose that the desired equation has a solution:
-\[
-XA-3BY=C.
-\]
-
-Take any vector $u\in\ker A$.
-
-By definition,
-\[
-Au=0.
-\]
-
-Applying the matrix equation to $u$ gives
-\[
-XAu-3BYu=Cu.
-\]
-
-Since $Au=0$, this reduces to
-\[
-Cu=-3BYu=B(-3Yu).
-\]
-
-The vector on the right belongs to the image of $B$.
-
-Therefore,
-\[
-Cu\in\operatorname{im}B
-\qquad
-\text{for every }u\in\ker A.
-\]
-
-We have discovered the necessary condition
-\begin{equation}
-\boxed{
-C(\ker A)\subseteq\operatorname{im}B.
-}
-\label{eq:roth-compatibility}
-\end{equation}
-
-Here
-\[
-C(\ker A)=\{Cu:u\in\ker A\}
-\]
-denotes the image of the null space of $A$ under the
-linear transformation $C$.
-
-\medskip
-\noindent
-\textbf{Why is this condition natural?}
-
-The contribution $XA$ vanishes on every vector in
-$\ker A$.
-
-Consequently, no matter how we choose $X$, it cannot
-help us reproduce $Cu$ when $u\in\ker A$.
-
-For such vectors, the entire contribution must come
-from $-3BYu$.
-
-However, every vector produced by $BY$ necessarily
-belongs to $\operatorname{im}B$.
-
-Thus, if there exists even one vector $u\in\ker A$
-such that
-\[
-Cu\notin\operatorname{im}B,
-\]
-then the equation cannot have a solution.
-
-Our next objective is to show that the rank equality
-in \eqref{eq:roth-rank-equality} guarantees precisely
-this compatibility condition.
-
-\medskip
-\noindent
-\textbf{Step 2: Understand how the block $C$ affects rank.}
 
 Let
 \[
@@ -1218,14 +1105,63 @@ r=\operatorname{rank}(A),
 \qquad
 s=\operatorname{rank}(B).
 \]
+Thus,
+\[
+\operatorname{rank}(M)=r+s.
+\]
 
-Choose vectors $u_1,\ldots,u_r$ such that
+We want to construct matrices $X$ and $Y$ such that
+\[
+XA-3BY=C.
+\]
+
+\medskip
+\noindent
+\textbf{Step 1: Understand what we need to prove.}
+
+Rearrange the desired equation as
+\[
+XA=C+3BY.
+\]
+
+Suppose $u\in\ker A$. Then $Au=0$, and hence
+\[
+XAu=0.
+\]
+
+Therefore, for the equation to hold, we must have
+\[
+Cu+3BYu=0,
+\]
+or equivalently,
+\[
+Cu=B(-3Yu).
+\]
+
+This means that $Cu$ must belong to the column
+space of $B$.
+
+Thus, a necessary condition for solvability is
+\[
+\boxed{C(\ker A)\subseteq\operatorname{im}B.}
+\]
+
+We will first show that the given rank equality
+guarantees this condition.
+
+\medskip
+\noindent
+\textbf{Step 2: Use the rank condition.}
+
+Since $\operatorname{rank}(A)=r$, we can choose
+vectors $u_1,\ldots,u_r$ such that
 \[
 Au_1,\ldots,Au_r
 \]
 form a basis of $\operatorname{im}A$.
 
-Similarly, choose vectors $v_1,\ldots,v_s$ such that
+Similarly, since $\operatorname{rank}(B)=s$,
+we can choose vectors $v_1,\ldots,v_s$ such that
 \[
 Bv_1,\ldots,Bv_s
 \]
@@ -1233,75 +1169,40 @@ form a basis of $\operatorname{im}B$.
 
 Now observe that
 \[
-M
-\begin{pmatrix}
-u_i\\
-0
-\end{pmatrix}
+M\begin{pmatrix}u_i\\0\end{pmatrix}
 =
-\begin{pmatrix}
-Au_i\\
-Cu_i
-\end{pmatrix},
+\begin{pmatrix}Au_i\\Cu_i\end{pmatrix},
 \]
 and
 \[
-M
-\begin{pmatrix}
-0\\
-v_j
-\end{pmatrix}
+M\begin{pmatrix}0\\v_j\end{pmatrix}
 =
-\begin{pmatrix}
-0\\
-Bv_j
-\end{pmatrix}.
+\begin{pmatrix}0\\Bv_j\end{pmatrix}.
 \]
 
-Hence the following $r+s$ vectors belong to
-$\operatorname{im}M$:
+Therefore, the following $r+s$ vectors belong
+to the column space of $M$:
 \[
-\begin{pmatrix}
-Au_1\\
-Cu_1
-\end{pmatrix},
+\begin{pmatrix}Au_1\\Cu_1\end{pmatrix},
 \ldots,
-\begin{pmatrix}
-Au_r\\
-Cu_r
-\end{pmatrix},
-\quad
-\begin{pmatrix}
-0\\
-Bv_1
-\end{pmatrix},
+\begin{pmatrix}Au_r\\Cu_r\end{pmatrix},
+\]
+\[
+\begin{pmatrix}0\\Bv_1\end{pmatrix},
 \ldots,
-\begin{pmatrix}
-0\\
-Bv_s
-\end{pmatrix}.
+\begin{pmatrix}0\\Bv_s\end{pmatrix}.
 \]
 
 We claim that these vectors are linearly independent.
 
-To see this, suppose that
+To see this, suppose
 \[
 \sum_{i=1}^{r}\alpha_i
-\begin{pmatrix}
-Au_i\\
-Cu_i
-\end{pmatrix}
+\begin{pmatrix}Au_i\\Cu_i\end{pmatrix}
 +
 \sum_{j=1}^{s}\beta_j
-\begin{pmatrix}
-0\\
-Bv_j
-\end{pmatrix}
-=
-\begin{pmatrix}
-0\\
-0
-\end{pmatrix}.
+\begin{pmatrix}0\\Bv_j\end{pmatrix}
+=0.
 \]
 
 Comparing the upper blocks gives
@@ -1314,7 +1215,7 @@ Since $Au_1,\ldots,Au_r$ are linearly independent,
 \alpha_1=\cdots=\alpha_r=0.
 \]
 
-The lower block therefore reduces to
+The lower blocks then give
 \[
 \sum_{j=1}^{s}\beta_j Bv_j=0.
 \]
@@ -1324,90 +1225,34 @@ Since $Bv_1,\ldots,Bv_s$ are linearly independent,
 \beta_1=\cdots=\beta_s=0.
 \]
 
-This proves the claim.
+Hence, the $r+s$ vectors are linearly independent.
 
-Consequently,
-\[
-\boxed{
-\operatorname{rank}(M)
-\geq
-\operatorname{rank}(A)+\operatorname{rank}(B).
-}
-\]
-
-This inequality holds for every matrix $C$.
-
-The block $C$ cannot decrease the rank below the sum
-of the ranks of the diagonal blocks. It can, however,
-increase the rank.
-
-For example, if $A=B=0$ and $C=I_n$, then
-\[
-M=
-\begin{pmatrix}
-0&0\\
-I_n&0
-\end{pmatrix}
-\]
-has rank $n$, even though
-\[
-\operatorname{rank}(A)+\operatorname{rank}(B)=0.
-\]
-
-\medskip
-\noindent
-\textbf{Step 3: Use rank equality to establish compatibility.}
-
-By assumption,
+But we already know that
 \[
 \operatorname{rank}(M)=r+s.
 \]
 
-In Step 2, we constructed exactly $r+s$ linearly
-independent vectors in $\operatorname{im}M$.
+Therefore, these vectors form a basis of
+$\operatorname{im}M$.
 
-Since the dimension of $\operatorname{im}M$ is $r+s$,
-these vectors must form a basis of $\operatorname{im}M$.
-
-Now take an arbitrary vector $u\in\ker A$.
-
-Since $Au=0$,
+Now take any $u\in\ker A$. Since $Au=0$,
 \[
-M
-\begin{pmatrix}
-u\\
-0
-\end{pmatrix}
+M\begin{pmatrix}u\\0\end{pmatrix}
 =
-\begin{pmatrix}
-0\\
-Cu
-\end{pmatrix}.
+\begin{pmatrix}0\\Cu\end{pmatrix}.
 \]
 
-This vector belongs to $\operatorname{im}M$ and must
-therefore be a linear combination of the basis vectors
-constructed above.
-
-Hence there exist scalars $\alpha_i$ and $\beta_j$
-such that
+This vector belongs to $\operatorname{im}M$,
+so it must be a linear combination of the basis
+vectors constructed above. Thus,
 \[
-\begin{pmatrix}
-0\\
-Cu
-\end{pmatrix}
+\begin{pmatrix}0\\Cu\end{pmatrix}
 =
 \sum_{i=1}^{r}\alpha_i
-\begin{pmatrix}
-Au_i\\
-Cu_i
-\end{pmatrix}
+\begin{pmatrix}Au_i\\Cu_i\end{pmatrix}
 +
 \sum_{j=1}^{s}\beta_j
-\begin{pmatrix}
-0\\
-Bv_j
-\end{pmatrix}.
+\begin{pmatrix}0\\Bv_j\end{pmatrix}.
 \]
 
 Comparing the upper blocks gives
@@ -1415,922 +1260,205 @@ Comparing the upper blocks gives
 0=\sum_{i=1}^{r}\alpha_i Au_i.
 \]
 
-The linear independence of $Au_1,\ldots,Au_r$ implies
-that
+By linear independence,
 \[
 \alpha_1=\cdots=\alpha_r=0.
 \]
 
-Consequently, comparing the lower blocks yields
+Consequently, comparing the lower blocks gives
 \[
 Cu=\sum_{j=1}^{s}\beta_j Bv_j.
 \]
 
-Equivalently,
-\[
-Cu=B\left(\sum_{j=1}^{s}\beta_jv_j\right).
-\]
+Therefore, $Cu$ is a linear combination of
+vectors in the column space of $B$.
 
-Therefore,
+Hence,
 \[
 Cu\in\operatorname{im}B.
 \]
 
 Since $u\in\ker A$ was arbitrary, we conclude that
 \[
-\boxed{
-C(\ker A)\subseteq\operatorname{im}B.
-}
+\boxed{C(\ker A)\subseteq\operatorname{im}B.}
 \]
-
-This is exactly the compatibility condition that we
-discovered in Step 1.
 
 \medskip
 \noindent
-\textbf{Step 4: Construct the matrix $Y$.}
+\textbf{Step 3: Construct the matrices $X$ and $Y$.}
 
-We now know that
+Let $w_1,\ldots,w_k$ be a basis of $\ker A$.
+
+By the rank--nullity theorem,
 \[
-C(\ker A)\subseteq\operatorname{im}B.
+k=n-r.
 \]
 
-Rewrite the desired equation as
+Recall that the vectors $u_1,\ldots,u_r$ were
+chosen so that $Au_1,\ldots,Au_r$ form a basis
+of $\operatorname{im}A$.
+
+We claim that
 \[
-XA=C+3BY.
+\{w_1,\ldots,w_k,u_1,\ldots,u_r\}
+\]
+forms a basis of $\mathbb{R}^n$.
+
+Indeed, suppose
+\[
+\sum_{i=1}^{k}a_iw_i+
+\sum_{j=1}^{r}b_ju_j=0.
 \]
 
-The left-hand side automatically vanishes on $\ker A$.
-
-Our first objective is therefore to choose $Y$ so that
-the right-hand side also vanishes on $\ker A$.
-
-Let
+Applying $A$ to both sides gives
 \[
-w_1,\ldots,w_k
+\sum_{j=1}^{r}b_jAu_j=0,
 \]
-be a basis of $\ker A$.
+because $Aw_i=0$ for every $i$.
 
-By the basis extension theorem, we can extend this
-basis to a basis of $\mathbb{R}^n$:
+Since $Au_1,\ldots,Au_r$ are linearly independent,
+all the coefficients $b_j$ must be zero.
+
+The remaining equation is
 \[
-\mathcal{B}
-=
-\{w_1,\ldots,w_k,w_{k+1},\ldots,w_n\}.
+\sum_{i=1}^{k}a_iw_i=0.
 \]
 
-For every $i=1,\ldots,k$, the compatibility condition
-guarantees that
+Since the $w_i$ are also linearly independent,
+all the coefficients $a_i$ must be zero.
+
+Thus, we have $k+r=n$ linearly independent
+vectors, which form a basis of $\mathbb{R}^n$.
+
+The advantage of this basis is that we can
+construct $X$ and $Y$ by treating the two
+groups of vectors separately.
+
+\medskip
+\noindent
+\emph{First group: Vectors in $\ker A$.}
+
+For every $w_i\in\ker A$, we have already proved
+that
 \[
 Cw_i\in\operatorname{im}B.
 \]
 
-Thus, there exists a vector $z_i$ satisfying
+Therefore, there exists a vector $z_i$ such that
 \[
 Bz_i=Cw_i.
 \]
 
-Define a linear transformation $Y$ by prescribing
-its action on the basis $\mathcal{B}$:
-\[
-Yw_i=
-\begin{cases}
--\dfrac{1}{3}z_i,&1\leq i\leq k,\\[2mm]
-0,&k<i\leq n.
-\end{cases}
-\]
-
-Recall that specifying the images of all vectors in
-a basis uniquely determines a linear transformation.
-
-For $i=1,\ldots,k$, we have
-\begin{align*}
-(C+3BY)w_i
-&=Cw_i+3BYw_i\\
-&=Cw_i+3B\left(-\frac13z_i\right)\\
-&=Cw_i-Bz_i\\
-&=0.
-\end{align*}
-
-Since $w_1,\ldots,w_k$ span $\ker A$, linearity gives
-\[
-(C+3BY)u=0
-\qquad
-\text{for every }u\in\ker A.
-\]
-
 Define
 \[
-F=C+3BY.
+Yw_i=-\frac{1}{3}z_i.
 \]
 
 Then
-\[
-\boxed{\ker A\subseteq\ker F.}
-\]
+\begin{align*}
+(XA-3BY)w_i
+&=XAw_i-3BYw_i\\
+&=0-3B\left(-\frac{1}{3}z_i\right)\\
+&=Bz_i\\
+&=Cw_i.
+\end{align*}
 
-It remains to find a matrix $X$ satisfying
-\[
-XA=F.
-\]
+Thus, the desired equation holds on every
+basis vector of $\ker A$.
+
+Notice that we did not need to specify $X$
+here because $Aw_i=0$.
 
 \medskip
 \noindent
-\textbf{Step 5: Construct the matrix $X$.}
+\emph{Second group: The remaining basis vectors.}
 
-We now encounter a fundamental question:
-
-\begin{quote}
-Given two matrices $A$ and $F$, under what condition
-does there exist a matrix $X$ such that $XA=F$?
-\end{quote}
-
-The answer is
+For each $u_j$, define
 \[
-\boxed{
-XA=F\text{ is solvable}
-\iff
-\ker A\subseteq\ker F.
-}
+Yu_j=0
+\]
+and
+\[
+X(Au_j)=Cu_j.
 \]
 
-The necessity is immediate. If $XA=F$ and $Au=0$,
-then
+This definition of $X$ is possible because
+$Au_1,\ldots,Au_r$ are linearly independent.
+
+We can extend these vectors to a basis of
+$\mathbb{R}^n$ and define $X$ to be zero
+on the additional basis vectors.
+
+Now,
+\begin{align*}
+(XA-3BY)u_j
+&=XAu_j-3BYu_j\\
+&=Cu_j-0\\
+&=Cu_j.
+\end{align*}
+
+Thus, the desired equation also holds on
+every remaining basis vector.
+
+\medskip
+\noindent
+\textbf{Step 4: Complete the proof.}
+
+We have constructed linear maps $X$ and $Y$
+such that
 \[
-Fu=XAu=0.
+(XA-3BY)w_i=Cw_i
 \]
-
-Let us prove sufficiency constructively.
-
-Since
+for every $i=1,\ldots,k$, and
 \[
-\{w_1,\ldots,w_k\}
+(XA-3BY)u_j=Cu_j
 \]
-is a basis of $\ker A$ and
+for every $j=1,\ldots,r$.
+
+But
 \[
-\{w_1,\ldots,w_n\}
+\{w_1,\ldots,w_k,u_1,\ldots,u_r\}
 \]
-is a basis of $\mathbb{R}^n$, the vectors
-\[
-Aw_{k+1},\ldots,Aw_n
-\]
-form a basis of $\operatorname{im}A$.
+is a basis of $\mathbb{R}^n$.
 
-Indeed, they span $\operatorname{im}A$ because the
-first $k$ basis vectors are annihilated by $A$.
+Recall that two linear transformations are
+equal if they agree on every vector of a basis.
 
-To establish linear independence, suppose that
-\[
-\sum_{i=k+1}^{n}\gamma_iAw_i=0.
-\]
-
-Then
-\[
-A\left(\sum_{i=k+1}^{n}\gamma_iw_i\right)=0,
-\]
-which means
-\[
-\sum_{i=k+1}^{n}\gamma_iw_i\in\ker A.
-\]
-
-But $\ker A$ is spanned by $w_1,\ldots,w_k$.
-The linear independence of the full basis therefore
-forces every $\gamma_i$ to be zero.
-
-We may now define $X$ on this basis of
-$\operatorname{im}A$ by
-\[
-X(Aw_i)=Fw_i,
-\qquad i=k+1,\ldots,n.
-\]
-
-Extend the basis of $\operatorname{im}A$ to a basis
-of $\mathbb{R}^n$, and define $X$ to send the additional
-basis vectors to zero.
-
-This determines a linear transformation
-\[
-X:\mathbb{R}^n\longrightarrow\mathbb{R}^n.
-\]
-
-We now verify that $XA=F$.
-
-For $i=1,\ldots,k$,
-\[
-XAw_i=X0=0=Fw_i,
-\]
-where the last equality follows from
-$\ker A\subseteq\ker F$.
-
-For $i=k+1,\ldots,n$, our construction gives
-\[
-XAw_i=Fw_i.
-\]
-
-Thus, $XA$ and $F$ agree on every vector of the basis
-$\mathcal{B}$.
-
-Two linear transformations that agree on a basis
-agree everywhere. Therefore,
-\[
-XA=F.
-\]
-
-Recalling that $F=C+3BY$, we obtain
-\[
-XA=C+3BY,
-\]
-or equivalently,
+Therefore,
 \[
 \boxed{XA-3BY=C.}
 \]
 
-This completes the converse and hence the proof.
+This completes the proof of the converse.
 
 \bigskip
 \noindent
-\textbf{Illustrative numerical example.}
+\textbf{Important problem-solving strategy.}
 
-To understand the construction more concretely,
-consider
+When solving a matrix equation of the form
 \[
-A=
-\begin{pmatrix}
-1&0\\
-0&0
-\end{pmatrix},
-\qquad
-B=
-\begin{pmatrix}
-0&0\\
-0&1
-\end{pmatrix},
-\qquad
-C=
-\begin{pmatrix}
-2&0\\
-3&6
-\end{pmatrix}.
+XA-BY=C,
+\]
+it is useful to separate the domain into two
+groups of basis vectors:
+
+\begin{itemize}
+    \item Vectors in $\ker A$: the term $XA$
+    vanishes, so the contribution must come
+    entirely from $BY$.
+
+    \item The remaining basis vectors:
+    we may choose $Y$ to vanish and construct
+    $X$ to supply the required contribution.
+\end{itemize}
+
+The fundamental compatibility condition is
+therefore
+\[
+\boxed{C(\ker A)\subseteq\operatorname{im}B.}
 \]
 
-Both $A$ and $B$ are singular, so we cannot solve
-the equation simply by multiplying by an inverse.
-
-Nevertheless, we will construct matrices $X$ and $Y$
-satisfying
-\[
-XA-3BY=C.
-\]
-
-\medskip
-\noindent
-\emph{Step 1: Check the compatibility condition.}
-
-We have
-\[
-\ker A=
-\operatorname{span}\left\{
-\begin{pmatrix}
-0\\
-1
-\end{pmatrix}
-\right\},
-\]
-and
-\[
-\operatorname{im}B=
-\operatorname{span}\left\{
-\begin{pmatrix}
-0\\
-1
-\end{pmatrix}
-\right\}.
-\]
-
-Furthermore,
-\[
-C
-\begin{pmatrix}
-0\\
-1
-\end{pmatrix}
-=
-\begin{pmatrix}
-0\\
-6
-\end{pmatrix}
-\in\operatorname{im}B.
-\]
-
-Therefore,
-\[
-C(\ker A)\subseteq\operatorname{im}B.
-\]
-
-We expect the equation to be solvable.
-
-\medskip
-\noindent
-\emph{Step 2: Construct $Y$.}
-
-Let
-\[
-e_1=
-\begin{pmatrix}
-1\\
-0
-\end{pmatrix},
-\qquad
-e_2=
-\begin{pmatrix}
-0\\
-1
-\end{pmatrix}.
-\]
-
-Since $\ker A=\operatorname{span}\{e_2\}$, we want
-\[
-(C+3BY)e_2=0.
-\]
-
-Equivalently,
-\[
-3BYe_2=-Ce_2
-=
-\begin{pmatrix}
-0\\
--6
-\end{pmatrix}.
-\]
-
-One possible choice is
-\[
-Ye_2=
-\begin{pmatrix}
-0\\
--2
-\end{pmatrix},
-\qquad
-Ye_1=
-\begin{pmatrix}
-0\\
-0
-\end{pmatrix}.
-\]
-
-Since the columns of a matrix are the images of the
-standard basis vectors, we obtain
-\[
-Y=
-\begin{pmatrix}
-0&0\\
-0&-2
-\end{pmatrix}.
-\]
-
-Consequently,
-\begin{align*}
-F=C+3BY
-&=
-\begin{pmatrix}
-2&0\\
-3&6
-\end{pmatrix}
-+
-3
-\begin{pmatrix}
-0&0\\
-0&-2
-\end{pmatrix}\\
-&=
-\begin{pmatrix}
-2&0\\
-3&0
-\end{pmatrix}.
-\end{align*}
-
-Notice that $Fe_2=0$, as required.
-
-\medskip
-\noindent
-\emph{Step 3: Construct $X$.}
-
-We must solve
-\[
-XA=
-\begin{pmatrix}
-2&0\\
-3&0
-\end{pmatrix}.
-\]
-
-Writing
-\[
-X=
-\begin{pmatrix}
-x_{11}&x_{12}\\
-x_{21}&x_{22}
-\end{pmatrix},
-\]
-we obtain
-\[
-XA=
-\begin{pmatrix}
-x_{11}&x_{12}\\
-x_{21}&x_{22}
-\end{pmatrix}
-\begin{pmatrix}
-1&0\\
-0&0
-\end{pmatrix}
-=
-\begin{pmatrix}
-x_{11}&0\\
-x_{21}&0
-\end{pmatrix}.
-\]
-
-Comparing entries gives
-\[
-x_{11}=2,
-\qquad
-x_{21}=3.
-\]
-
-The remaining entries are arbitrary. Choosing them
-to be zero gives
-\[
-X=
-\begin{pmatrix}
-2&0\\
-3&0
-\end{pmatrix}.
-\]
-
-\medskip
-\noindent
-\emph{Step 4: Verify the solution.}
-
-Direct computation gives
-\[
-XA-3BY
-=
-\begin{pmatrix}
-2&0\\
-3&0
-\end{pmatrix}
--
-\begin{pmatrix}
-0&0\\
-0&-6
-\end{pmatrix}
-=
-\begin{pmatrix}
-2&0\\
-3&6
-\end{pmatrix}
-=C.
-\]
-
-Hence one possible solution is
-\[
-\boxed{
-X=
-\begin{pmatrix}
-2&0\\
-3&0
-\end{pmatrix},
-\qquad
-Y=
-\begin{pmatrix}
-0&0\\
-0&-2
-\end{pmatrix}.
-}
-\]
-
-\medskip
-\noindent
-\textbf{What happens if compatibility fails?}
-
-Keep the same matrices $A$ and $B$, but replace $C$
-with
-\[
-\widetilde C=
-\begin{pmatrix}
-2&1\\
-3&6
-\end{pmatrix}.
-\]
-
-Then
-\[
-\widetilde Ce_2=
-\begin{pmatrix}
-1\\
-6
-\end{pmatrix}
-\notin\operatorname{im}B.
-\]
-
-Consequently, the equation
-\[
-XA-3BY=\widetilde C
-\]
-cannot have a solution.
-
-Indeed, applying the equation to $e_2$ would give
-\[
--3BYe_2=
-\begin{pmatrix}
-1\\
-6
-\end{pmatrix}.
-\]
-
-However, every vector in the image of $B$ has zero
-first coordinate. This is a contradiction.
-
-The corresponding block matrix is
-\[
-\widetilde M=
-\begin{pmatrix}
-1&0&0&0\\
-0&0&0&0\\
-2&1&0&0\\
-3&6&0&1
-\end{pmatrix}.
-\]
-
-Its rank is $3$, whereas
-\[
-\operatorname{rank}(A)+\operatorname{rank}(B)=2.
-\]
-
-Thus, the failure of compatibility introduces an
-additional independent direction into the image of
-the block matrix.
-
-\bigskip
-\noindent
-\textbf{Alternative approach: Using rank canonical forms.}
-
-The preceding proof is geometric and constructive.
-There is also a useful computational approach based
-on reducing matrices to their rank canonical forms.
-
-Suppose
-\[
-\operatorname{rank}(A)=r,
-\qquad
-\operatorname{rank}(B)=s.
-\]
-
-There exist invertible matrices $U,V,S,T$ such that
-\[
-UAV=
-\begin{pmatrix}
-I_r&0\\
-0&0
-\end{pmatrix}
-=E_r,
-\]
-and
-\[
-SBT=
-\begin{pmatrix}
-I_s&0\\
-0&0
-\end{pmatrix}
-=E_s.
-\]
-
-Multiplying the original equation
-\[
-XA-3BY=C
-\]
-on the left by $S$ and on the right by $V$ gives
-\[
-SXAV-3SBYV=SCV.
-\]
-
-Define
-\[
-\widehat X=SXU^{-1},
-\qquad
-\widehat Y=T^{-1}YV,
-\qquad
-\widehat C=SCV.
-\]
-
-Then the equation becomes
-\[
-\widehat X E_r-3E_s\widehat Y
-=\widehat C.
-\]
-
-Partition the transformed matrices according to
-the ranks $r$ and $s$:
-\[
-\widehat C=
-\begin{pmatrix}
-C_{11}&C_{12}\\
-C_{21}&C_{22}
-\end{pmatrix},
-\]
-where the first block row contains $s$ rows and the
-first block column contains $r$ columns.
-
-Use the same partition for $\widehat X$ and
-$\widehat Y$.
-
-We obtain
-\[
-\widehat X E_r=
-\begin{pmatrix}
-X_{11}&0\\
-X_{21}&0
-\end{pmatrix},
-\]
-and
-\[
-E_s\widehat Y=
-\begin{pmatrix}
-Y_{11}&Y_{12}\\
-0&0
-\end{pmatrix}.
-\]
-
-Therefore,
-\[
-\widehat X E_r-3E_s\widehat Y
-=
-\begin{pmatrix}
-X_{11}-3Y_{11}&-3Y_{12}\\
-X_{21}&0
-\end{pmatrix}.
-\]
-
-Comparing this expression with $\widehat C$ gives
-\[
-\begin{aligned}
-X_{11}-3Y_{11}&=C_{11},\\
--3Y_{12}&=C_{12},\\
-X_{21}&=C_{21},\\
-0&=C_{22}.
-\end{aligned}
-\]
-
-The first three equations can always be satisfied.
-
-The only obstruction is the last equation:
-\[
-\boxed{C_{22}=0.}
-\]
-
-In particular, when $C_{22}=0$, one possible choice is
-\[
-\widehat X=
-\begin{pmatrix}
-C_{11}&0\\
-C_{21}&0
-\end{pmatrix},
-\qquad
-\widehat Y=
-\begin{pmatrix}
-0&-\frac13C_{12}\\
-0&0
-\end{pmatrix}.
-\]
-
-We recover the original unknown matrices from
-\[
-\boxed{
-X=S^{-1}\widehat XU,
-\qquad
-Y=T\widehat YV^{-1}.
-}
-\]
-
-\medskip
-\noindent
-\textbf{How does this relate to the rank condition?}
-
-Applying the same transformations to $M$ gives
-\[
-\begin{pmatrix}
-U&0\\
-0&S
-\end{pmatrix}
-M
-\begin{pmatrix}
-V&0\\
-0&T
-\end{pmatrix}
-=
-\begin{pmatrix}
-E_r&0\\
-\widehat C&E_s
-\end{pmatrix}.
-\]
-
-Writing out the individual blocks,
-\[
-\begin{pmatrix}
-I_r&0&0&0\\
-0&0&0&0\\
-C_{11}&C_{12}&I_s&0\\
-C_{21}&C_{22}&0&0
-\end{pmatrix}.
-\]
-
-Using the identity block $I_r$, we can eliminate
-$C_{11}$ and $C_{21}$ by block row operations.
-
-Using the identity block $I_s$, we can eliminate
-$C_{12}$ by block column operations.
-
-The resulting matrix is
-\[
-\begin{pmatrix}
-I_r&0&0&0\\
-0&0&0&0\\
-0&0&I_s&0\\
-0&C_{22}&0&0
-\end{pmatrix}.
-\]
-
-Its rank is
-\[
-r+s+\operatorname{rank}(C_{22}).
-\]
-
-Since all transformations were invertible,
-\[
-\boxed{
-\operatorname{rank}(M)
-=
-r+s+\operatorname{rank}(C_{22}).
-}
-\]
-
-Consequently,
-\begin{align*}
-\operatorname{rank}(M)
-&=\operatorname{rank}(A)+\operatorname{rank}(B)\\
-&\iff \operatorname{rank}(C_{22})=0\\
-&\iff C_{22}=0\\
-&\iff XA-3BY=C\text{ is solvable}.
-\end{align*}
-
-This provides an alternative proof of the converse.
-
-It also reveals precisely how the incompatible part
-of $C$ contributes additional rank.
-
-\bigskip
-\noindent
-\textbf{Generalization and examination strategy.}
-
-The coefficient $3$ in the original problem is not
-essential.
-
-For any nonzero scalar $\alpha\in\mathbb{R}$,
-the equation
-\[
-XA-\alpha BY=C
-\]
-is equivalent to
-\[
-XA-BZ=C,
-\qquad Z=\alpha Y.
-\]
-
-Since $\alpha\neq 0$, every matrix $Z$ corresponds
-to exactly one matrix $Y=\alpha^{-1}Z$.
-
-Therefore, the same argument establishes
-\[
-\boxed{
-\begin{aligned}
-&XA-\alpha BY=C\text{ is solvable}\\
-&\quad\iff C(\ker A)\subseteq\operatorname{im}B\\
-&\quad\iff
-\operatorname{rank}
-\begin{pmatrix}
-A&0\\
-C&B
-\end{pmatrix}
-=
-\operatorname{rank}(A)+\operatorname{rank}(B)\\
-&\quad\iff
-\begin{pmatrix}
-A&0\\
-C&B
-\end{pmatrix}
-\text{ and }
-\begin{pmatrix}
-A&0\\
-0&B
-\end{pmatrix}
-\text{ are equivalent}.
-\end{aligned}
-}
-\]
-
-The assumption $\alpha\neq 0$ is essential. When
-$\alpha=0$, the equation reduces to $XA=C$, whose
-solvability condition is instead
-\[
-\ker A\subseteq\ker C.
-\]
-
-\medskip
-\noindent
-\textbf{Special cases worth remembering.}
-
-\begin{enumerate}
-    \item If $A$ is invertible, the equation is always
-    solvable. Simply choose
-    \[
-    Y=0,\qquad X=CA^{-1}.
-    \]
-
-    \item If $B$ is invertible, the equation is also
-    always solvable. Choose
-    \[
-    X=0,\qquad Y=-\frac13B^{-1}C.
-    \]
-
-    \item If both $A$ and $B$ are singular, solvability
-    is not guaranteed. We must examine the compatibility
-    condition
-    \[
-    C(\ker A)\subseteq\operatorname{im}B.
-    \]
-
-    \item If $B=0$, the equation becomes $XA=C$,
-    which is solvable if and only if
-    \[
-    \ker A\subseteq\ker C.
-    \]
-
-    \item If $A=0$, the equation becomes $-3BY=C$,
-    which is solvable if and only if
-    \[
-    \operatorname{im}C\subseteq\operatorname{im}B.
-    \]
-\end{enumerate}
-
-\medskip
-\noindent
-\textbf{Key lessons from this problem.}
-
-When encountering a similar matrix equation in an
-examination, remember the following strategy:
-
-\begin{enumerate}
-    \item Examine the null spaces and images before
-    attempting lengthy entry-by-entry calculations.
-
-    \item Apply the equation to vectors in $\ker A$.
-    This eliminates the unknown contribution $XA$
-    and reveals the compatibility condition.
-
-    \item When a block matrix contains an unwanted
-    off-diagonal block, consider invertible block
-    triangular matrices to eliminate that block.
-
-    \item Use matrix equivalence to convert a problem
-    about invertible transformations into a problem
-    about rank.
-
-    \item Construct unknown linear transformations
-    by specifying their actions on basis vectors.
-
-    \item Remember the fundamental factorization
-    criterion
-    \[
-    XA=F
-    \iff
-    \ker A\subseteq\ker F,
-    \]
-    where the left-hand side means that such a
-    matrix $X$ exists.
-
-    Similarly,
-    \[
-    BY=F
-    \iff
-    \operatorname{im}F\subseteq\operatorname{im}B,
-    \]
-    where the left-hand side means that such a
-    matrix $Y$ exists.
-\end{enumerate}
-
-These ideas are useful far beyond the present problem.
-They appear in block Gaussian elimination, rank
-factorizations, matrix equations, numerical linear
-algebra, and the study of linear transformations.
-
-\end{solution}
+The rank hypothesis guarantees this condition,
+and basis extension allows us to construct
+the desired solution. This result is a special case of
+\emph{Roth's equivalence theorem}.\end{solution}
