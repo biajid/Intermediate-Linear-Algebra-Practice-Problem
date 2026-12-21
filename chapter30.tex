@@ -1,0 +1,1737 @@
+% !TeX root = main.tex
+\chapter{Advanced Topics II}
+\label{chap:advanced-topics-ii}
+
+{\raggedright\noindent\textit{Sources: MATH 609-600, Sample Exam 1 (Numerical
+Linear Algebra), supplied in
+\texttt{Practice4Exam1.pdf}; and
+CSE 383C, Numerical Analysis: Linear Algebra, Final Exam,
+December 13, 2024, supplied in \texttt{final\_solns.pdf}.
+The questions are presented in their original order, with
+clarified hypotheses and expanded solutions.}\par}
+
+\section{Numerical Linear Algebra and Iterative Methods}
+
+For the relevant problems in this section, we use the following
+matrices:
+\[
+W=\begin{pmatrix}
+3&2&0&1\\2&5&1&1\\0&2&3&0\\1&1&0&3
+\end{pmatrix},
+\qquad V=\begin{pmatrix}
+3&2&0&0\\2&4&0&0\\0&0&1&1\\0&0&1&1
+\end{pmatrix},
+\]
+\[
+Z=\begin{pmatrix}
+2&1&0&0\\1&2&1&0\\0&1&2&1\\0&0&1&2
+\end{pmatrix}.
+\]
+All matrices and vectors are real unless stated otherwise.
+A subordinate matrix norm is a norm induced by a vector
+norm; in particular $\|AB\|\leq\|A\|\|B\|$ and $\|I\|=1$.
+SPD means symmetric positive definite.
+
+\begin{problem}
+Prove that the inverse of a nonsingular block upper triangular
+matrix is block upper triangular.
+\end{problem}
+\begin{solution}
+Consider first two square diagonal blocks:
+\[
+U=\begin{pmatrix}A&B\\0&D\end{pmatrix}.
+\]
+Since $\det(U)=\det(A)\det(D)\neq0$, both diagonal
+blocks are invertible. Write the unknown inverse as
+\[
+U^{-1}=\begin{pmatrix}X&Y\\C&E\end{pmatrix}.
+\]
+The equality $UU^{-1}=I$ gives
+\[
+\begin{pmatrix}AX+BC&AY+BE\\DC&DE\end{pmatrix}
+=\begin{pmatrix}I&0\\0&I\end{pmatrix}.
+\]
+Beginning with the lower-left block, $DC=0$ implies $C=0$.
+Next, $DE=I$ gives $E=D^{-1}$, and $AX=I$ gives
+$X=A^{-1}$. Finally, $AY+BD^{-1}=0$ yields
+$Y=-A^{-1}BD^{-1}$. Hence
+\[
+\boxed{
+U^{-1}=\begin{pmatrix}A^{-1}&-A^{-1}BD^{-1}\\0&D^{-1}\end{pmatrix}.
+}
+\]
+The inverse is block upper triangular. For more than
+two diagonal blocks, group the first block and the
+remaining blocks into a $2\times2$ block partition and
+apply the same formula inductively.
+
+Similarly, for a block lower triangular matrix,
+\[
+\begin{pmatrix}A&0\\C&D\end{pmatrix}^{-1}
+=\begin{pmatrix}A^{-1}&0\\-D^{-1}CA^{-1}&D^{-1}\end{pmatrix}.
+\]
+These identities are especially useful when solving
+partitioned systems.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be nonsingular and $u,v\in\R^n$.
+Under what condition is
+\[
+S=\begin{pmatrix}0&u^T\\v&A\end{pmatrix}
+\]
+invertible? Find its inverse when it exists.
+\end{problem}
+\begin{solution}
+We solve the block system
+\[
+S\begin{pmatrix}\alpha\\x\end{pmatrix}
+=\begin{pmatrix}\beta\\b\end{pmatrix},
+\qquad\text{that is,}\qquad
+u^Tx=\beta,\quad v\alpha+Ax=b.
+\]
+Since $A$ is invertible,
+\[
+x=A^{-1}b-A^{-1}v\alpha.
+\]
+Substitute into the first equation:
+\[
+u^TA^{-1}b-u^TA^{-1}v\alpha=\beta.
+\]
+Let $s=u^TA^{-1}v$, a real scalar. If $s\neq0$, then
+\[
+\alpha=-s^{-1}\beta+s^{-1}u^TA^{-1}b,
+\]
+and
+\[
+x=s^{-1}A^{-1}v\beta+
+(A^{-1}-s^{-1}A^{-1}vu^TA^{-1})b.
+\]
+Reading off the coefficients of $\beta$ and $b$ gives
+\[
+\boxed{
+S^{-1}=\begin{pmatrix}
+-s^{-1}&s^{-1}u^TA^{-1}\\
+s^{-1}A^{-1}v&A^{-1}-s^{-1}A^{-1}vu^TA^{-1}
+\end{pmatrix}.}
+\]
+If $s=0$, the nonzero vector $(1,-A^{-1}v)^T$ (in block
+notation) is mapped to zero, so $S$ is singular.
+Thus
+\[
+\boxed{S\text{ is invertible}\iff u^TA^{-1}v\neq0.}
+\]
+The scalar $-u^TA^{-1}v$ is the Schur complement of the
+diagonal block $A$ in $S$.
+\end{solution}
+
+\begin{problem}
+Let $D=\begin{pmatrix}A&B\\C&I\end{pmatrix}$, with compatible
+blocks and $A$ square. Prove that if $A-BC$ is nonsingular,
+then so is $D$.
+\end{problem}
+\begin{solution}
+Multiply on the left by the invertible block matrix
+\[
+E=\begin{pmatrix}I&-B\\0&I\end{pmatrix},
+\qquad E^{-1}=\begin{pmatrix}I&B\\0&I\end{pmatrix}.
+\]
+Direct multiplication gives
+\[
+ED=\begin{pmatrix}A-BC&0\\C&I\end{pmatrix}.
+\]
+This is block lower triangular, and its diagonal blocks
+are invertible by assumption. Therefore $ED$ is invertible.
+Since $D=E^{-1}(ED)$ is a product of invertible matrices,
+$D$ is invertible.
+
+In fact,
+\[
+\det(D)=\det(ED)=\det(A-BC)
+\]
+because $\det(E)=1$. Hence nonsingularity of $A-BC$ is
+also necessary. The matrix $A-BC$ is the Schur complement
+of the identity block.
+\end{solution}
+
+\begin{problem}
+Is the matrix $Z$ positive definite? Prove your answer.
+\end{problem}
+\begin{solution}
+The matrix $Z$ is real symmetric. For an arbitrary
+$x=(x_1,x_2,x_3,x_4)^T$,
+\[
+x^TZx=2\sum_{i=1}^4x_i^2+2(x_1x_2+x_2x_3+x_3x_4).
+\]
+An explicit sum-of-squares representation is
+\[
+x^TZx=x_1^2+x_4^2+
+(x_1+x_2)^2+(x_2+x_3)^2+(x_3+x_4)^2.
+\]
+Every term is nonnegative. If the sum equals zero,
+then $x_1=0$, and $x_1+x_2=0$ implies $x_2=0$.
+Similarly, $x_3=x_4=0$. Hence it is strictly positive
+for each nonzero $x$, so $\boxed{Z\text{ is SPD}.}$
+
+Alternatively, Sylvester's criterion states that a real
+symmetric matrix is SPD exactly when all leading principal
+minors are positive. The tridiagonal determinant recurrence
+gives $d_0=1$, $d_1=2$ and $d_k=2d_{k-1}-d_{k-2}$.
+Thus $d_2=3$, $d_3=4$, and $d_4=5$. All are positive.
+\end{solution}
+
+\begin{problem}
+If $A$ and $B$ are real symmetric matrices of the same
+order, must $AB$ have real eigenvalues?
+Give a proof or a counterexample. Also prove that the
+conclusion holds if one factor is positive definite.
+\end{problem}
+\begin{solution}
+The claim is false in general. Take
+\[
+A=\begin{pmatrix}1&0\\0&-1\end{pmatrix},
+\qquad B=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Both are real symmetric, but
+\[
+AB=\begin{pmatrix}0&1\\-1&0\end{pmatrix},
+\qquad\det(\lambda I-AB)=\lambda^2+1.
+\]
+Hence the eigenvalues are $i$ and $-i$, which are not real.
+
+However, suppose $A$ is SPD and $B$ is symmetric.
+By the spectral theorem, $A=U\Lambda U^T$ with $U$
+orthogonal and $\Lambda$ positive diagonal. The SPD
+square root is $S=U\Lambda^{1/2}U^T$, so $S^2=A$ and
+$S$ is invertible and symmetric.
+
+Then
+\[
+S^{-1}(AB)S=S^{-1}S^2BS=SBS.
+\]
+The matrix $SBS$ is symmetric:
+$(SBS)^T=S^TB^TS^T=SBS$. Thus $AB$ is similar to
+a real symmetric matrix and all its eigenvalues are real.
+If instead $B$ is SPD, use $B^{1/2}(AB)B^{-1/2}
+=B^{1/2}AB^{1/2}$ to obtain the analogous result.
+\end{solution}
+
+\begin{problem}
+Find the spectral radius of the matrix $V$.
+\end{problem}
+\begin{solution}
+The matrix $V$ is block diagonal, with diagonal blocks
+\[
+V_1=\begin{pmatrix}3&2\\2&4\end{pmatrix},
+\qquad V_2=\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\]
+Its eigenvalues are the union of the eigenvalues of these
+blocks, since $\det(\lambda I-V)=
+\det(\lambda I-V_1)\det(\lambda I-V_2)$.
+
+For the first block,
+\[
+\det(\lambda I-V_1)=(\lambda-3)(\lambda-4)-4
+=\lambda^2-7\lambda+8.
+\]
+The roots are $(7\pm\sqrt{17})/2$. For the second block,
+\[
+\det(\lambda I-V_2)=(\lambda-1)^2-1
+=\lambda(\lambda-2).
+\]
+Hence the four eigenvalues are
+\[
+\frac{7+\sqrt{17}}2,\quad
+\frac{7-\sqrt{17}}2,\quad2,\quad0.
+\]
+The greatest absolute value is the first, so
+\[
+\boxed{\rho(V)=\frac{7+\sqrt{17}}2\approx5.562.}
+\]
+\end{solution}
+
+\begin{problem}
+For what real values of $a$ is
+$A=\begin{pmatrix}1&a\\a&1\end{pmatrix}$ not positive definite?
+\end{problem}
+\begin{solution}
+The matrix is symmetric. Its characteristic polynomial is
+\[
+\det(\lambda I-A)=(\lambda-1)^2-a^2.
+\]
+The eigenvalues are $1+a$ and $1-a$. Positive definiteness
+requires both to be strictly positive:
+\[
+1+a>0,\qquad 1-a>0\quad\iff\quad -1<a<1.
+\]
+Hence
+\[
+\boxed{A\text{ is not positive definite if }|a|\geq1.}
+\]
+For $|a|=1$, one eigenvalue is zero and the other is
+positive, so $A$ is positive semidefinite and singular.
+For $|a|>1$, the eigenvalues have opposite signs and
+$A$ is indefinite.
+\end{solution}
+
+\begin{problem}
+Is the matrix $W$ invertible?
+\end{problem}
+\begin{solution}
+Expanding its determinant along the first row gives
+\begin{align*}
+\det(W)
+&=3\begin{vmatrix}5&1&1\\2&3&0\\1&0&3\end{vmatrix}
+-2\begin{vmatrix}2&1&1\\0&3&0\\1&0&3\end{vmatrix}
+-\begin{vmatrix}2&5&1\\0&2&3\\1&1&0\end{vmatrix}\\
+&=3(45-6-3)-2(18-3)-(-6+15-2)\\
+&=108-30-7=71.
+\end{align*}
+Since its determinant is nonzero,
+\[
+\boxed{W\text{ is invertible}.}
+\]
+Notice that $W$ is not symmetric, because $w_{23}=1$ while
+$w_{32}=2$. We should not invoke an SPD criterion for it.
+\end{solution}
+
+\begin{problem}
+Let $\|\cdot\|$ be a subordinate matrix norm and let $S$
+be invertible. Define $\|A\|_* =\|SAS^{-1}\|$.
+Show that $\|\cdot\|_*$ is also a subordinate matrix norm.
+\end{problem}
+\begin{solution}
+Let $\|\cdot\|$ also denote the inducing vector norm.
+Define a new vector norm by
+\[
+\boxed{\|x\|_*:=\|Sx\|.}
+\]
+This is a norm: it vanishes only at $x=0$ because $S$ is
+invertible, and both homogeneity and the triangle inequality
+follow directly from the corresponding properties of the
+original norm.
+
+Now compute its induced matrix norm:
+\begin{align*}
+\sup_{x\neq0}\frac{\|Ax\|_*}{\|x\|_*}
+&=\sup_{x\neq0}\frac{\|SAx\|}{\|Sx\|}\\
+&=\sup_{y\neq0}\frac{\|SAS^{-1}y\|}{\|y\|}
+\qquad(y=Sx)\\
+&=\|SAS^{-1}\|=\|A\|_*.
+\end{align*}
+The substitution is legitimate because $S$ maps nonzero
+vectors bijectively to nonzero vectors. Therefore the
+specified matrix norm is exactly the norm induced by
+$x\mapsto\|Sx\|$, as required.
+\end{solution}
+
+\begin{problem}
+Suppose $A,B\in\R^{n\times n}$ satisfy $\|I-BA\|<1$ for
+some subordinate matrix norm. Prove that both $A$ and $B$
+are nonsingular.
+\end{problem}
+\begin{solution}
+Let $E=I-BA$. Suppose $BA$ were singular. Then there would
+be a nonzero vector $x$ such that $BAx=0$. Consequently,
+\[
+Ex=(I-BA)x=x,
+\qquad
+\|E\|\geq\frac{\|Ex\|}{\|x\|}=1,
+\]
+contradicting the given bound.
+
+Therefore $BA$ is invertible. The determinant identity
+$\det(BA)=\det(B)\det(A)\neq0$ now implies that both
+$A$ and $B$ are invertible.
+
+Alternatively, since $\|E\|<1$, the Neumann series
+$\sum_{k=0}^{\infty}E^k$ converges in the matrix norm.
+The identity
+\[
+(I-E)\sum_{k=0}^N E^k=I-E^{N+1}
+\]
+and $\|E^{N+1}\|\leq\|E\|^{N+1}\to0$ show that
+$BA=I-E$ has an inverse. This yields the same conclusion.
+\end{solution}
+
+\begin{problem}
+If $\|I-BA\|<1$ for some subordinate matrix norm, must
+$\|I-AB\|<1$ hold for that same norm? Prove or disprove.
+\end{problem}
+\begin{solution}
+The statement is false. Let
+\[
+A=\begin{pmatrix}2&0\\0&1\end{pmatrix},
+\qquad B=\begin{pmatrix}1/2&-3/4\\0&1\end{pmatrix}.
+\]
+Then
+\[
+BA=\begin{pmatrix}1&-3/4\\0&1\end{pmatrix},
+\quad
+AB=\begin{pmatrix}1&-3/2\\0&1\end{pmatrix}.
+\]
+Choose the subordinate infinity-norm, which is the maximum
+absolute row sum. It follows that
+\[
+\|I-BA\|_\infty=\frac34<1,
+\qquad\|I-AB\|_\infty=\frac32>1.
+\]
+Hence the desired implication does not hold.
+
+However, the preceding problem ensures that $A$ is invertible,
+and
+\[
+I-AB=A(I-BA)A^{-1}.
+\]
+The two matrices are similar and thus have the same spectral
+radius. Therefore $\rho(I-AB)=\rho(I-BA)<1$ even though
+the same norm bound need not hold. This distinction between
+spectral radius and matrix norm is important in iterative methods.
+\end{solution}
+
+\begin{problem}\label{prob:adv2-block-tridiagonal}
+Let
+\[
+A=\begin{pmatrix}A_1&0\\C&A_2\end{pmatrix}\in\R^{2n\times2n},
+\]
+where $C\in\R^{n\times n}$ is arbitrary, and $A_1,A_2$
+are symmetric tridiagonal matrices with diagonal entries $2$
+and off-diagonal entries $+1$ and $-1$, respectively:
+\[
+A_1=\begin{pmatrix}
+2&1&&0\\1&2&\ddots&\\&\ddots&\ddots&1\\0&&1&2
+\end{pmatrix},
+\quad
+A_2=\begin{pmatrix}
+2&-1&&0\\-1&2&\ddots&\\&\ddots&\ddots&-1\\0&&-1&2
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item Show that $A$ is nonsingular.
+\item Find its inverse in terms of $A_1^{-1},A_2^{-1}$ and $C$.
+\item If $C=0$, is $A$ positive definite?
+\item Find its spectrum for $n=2$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1)} For any $x\in\R^n$, with the empty sum
+interpreted as zero when $n=1$,
+\[
+x^TA_1x=x_1^2+x_n^2+\sum_{j=1}^{n-1}(x_j+x_{j+1})^2.
+\]
+Similarly,
+\[
+x^TA_2x=x_1^2+x_n^2+\sum_{j=1}^{n-1}(x_j-x_{j+1})^2.
+\]
+In either case, the right side is nonnegative. If it is zero,
+$x_1=0$ and the consecutive sums or differences force
+$x_2=\cdots=x_n=0$. Thus both matrices are SPD and
+in particular nonsingular.
+
+Because $A$ is block lower triangular,
+\[
+\det(A)=\det(A_1)\det(A_2)\neq0.
+\]
+Therefore $A$ is nonsingular for every $C$.
+
+\textbf{(2)} By the formula for the inverse of a block
+lower triangular matrix,
+\[
+\boxed{A^{-1}=\begin{pmatrix}
+A_1^{-1}&0\\-A_2^{-1}CA_1^{-1}&A_2^{-1}
+\end{pmatrix}.}
+\]
+The lower-left block is obtained from
+$CA_1^{-1}+A_2X=0$, namely $X=-A_2^{-1}CA_1^{-1}$.
+
+\textbf{(3)} If $C=0$, then $A$ is symmetric block diagonal.
+For $y=(u^T,v^T)^T\neq0$,
+\[
+y^TAy=u^TA_1u+v^TA_2v>0,
+\]
+because at least one of $u,v$ is nonzero and both blocks
+are SPD. Thus $\boxed{A\text{ is SPD if }C=0}.$
+
+\textbf{(4)} For $n=2$,
+\[
+A_1=\begin{pmatrix}2&1\\1&2\end{pmatrix},
+\qquad A_2=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+\]
+Both characteristic polynomials are $(\lambda-2)^2-1$,
+so both have eigenvalues $1,3$. As $A$ is block triangular,
+\[
+\det(\lambda I-A)=\det(\lambda I-A_1)\det(\lambda I-A_2).
+\]
+Consequently its eigenvalues, with algebraic multiplicity,
+are $\boxed{1,1,3,3}$, independently of $C$.
+\end{solution}
+
+\begin{problem}\label{prob:adv2-jacobi-z}
+Does Jacobi iteration converge for the system $Zx=b$?
+Explain your reasoning.
+\end{problem}
+\begin{solution}
+For a linear system $Ax=b$, write $A=D+L+U$, where $D$
+contains the diagonal, and $L,U$ contain the strictly lower
+and upper triangular parts, including their signs.
+Jacobi iteration is defined by
+\[
+x^{(k+1)}=-D^{-1}(L+U)x^{(k)}+D^{-1}b.
+\]
+The iteration converges from every initial vector if and only
+if the iteration matrix $G=-D^{-1}(L+U)$ has $\rho(G)<1$.
+
+For $Z$, $D=2I$, so $G=I-\frac12Z$. We compute its spectrum
+using the standard tridiagonal sine eigenvectors. In general,
+for diagonal $a$ and off-diagonal $c$, consider
+\[
+v_j^{(r)}=\sin(j\theta_r),\quad
+\theta_r=\frac{r\pi}{n+1},\quad j=1,\ldots,n,
+\quad r=1,\ldots,n.
+\]
+With $v_0=v_{n+1}=0$ and the identity
+$\sin((j-1)\theta)+\sin((j+1)\theta)=2\cos\theta\sin(j\theta)$,
+\[
+(Av^{(r)})_j=(a+2c\cos\theta_r)v_j^{(r)}.
+\]
+For $Z$, $n=4,a=2,c=1$, so its four eigenvalues are
+\[
+\lambda_r(Z)=2+2\cos(r\pi/5),\quad r=1,2,3,4.
+\]
+They are distinct and the sine eigenvectors supply all four.
+Therefore
+\[
+\lambda_r(G)=1-\tfrac12\lambda_r(Z)=-\cos(r\pi/5).
+\]
+The maximum absolute value is
+\[
+\rho(G)=\cos(\pi/5)<1.
+\]
+Hence $\boxed{\text{Jacobi iteration converges for }Zx=b.}$
+In particular, the error satisfies
+$\|e^{(k)}\|_2\leq\rho(G)^k\|e^{(0)}\|_2$
+because $G$ is symmetric.
+\end{solution}
+
+\begin{problem}
+Write down the Richardson method for $Zx=b$.
+Find its optimal constant parameter $\tau$.
+\end{problem}
+\begin{solution}
+Richardson iteration uses the current residual to update
+the approximation:
+\[
+\boxed{x^{(k+1)}=x^{(k)}+\tau(b-Zx^{(k)})
+=(I-\tau Z)x^{(k)}+\tau b.}
+\]
+If $x_*$ solves $Zx_*=b$ and $e^{(k)}=x^{(k)}-x_*$, subtracting
+the fixed-point equation gives
+\[
+e^{(k+1)}=(I-\tau Z)e^{(k)}.
+\]
+For an SPD matrix with eigenvalues in $[\lambda_{\min},
+\lambda_{\max}]$, the spectral radius of the iteration
+matrix is
+\[
+\rho(I-\tau Z)=\max_i|1-\tau\lambda_i|
+=\max\{|1-\tau\lambda_{\min}|,|1-\tau\lambda_{\max}|\}.
+\]
+The last equality holds because the function
+$\lambda\mapsto|1-\tau\lambda|$ is convex and hence achieves
+its maximum on the interval at an endpoint. Convergence
+requires $0<\tau<2/\lambda_{\max}$.
+
+The optimal choice balances the two endpoint magnitudes:
+\[
+1-\tau\lambda_{\min}=-(1-\tau\lambda_{\max}).
+\]
+Before this intersection the dominating endpoint magnitude
+$1-\tau\lambda_{\min}$ decreases; after it, the dominating
+magnitude $\tau\lambda_{\max}-1$ increases. Hence
+\[
+\tau_{\mathrm{opt}}=\frac{2}{\lambda_{\min}+\lambda_{\max}}.
+\]
+From the preceding problem,
+$\lambda_{\min}=2-2\cos(\pi/5)$ and
+$\lambda_{\max}=2+2\cos(\pi/5)$. Their sum is $4$, so
+\[
+\boxed{\tau_{\mathrm{opt}}=\frac12,
+\qquad \rho(I-\tau_{\mathrm{opt}}Z)=\cos(\pi/5).}
+\]
+Here optimally damped Richardson iteration is identical
+to Jacobi iteration because the diagonal of $Z$ is $2I$.
+\end{solution}
+
+\begin{problem}
+Show convergence of an iterative method of your choice
+for the system $Wx=b$.
+\end{problem}
+\begin{solution}
+We choose Jacobi iteration, $x^{(k+1)}=Gx^{(k)}+D^{-1}b$,
+where
+\[
+D=\operatorname{diag}(3,5,3,3),\quad
+G=-D^{-1}(W-D)=
+\begin{pmatrix}
+0&-2/3&0&-1/3\\
+-2/5&0&-1/5&-1/5\\
+0&-2/3&0&0\\
+-1/3&-1/3&0&0
+\end{pmatrix}.
+\]
+The ordinary infinity-norm is one because the first row
+has absolute row sum one. Thus the usual sufficient
+condition $\|G\|_\infty<1$ is inconclusive; it does not
+prove divergence.
+
+Instead use a weighted infinity-norm. Let
+$S=\operatorname{diag}(5,4,4,4)$ and define
+$\|x\|_w=\|S^{-1}x\|_\infty$. This is a vector norm
+and its induced matrix norm is
+$\|G\|_w=\|S^{-1}GS\|_\infty$.
+The absolute row sums of $S^{-1}GS$ are
+\[
+\frac{2(4)+4}{3(5)}=\frac45,
+\qquad\frac{2(5)+4+4}{5(4)}=\frac9{10},
+\]
+\[
+\frac{2(4)}{3(4)}=\frac23,
+\qquad\frac{5+4}{3(4)}=\frac34.
+\]
+Therefore $\|G\|_w=9/10<1$. Since the spectral radius is
+bounded by every induced norm,
+\[
+\rho(G)\leq\frac9{10}<1.
+\]
+Thus Jacobi converges from any initial vector, and its
+errors satisfy
+\[
+\boxed{\|e^{(k)}\|_w\leq(9/10)^k\|e^{(0)}\|_w.}
+\]
+This example illustrates why choosing an appropriate
+matrix norm can establish convergence when a more
+obvious norm cannot.
+\end{solution}
+
+\begin{problem}
+Prove that Jacobi iteration for $A_1x=b$, with $A_1$
+as defined in Problem~\ref{prob:adv2-block-tridiagonal}, converges.
+\end{problem}
+\begin{solution}
+The diagonal of $A_1$ is $2I$. Its Jacobi iteration matrix is
+\[
+G_1=I-\tfrac12 A_1.
+\]
+Using the sine eigenvectors established in Problem~\ref{prob:adv2-jacobi-z},
+the eigenvalues of $A_1$ are
+\[
+\lambda_r(A_1)=2+2\cos\left(\frac{r\pi}{n+1}\right),
+\qquad r=1,\ldots,n.
+\]
+These eigenvalues lie strictly between zero and four.
+It follows that
+\[
+\lambda_r(G_1)=-\cos\left(\frac{r\pi}{n+1}\right).
+\]
+The angles belong to $(0,\pi)$, so every eigenvalue
+has absolute value less than one. More precisely,
+\[
+\boxed{\rho(G_1)=\cos\left(\frac{\pi}{n+1}\right)<1.}
+\]
+Hence Jacobi converges for every initial vector.
+As $n$ grows, the spectral radius approaches one,
+explaining why Jacobi can be slow on large systems of this type.
+\end{solution}
+
+\begin{problem}
+Prove that Jacobi iteration for $A_2x=b$, with $A_2$
+as defined in Problem~\ref{prob:adv2-block-tridiagonal}, converges.
+\end{problem}
+\begin{solution}
+Here the Jacobi matrix is $G_2=I-\frac12 A_2$.
+The sine eigenvectors give
+\[
+\lambda_r(A_2)=2-2\cos\left(\frac{r\pi}{n+1}\right),
+\qquad r=1,\ldots,n.
+\]
+Therefore
+\[
+\lambda_r(G_2)=\cos\left(\frac{r\pi}{n+1}\right),
+\qquad
+\boxed{\rho(G_2)=\cos\left(\frac{\pi}{n+1}\right)<1.}
+\]
+Thus Jacobi converges.
+
+Alternatively, set $S=\operatorname{diag}(1,-1,1,-1,\ldots)$,
+with alternating diagonal signs. Since $S^{-1}=S$,
+multiplying $A_1$ on both sides by $S$ changes every
+off-diagonal entry from $1$ to $-1$ while leaving the
+diagonal unchanged. Hence $A_2=SA_1S^{-1}$ and
+\[
+G_2=S(I-\tfrac12 A_1)S^{-1}=SG_1S^{-1}.
+\]
+The iteration matrices are similar and consequently have
+the same spectral radius. Convergence of Jacobi for $A_1$
+therefore also proves convergence for $A_2$.
+\end{solution}
+
+\begin{problem}
+Let $U$ be a real upper triangular matrix of order $n$.
+\begin{enumerate}
+\item When is $U$ nonsingular?
+\item Find its spectral radius.
+\item If $U$ is nonsingular, prove that $U^{-1}$ is upper
+triangular.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(1)} For a triangular matrix,
+$\det(U)=\prod_{i=1}^n u_{ii}$. Therefore
+\[
+\boxed{U\text{ is nonsingular}\iff u_{ii}\neq0
+\text{ for every }i.}
+\]
+
+\textbf{(2)} The characteristic polynomial is
+$\prod_{i=1}^n(\lambda-u_{ii})$, so its eigenvalues are
+exactly its diagonal entries, counted with multiplicity.
+Hence $\boxed{\rho(U)=\max_i|u_{ii}|.}$
+
+\textbf{(3)} Let $X=U^{-1}$. Its $j$th column $x$ is the
+solution of $Ux=e_j$. For $i>j$, the $i$th entry of $e_j$
+is zero. Starting at the last equation and performing
+back substitution gives $x_n=0$ when $n>j$, then
+$x_{n-1}=0$ when $n-1>j$, and so on until $x_{j+1}=0$.
+
+Thus the $j$th column of $X$ has zeros in all positions
+below its diagonal entry. Since this holds for every $j$,
+$\boxed{U^{-1}\text{ is upper triangular}.}$
+The $j$th equation also gives $x_j=1/u_{jj}$, so the
+diagonal entries of the inverse are the reciprocals of
+those of $U$.
+\end{solution}
+
+\begin{problem}
+Let $A,B\in\R^{n\times n}$ with $A$ nonsingular.
+If $\|A^{-1}\|\|B\|<1$ for some subordinate matrix norm,
+prove that $A+B$ is nonsingular.
+\end{problem}
+\begin{solution}
+Factor the matrix as
+\[
+A+B=A(I+A^{-1}B).
+\]
+By submultiplicativity,
+\[
+\|A^{-1}B\|\leq\|A^{-1}\|\|B\|<1.
+\]
+If $I+A^{-1}B$ were singular, we could choose a nonzero $x$
+such that $(I+A^{-1}B)x=0$. Then $A^{-1}Bx=-x$ and
+\[
+\|x\|=\|A^{-1}Bx\|\leq\|A^{-1}B\|\|x\|<\|x\|,
+\]
+a contradiction. Thus $I+A^{-1}B$ is invertible; since $A$
+is invertible, so is the product $A+B$.
+
+Equivalently, the Neumann series gives the explicit formula
+\[
+(A+B)^{-1}=\left(\sum_{k=0}^{\infty}(-A^{-1}B)^k\right)A^{-1}.
+\]
+This is one way to understand why a sufficiently small
+perturbation of an invertible matrix remains invertible.
+\end{solution}
+
+\begin{problem}
+Given
+\[
+A=\begin{pmatrix}0&1\\-2&0\end{pmatrix},\quad
+B=\begin{pmatrix}0&1\\-1/2&0\end{pmatrix},\quad
+C=\begin{pmatrix}-2&1\\0&2\end{pmatrix},
+\]
+\begin{enumerate}
+\item[(a)] Compute $\|A\|_2$ and $\|C\|_2$.
+\item[(b)] Does Jacobi iteration for $Cx=b$ converge?
+\item[(c)] Does $x^{(k+1)}=Bx^{(k)}+c$ converge for every
+initial vector?
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} The induced two-norm is the square root of the
+largest eigenvalue of $A^TA$. Here
+\[
+A^TA=\begin{pmatrix}4&0\\0&1\end{pmatrix},
+\quad\Longrightarrow\quad\boxed{\|A\|_2=2.}
+\]
+For the second matrix,
+\[
+C^TC=\begin{pmatrix}4&-2\\-2&5\end{pmatrix}.
+\]
+Its characteristic polynomial is
+$(\lambda-4)(\lambda-5)-4=\lambda^2-9\lambda+16$.
+Hence its eigenvalues are $(9\pm\sqrt{17})/2$, giving
+\[
+\boxed{\|C\|_2=\sqrt{\frac{9+\sqrt{17}}2}.}
+\]
+
+\textbf{(b)} Let $D=\operatorname{diag}(-2,2)$. The
+Jacobi iteration matrix for $C$ is
+\[
+G=I-D^{-1}C=\begin{pmatrix}0&1/2\\0&0\end{pmatrix}.
+\]
+Both eigenvalues are zero, so $\rho(G)=0<1$.
+Therefore Jacobi converges. In fact, $G^2=0$, so
+$e^{(2)}=G^2e^{(0)}=0$: in exact arithmetic the solution
+is reached in at most two steps.
+
+\textbf{(c)} The characteristic polynomial of $B$ is
+$\lambda^2+1/2$, so its eigenvalues are
+$\pm i/\sqrt2$ and $\rho(B)=1/\sqrt2<1$.
+It follows that the iteration converges to its unique
+fixed point $(I-B)^{-1}c$ for any $x^{(0)}$.
+Alternatively, $B^2=-\tfrac12I$, so
+$B^{2k}=(-1/2)^kI\to0$ and $B^{2k+1}\to0$ as well.
+\end{solution}
+
+\begin{problem}
+Let $A$ be SPD with smallest eigenvalue $\lambda_1$ and
+largest eigenvalue $\lambda_n$. For Richardson iteration
+with $\tau=2/(\lambda_n+\lambda_1)$, prove that
+\[
+\|e^{(k+1)}\|_A\leq
+\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}\|e^{(k)}\|_A,
+\qquad\|x\|_A=\sqrt{x^TAx}.
+\]
+\end{problem}
+\begin{solution}
+Because $A$ is SPD, choose an orthonormal eigenbasis
+$v_1,\ldots,v_n$ with $Av_i=\lambda_iv_i$ and all
+$\lambda_i>0$. This approach is often called Fourier
+mode analysis: the vector is expanded in eigenvector modes.
+
+Write the error at step $k$ as
+\[
+e^{(k)}=\sum_{i=1}^n c_i^{(k)}v_i.
+\]
+The error recurrence is
+\[
+e^{(k+1)}=(I-\tau A)e^{(k)}
+=\sum_{i=1}^n (1-\tau\lambda_i)c_i^{(k)}v_i.
+\]
+For any $y=\sum_i d_iv_i$, orthonormality gives
+\[
+\|y\|_A^2=y^TAy=\sum_{i=1}^n\lambda_i d_i^2.
+\]
+Hence
+\[
+\|e^{(k+1)}\|_A^2
+=\sum_{i=1}^n\lambda_i(1-\tau\lambda_i)^2
+(c_i^{(k)})^2.
+\]
+For the specified $\tau$ and every $\lambda_i$ in the interval
+$[\lambda_1,\lambda_n]$,
+\[
+|1-\tau\lambda_i|\leq
+\gamma:=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}.
+\]
+This follows by evaluating the endpoint magnitudes:
+$1-\tau\lambda_1=\gamma$ and
+$1-\tau\lambda_n=-\gamma$.
+Therefore,
+\[
+\|e^{(k+1)}\|_A^2\leq\gamma^2
+\sum_{i=1}^n\lambda_i(c_i^{(k)})^2
+=\gamma^2\|e^{(k)}\|_A^2.
+\]
+Taking square roots gives the desired estimate.
+In terms of $\kappa=\lambda_n/\lambda_1$, the contraction
+factor is $\gamma=(\kappa-1)/(\kappa+1)$.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a real symmetric nonsingular indefinite matrix,
+so it has both positive and negative eigenvalues.
+Show that no real constant parameter $\tau$ makes
+Richardson iteration
+\[
+x^{(k+1)}=(I-\tau A)x^{(k)}+\tau b
+\]
+converge to the solution for every initial vector.
+\end{problem}
+\begin{solution}
+Richardson converges from every initial vector precisely
+when $\rho(I-\tau A)<1$, equivalently when
+$|1-\tau\lambda|<1$ for every eigenvalue $\lambda$ of $A$.
+
+Choose eigenvalues $\lambda_+>0$ and $\lambda_-<0$.
+If $\tau>0$, then
+\[
+1-\tau\lambda_-=1+\tau|\lambda_-|>1.
+\]
+Thus the negative eigenvalue mode grows.
+If $\tau<0$, then $1-\tau\lambda_+>1$, so the positive
+eigenvalue mode grows instead. Finally, if $\tau=0$,
+the iteration matrix is $I$ and the approximation never changes.
+
+In all cases, $\rho(I-\tau A)\geq1$. Therefore no
+real constant shift parameter makes unpreconditioned
+Richardson iteration converge to the solution from
+every initial guess.
+
+This does not preclude convergence for special initial
+errors lacking all noncontracting modes, nor does it
+rule out other methods for indefinite systems.
+\end{solution}
+
+\begin{problem}
+Let $A$ be SPD and let $Q_m$ be a real polynomial of
+degree at most $m$ with $Q_m(0)=1$. Suppose the error
+of an iterative method satisfies
+\[
+\|e^{(m)}\|_A\leq\|Q_m(A)\|_A\,\|e^{(0)}\|_A,
+\]
+where the matrix $A$-norm is induced by the vector energy norm.
+Prove that
+\[
+\|Q_m(A)\|_A=\max_{1\leq i\leq n}|Q_m(\lambda_i)|.
+\]
+\end{problem}
+\begin{solution}
+Write $Q_m(t)=\sum_{j=0}^m a_jt^j$, so
+$Q_m(A)=\sum_{j=0}^m a_jA^j$ and $Q_m(0)=1$ means $a_0=1$.
+Let $v_i$ be an orthonormal eigenbasis of $A$ with
+$Av_i=\lambda_iv_i$. Since $A^jv_i=\lambda_i^jv_i$,
+\[
+Q_m(A)v_i=Q_m(\lambda_i)v_i.
+\]
+For any nonzero $x=\sum_i c_iv_i$,
+\[
+\|x\|_A^2=\sum_i\lambda_ic_i^2,
+\qquad
+\|Q_m(A)x\|_A^2=\sum_i\lambda_i|Q_m(\lambda_i)|^2c_i^2.
+\]
+Let $M=\max_i|Q_m(\lambda_i)|$. The second sum is
+bounded by $M^2\sum_i\lambda_ic_i^2$, so
+\[
+\frac{\|Q_m(A)x\|_A}{\|x\|_A}\leq M.
+\]
+Taking the supremum over $x\neq0$ gives
+$\|Q_m(A)\|_A\leq M$. Equality is attained by choosing
+$x=v_j$ for any index $j$ where the maximum is attained,
+since the ratio then equals $|Q_m(\lambda_j)|$.
+Therefore
+\[
+\boxed{\|Q_m(A)\|_A=\max_i|Q_m(\lambda_i)|.}
+\]
+This identity reduces the matrix norm of an error polynomial
+to a scalar polynomial approximation problem on the spectrum.
+\end{solution}
+
+\begin{problem}
+Let $0<a=\lambda_1\leq\lambda_n=b$ be the extreme
+eigenvalues of an SPD matrix. Show that for every positive
+integer $m$ there exists a real polynomial $Q_m$ of degree
+at most $m$, satisfying $Q_m(0)=1$, for which
+\[
+\max_{1\leq i\leq n}|Q_m(\lambda_i)|\leq
+2\left(\frac{1-\sqrt{\xi}}{1+\sqrt{\xi}}\right)^m,
+\qquad \xi=\frac{a}{b}.
+\]
+Deduce the same upper bound for a polynomial minimizing
+the left-hand side over all such polynomials.
+\end{problem}
+\begin{solution}
+The inequality is a particular polynomial approximation
+bound, not a property of every polynomial satisfying
+$Q_m(0)=1$. For example, $Q_m(t)=1+ct^m$ with arbitrarily
+large $c>0$ cannot satisfy it. We construct a suitable
+polynomial using Chebyshev polynomials.
+
+If $a=b$, choose $Q_m(t)=(1-t/a)^m$. It equals zero on
+the spectrum, giving the bound with $\xi=1$.
+Assume from now on that $a<b$.
+
+\textbf{Step 1: Recall Chebyshev polynomials.}
+The Chebyshev polynomial of the first kind is characterized by
+\[
+T_m(\cos\theta)=\cos(m\theta).
+\]
+It is a polynomial of degree $m$, as can be seen from
+the recurrence $T_0(t)=1$, $T_1(t)=t$,
+$T_{m+1}(t)=2tT_m(t)-T_{m-1}(t)$.
+For every $t\in[-1,1]$, we have $|T_m(t)|\leq1$.
+
+For $t>1$, the recurrence also yields
+\[
+T_m(t)=\frac{(t+\sqrt{t^2-1})^m+
+(t-\sqrt{t^2-1})^m}{2}.
+\]
+Indeed, the two bases are roots of $z^2-2tz+1=0$,
+and this expression has the correct initial values and
+satisfies the recurrence. Both bases are positive and are
+reciprocals of one another.
+
+\textbf{Step 2: Map the eigenvalue interval onto $[-1,1]$.}
+The linear function
+\[
+t(\lambda)=\frac{b+a-2\lambda}{b-a}
+\]
+maps $a$ to $1$, $b$ to $-1$, and maps zero to
+$s=(b+a)/(b-a)>1$. Thus define
+\[
+\boxed{Q_m(\lambda)=
+\frac{T_m((b+a-2\lambda)/(b-a))}
+{T_m((b+a)/(b-a))}.}
+\]
+It is a polynomial of degree $m$ satisfying $Q_m(0)=1$.
+Since all eigenvalues lie in $[a,b]$,
+\[
+\max_i|Q_m(\lambda_i)|
+\leq\frac1{T_m(s)}.
+\]
+
+\textbf{Step 3: Estimate the denominator.}
+Since $s>1$,
+\[
+T_m(s)\geq\frac12(s+\sqrt{s^2-1})^m.
+\]
+Writing $\xi=a/b$, we have
+\[
+s=\frac{1+\xi}{1-\xi},
+\qquad
+\sqrt{s^2-1}=\frac{2\sqrt\xi}{1-\xi}.
+\]
+Thus
+\[
+s+\sqrt{s^2-1}
+=\frac{(1+\sqrt\xi)^2}{(1-\sqrt\xi)(1+\sqrt\xi)}
+=\frac{1+\sqrt\xi}{1-\sqrt\xi}.
+\]
+It follows that
+\[
+\boxed{\max_i|Q_m(\lambda_i)|
+\leq2\left(\frac{1-\sqrt\xi}{1+\sqrt\xi}\right)^m.}
+\]
+If another polynomial minimizes the maximum over the
+discrete spectrum subject to the same degree and
+normalization constraints, it cannot perform worse than
+this particular Chebyshev polynomial. Thus it satisfies
+the same bound.
+
+Since $\xi=1/\kappa_2(A)$, the estimate can also be written
+\[
+2\left(\frac{\sqrt{\kappa_2(A)}-1}
+{\sqrt{\kappa_2(A)}+1}\right)^m.
+\]
+This is the familiar Chebyshev factor appearing in
+conjugate-gradient convergence theory: CG minimizes the
+energy error over its affine Krylov subspace, so its
+error is bounded by the error produced by this admissible
+polynomial.
+\end{solution}
+
+\begin{problem}
+Answer the following questions.
+\begin{enumerate}
+\item[(a)] Determine whether each statement is true or false.
+\begin{enumerate}
+\item If a real symmetric positive definite matrix $A$ is
+tridiagonal, its LU factors (without pivoting) are bidiagonal.
+\item If $A$ is tridiagonal and invertible, then $A^{-1}$
+is tridiagonal.
+\item Every square complex matrix admits a factorization
+$A=QTQ^*$, where $Q$ is unitary and $T$ is upper triangular.
+\end{enumerate}
+\item[(b)] Given $A\in\R^{m\times m}$, $b\in\R^m$, and a
+positive integer $n$, define the Krylov subspace
+$\mathcal K_n(A,b)$.
+\item[(c)] Find the relative condition number of
+$f(x)=2x^2+x^3$ at $x=2$.
+\item[(d)] Find a QR factorization of
+\[
+A=\begin{pmatrix}0&0&1\\0&2&2\\3&3&3\end{pmatrix}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)(i) True.}
+Recall that a tridiagonal matrix has nonzero entries only
+on its main diagonal and the diagonals immediately above
+and below it. A bidiagonal matrix has nonzero entries only
+on the main diagonal and one of these neighboring diagonals.
+
+Write the subdiagonal, diagonal, and superdiagonal entries
+of $A$ as $a_i$, $b_i$, and $c_i$, respectively, with
+$A_{i+1,i}=a_i$ and $A_{i,i+1}=c_i$. In Gaussian
+elimination, the first pivot is $u_1=b_1$. To eliminate
+$a_1$, we subtract $a_1/u_1$ times row 1 from row 2.
+Because row 1 has no entries beyond column 2, this operation
+changes only the next diagonal entry. Repeating the
+argument gives
+\[
+\ell_i=\frac{a_i}{u_i},\qquad
+u_{i+1}=b_{i+1}-\ell_i c_i.
+\]
+Positive definiteness guarantees that every leading
+principal submatrix is nonsingular. Consequently, no
+zero pivot occurs, and we obtain
+\[
+L=\begin{pmatrix}
+1&&&\\
+\ell_1&1&&\\
+&\ddots&\ddots&\\
+&&\ell_{m-1}&1
+\end{pmatrix},
+\quad
+U=\begin{pmatrix}
+u_1&c_1&&\\
+&u_2&\ddots&\\
+&&\ddots&c_{m-1}\\
+&&&u_m
+\end{pmatrix}.
+\]
+Thus $L$ is lower bidiagonal and $U$ is upper bidiagonal.
+
+\textbf{(a)(ii) False.} Consider the counterexample
+\[
+A=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}.
+\]
+By direct multiplication, we can verify that
+\[
+A^{-1}=\frac14
+\begin{pmatrix}3&2&1\\2&4&2\\1&2&3\end{pmatrix}.
+\]
+The $(1,3)$ and $(3,1)$ entries of its inverse are nonzero.
+Hence the inverse is not tridiagonal. Sparsity is generally
+not preserved under inversion.
+
+\textbf{(a)(iii) True.} This is the complex Schur
+decomposition theorem. To recall its proof, choose a unit
+eigenvector $q_1$ of $A$ with eigenvalue $\lambda_1$.
+Complete $q_1$ to an orthonormal basis of $\C^m$,
+forming a unitary matrix $Q_1$. Because
+$Aq_1=\lambda_1q_1$, we have
+\[
+Q_1^*AQ_1=
+\begin{pmatrix}\lambda_1&z^*\\0&B\end{pmatrix}.
+\]
+Apply the same construction to the smaller square block
+$B$ and proceed by induction on the dimension. This gives
+a unitary $Q$ such that $Q^*AQ=T$ is upper triangular.
+Multiplying by $Q$ and $Q^*$ gives $A=QTQ^*$.
+For a real matrix, a real orthogonal Schur decomposition
+may instead require $2\times2$ diagonal blocks.
+
+\textbf{(b)} The Krylov subspace of order $n$ generated
+by $A$ and $b$ is
+\[
+\boxed{\mathcal K_n(A,b)=
+\operatorname{span}\{b,Ab,A^2b,\ldots,A^{n-1}b\}.}
+\]
+Its dimension is at most $\min\{m,n\}$; the displayed
+vectors need not be independent. For example, if $b$ is
+an eigenvector of $A$, every one of these vectors is a
+scalar multiple of $b$. Krylov subspaces are central to
+iterative algorithms such as conjugate gradients and GMRES.
+
+\textbf{(c)} For a differentiable scalar function with
+$x\ne0$ and $f(x)\ne0$, a small perturbation $\Delta x$
+produces
+\[
+f(x+\Delta x)-f(x)\approx f'(x)\Delta x.
+\]
+Taking the ratio of the relative output error to the
+relative input error gives the relative condition number
+\[
+\kappa_f(x)=\left|\frac{xf'(x)}{f(x)}\right|.
+\]
+Here $f'(x)=4x+3x^2$, so
+\[
+f(2)=2(4)+8=16,\qquad f'(2)=8+12=20.
+\]
+Hence
+\[
+\boxed{\kappa_f(2)=\frac{2\cdot20}{16}=\frac52.}
+\]
+A small relative error in the input near $2$ may therefore
+be amplified by approximately a factor of $2.5$.
+
+\textbf{(d)} Let $a_1,a_2,a_3$ be the columns of $A$.
+We apply the Gram--Schmidt algorithm. First,
+\[
+r_{11}=\|a_1\|_2=3,\qquad q_1=(0,0,1)^T.
+\]
+For the second column,
+\[
+r_{12}=q_1^Ta_2=3,\qquad
+a_2-r_{12}q_1=(0,2,0)^T.
+\]
+Thus $r_{22}=2$ and $q_2=(0,1,0)^T$.
+For the third column,
+\[
+r_{13}=q_1^Ta_3=3,\qquad r_{23}=q_2^Ta_3=2,
+\]
+and
+\[
+a_3-r_{13}q_1-r_{23}q_2=(1,0,0)^T.
+\]
+Therefore $r_{33}=1$ and $q_3=(1,0,0)^T$.
+Collecting the coefficients gives
+\[
+\boxed{
+Q=\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix},
+\qquad R=\begin{pmatrix}3&3&3\\0&2&2\\0&0&1\end{pmatrix}.
+}
+\]
+We can check directly that $Q^TQ=I$ and $QR=A$.
+\end{solution}
+
+\begin{problem}
+Suppose that $A$ is symmetric positive definite and
+has Cholesky factorization $A=R^*R$, where $R$ is upper
+triangular. Define $B=RR^*$. Must $A$ and $B$ have
+the same eigenvalues?
+\end{problem}
+\begin{solution}
+Yes. Since $A$ is positive definite, it is nonsingular.
+Therefore $R$ is nonsingular as well: if $Rx=0$, then
+$Ax=R^*Rx=0$, which implies $x=0$.
+
+Now observe that
+\[
+RAR^{-1}
+=R(R^*R)R^{-1}
+=RR^*(RR^{-1})
+=RR^*
+=B.
+\]
+Hence $A$ and $B$ are similar matrices and have the same
+characteristic polynomial, including eigenvalue multiplicities.
+
+We can also see this directly from eigenvectors. Suppose
+$Av=\lambda v$, with $v\ne0$. Then
+\[
+B(Rv)=RR^*Rv=RAv=\lambda Rv.
+\]
+Since $R$ is invertible, $Rv\ne0$. Thus every eigenvector
+of $A$ is transformed into an eigenvector of $B$ with
+the same eigenvalue; the inverse correspondence is
+obtained using $R^{-1}$.
+\end{solution}
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] For a positive integer $n$, define
+\[
+s_n=\sum_{j=1}^{n}\frac1{j^2},\qquad
+s=\sum_{j=1}^{\infty}\frac1{j^2}=\frac{\pi^2}{6}.
+\]
+For $n=10^{10}$, we expect $s-s_n\approx10^{-10}$.
+However, the following MATLAB program, using double
+precision, reports an error of approximately
+$9.0136514\times10^{-9}$:
+\begin{verbatim}
+nmax = 1e10;
+s = 0;
+for j = 1:nmax
+    s = s + 1/(j*j);
+end
+fprintf('Error = %.16f\n',pi^2/6-s)
+fprintf('Expected = %.16f\n',1/(nmax+1))
+\end{verbatim}
+Explain the discrepancy and propose a more accurate
+summation procedure.
+
+\item[(b)] Consider
+\[
+f(x)=1-e^{-x^2},\qquad 10^{-11}\leq x\leq10^{-10}.
+\]
+How can we evaluate $f(x)$ with high relative accuracy
+using only ordinary double precision?
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Truncation error versus floating-point error.}
+Since $1/x^2$ is positive and decreasing, the integral
+comparison gives
+\[
+\int_{n+1}^{\infty}\frac{dx}{x^2}
+\leq s-s_n\leq
+\int_n^\infty\frac{dx}{x^2}.
+\]
+Evaluating the integrals yields
+\[
+\frac1{n+1}\leq s-s_n\leq\frac1n.
+\]
+Thus the expected error of order $10^{-10}$ is indeed
+correct in exact arithmetic.
+
+Why does the computer give a larger error? A double
+precision number has 53 bits of binary significand
+precision. In round-to-nearest arithmetic, its unit
+roundoff is $u=2^{-53}\approx1.11\times10^{-16}$.
+The spacing between consecutive representable numbers
+in $[1,2)$ is $2^{-52}$. Once the running sum lies in this
+interval, adding a positive term smaller than half this
+spacing will not change the stored sum.
+
+In particular, the additions begin to be lost entirely when
+\[
+\frac1{j^2}<2^{-53}
+\quad\Longleftrightarrow\quad
+j>2^{53/2}\approx9.49\times10^7.
+\]
+Although each remaining term is tiny, there are billions
+of them, and their combined contribution is substantial.
+The reported error therefore includes rounding errors in
+addition to the truncation error.
+
+One remedy is to sum the smallest terms first. Then many
+small contributions can accumulate before being added to
+the large terms:
+\begin{verbatim}
+nmax = 1e10;
+s_reverse = 0;
+for j = nmax:-1:1
+    s_reverse = s_reverse + 1/(j*j);
+end
+fprintf('Error = %.16e\n',pi^2/6-s_reverse)
+\end{verbatim}
+Another useful method is compensated summation, which
+keeps track of low-order information lost in each addition.
+The Kahan summation algorithm is
+\begin{verbatim}
+s = 0;
+c = 0;
+for j = 1:nmax
+    y = 1/(j*j) - c;
+    t = s + y;
+    c = (t-s) - y;
+    s = t;
+end
+\end{verbatim}
+Both algorithms still require $10^{10}$ iterations; for
+experimentation, start with a smaller value of
+\texttt{nmax}. The point of this problem is that
+mathematically equivalent formulas can have very
+different rounding errors.
+
+\textbf{(b) Avoid subtracting nearly equal numbers.}
+Let $t=x^2$. In the specified interval,
+\[
+10^{-22}\leq t\leq10^{-20}.
+\]
+The number $e^{-t}$ differs from $1$ by approximately
+$t$, which is too small to be resolved near $1$ in
+double precision. A direct computation of $1-e^{-t}$
+can therefore return zero, despite the fact that the
+true value is positive.
+
+A better approach is to use the Taylor expansion
+\[
+e^{-t}=1-t+\frac{t^2}{2}-\frac{t^3}{6}+\cdots.
+\]
+Hence
+\[
+f(x)=x^2-\frac{x^4}{2}+\frac{x^6}{6}-\cdots.
+\]
+The relative error incurred by approximating $f(x)$
+by $x^2$ is approximately $x^2/2$, at most about
+$5\times10^{-21}$ in our interval. This is far below
+double precision unit roundoff. Thus, for this particular
+range, simply computing $x^2$ is an excellent approach.
+
+For a more general implementation, MATLAB provides
+\texttt{expm1}, which evaluates $e^z-1$ accurately even
+when $z$ is close to zero:
+\begin{verbatim}
+x = 1e-10;
+f_direct = 1 - exp(-x.^2);
+f_stable = -expm1(-x.^2);
+f_taylor = x.^2;
+\end{verbatim}
+The stable formula and the Taylor approximation avoid
+the catastrophic cancellation of the direct expression.
+\end{solution}
+
+\begin{problem}
+The matrix $A$ has an LU factorization given by
+\[
+\underbrace{
+\begin{pmatrix}3&1&-2\\-3&-2&a_{23}\\6&a_{32}&-1\end{pmatrix}
+}_{A}
+=
+\underbrace{
+\begin{pmatrix}1&0&0\\-1&1&0\\2&1&1\end{pmatrix}
+}_{L}
+\underbrace{
+\begin{pmatrix}3&1&u_{13}\\0&-1&1\\0&0&2\end{pmatrix}
+}_{U}.
+\]
+\begin{enumerate}
+\item[(a)] Find $a_{23}$, $a_{32}$, and $u_{13}$.
+\item[(b)] Find $\det(A)$.
+\item[(c)] Solve $Ax=b$ for $b=(0,0,1)^T$.
+\item[(d)] Let
+\[
+V=\begin{pmatrix}1&1&-1\\0&1&0\\0&0&2\end{pmatrix}
+\quad\text{and}\quad B=AV.
+\]
+Find an LU factorization of $B$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} Multiplying $L$ and $U$, we obtain
+\[
+LU=
+\begin{pmatrix}
+3&1&u_{13}\\
+-3&-2&-u_{13}+1\\
+6&1&2u_{13}+3
+\end{pmatrix}.
+\]
+Comparing the corresponding entries with those of $A$,
+we immediately obtain
+\[
+u_{13}=-2,\qquad a_{23}=-(-2)+1=3,\qquad a_{32}=1.
+\]
+The remaining diagonal entry is consistent, since
+$2(-2)+3=-1$.
+
+\textbf{(b)} The determinant of a triangular matrix is
+the product of its diagonal entries. Therefore
+\[
+\det A=\det L\det U=(1\cdot1\cdot1)(3\cdot(-1)\cdot2)
+=\boxed{-6}.
+\]
+
+\textbf{(c)} Instead of computing $A^{-1}$, solve two
+triangular systems. Since $LUx=b$, first set $y=Ux$
+and solve $Ly=b$ by forward substitution:
+\[
+y_1=0,\qquad -y_1+y_2=0,\qquad
+2y_1+y_2+y_3=1.
+\]
+Hence $y=(0,0,1)^T$. Now solve $Ux=y$ by backward
+substitution:
+\[
+\begin{aligned}
+2x_3&=1 &&\Longrightarrow x_3=\frac12,\\
+-x_2+x_3&=0 &&\Longrightarrow x_2=\frac12,\\
+3x_1+x_2-2x_3&=0 &&\Longrightarrow x_1=\frac16.
+\end{aligned}
+\]
+The solution is
+\[
+\boxed{x=\begin{pmatrix}1/6\\1/2\\1/2\end{pmatrix}.}
+\]
+
+\textbf{(d)} Notice that $U$ and $V$ are both upper
+triangular. Their product is therefore also upper
+triangular. Since $B=AV=L(UV)$, we may keep the
+original lower triangular factor and simply compute
+\[
+UV=
+\begin{pmatrix}3&1&-2\\0&-1&1\\0&0&2\end{pmatrix}
+\begin{pmatrix}1&1&-1\\0&1&0\\0&0&2\end{pmatrix}
+=
+\begin{pmatrix}3&4&-7\\0&-1&2\\0&0&4\end{pmatrix}.
+\]
+Consequently,
+\[
+\boxed{L'=\begin{pmatrix}1&0&0\\-1&1&0\\2&1&1\end{pmatrix},
+\qquad U'=\begin{pmatrix}3&4&-7\\0&-1&2\\0&0&4\end{pmatrix}.}
+\]
+There is no need to perform Gaussian elimination again.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{m\times n}$ and $b\in\R^m$.
+A least-squares solution is any minimizer $x_*$ of
+$\|Ax-b\|_2$.
+
+\begin{enumerate}
+\item[(a)] Determine whether each statement is true
+or false.
+\begin{enumerate}
+\item If $\rank(A)=n$, then
+$x_*=(A^TA)^{-1}A^Tb$.
+\item Regardless of the rank of $A$,
+$A^TAx_*=A^Tb$.
+\item $\|Ax_*-b\|_2=\inf\{\|b-y\|_2:y\in
+\operatorname{Col}(A)\}$.
+\item If $\rank(A)=m$, the least-squares minimizer is
+unique.
+\item Every least-squares minimizer belongs to
+$\ker(A)^\perp$.
+\end{enumerate}
+\item[(b)] Find the least-squares solution for the
+following matrix and vector. In this problem, let
+\[
+A=\begin{pmatrix}-2&-2\\2&4\\-2&-2\\2&4\end{pmatrix}
+=\underbrace{\begin{pmatrix}-1&1\\1&1\\-1&1\\1&1\end{pmatrix}}_{W}
+\underbrace{\begin{pmatrix}2&3\\0&1\end{pmatrix}}_{S},
+\qquad b=\begin{pmatrix}-1\\5\\-1\\1\end{pmatrix}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)(i) True.} If $A$ has full column rank,
+then $Ax=0$ implies $x=0$. Since
+\[
+x^TA^TAx=\|Ax\|_2^2>0\qquad(x\ne0),
+\]
+the matrix $A^TA$ is positive definite and hence
+invertible. Solving the normal equations gives the
+stated unique solution.
+
+\textbf{(a)(ii) True.} A least-squares solution
+minimizes the squared residual
+\[
+g(x)=\|Ax-b\|_2^2=x^TA^TAx-2x^TA^Tb+b^Tb.
+\]
+Differentiation gives
+\[
+\nabla g(x)=2A^T(Ax-b).
+\]
+At a minimizer the gradient vanishes, so
+$A^TAx_*=A^Tb$. No full-rank assumption is needed.
+Conversely, a solution of these equations minimizes
+$g$, since its residual is orthogonal to
+$\operatorname{Col}(A)$.
+
+\textbf{(a)(iii) True.} As $x$ ranges over $\R^n$,
+the vector $Ax$ ranges over $\operatorname{Col}(A)$.
+Thus minimizing $\|Ax-b\|_2$ is the same as finding
+the closest point to $b$ in the column space of $A$.
+This closest point is its orthogonal projection onto
+$\operatorname{Col}(A)$.
+
+\textbf{(a)(iv) False.} Full row rank guarantees that
+$Ax=b$ is consistent for every $b$, but does not guarantee
+uniqueness. For instance, let
+\[
+A=\begin{pmatrix}1&0\end{pmatrix},\qquad b=1.
+\]
+Then $\rank(A)=m=1$, but every vector $(1,t)^T$ with
+$t\in\R$ is a solution. Uniqueness instead requires
+full column rank.
+
+\textbf{(a)(v) False for an arbitrary minimizer.}
+The same example has
+\[
+\ker(A)=\operatorname{span}\{(0,1)^T\},\qquad
+\ker(A)^\perp=\operatorname{span}\{(1,0)^T\}.
+\]
+The vector $(1,1)^T$ is a least-squares solution but
+does not belong to $\ker(A)^\perp$.
+
+However, the statement becomes true if $x_*$ is
+specified to be the \emph{minimum-norm least-squares
+solution}. To see why, let $x_0$ be any least-squares
+solution and decompose it orthogonally as
+\[
+x_0=x_{\perp}+z,\qquad x_{\perp}\in\ker(A)^\perp,
+\quad z\in\ker(A).
+\]
+Since $Az=0$, both $x_0$ and $x_{\perp}$ have the same
+residual. By the Pythagorean theorem,
+\[
+\|x_0\|_2^2=\|x_{\perp}\|_2^2+\|z\|_2^2.
+\]
+Therefore the unique minimum-norm solution has no
+component in $\ker(A)$. It is given by $A^\dagger b$,
+where $A^\dagger$ denotes the Moore--Penrose pseudoinverse.
+
+\textbf{(b) Method 1: QR factorization.}
+Notice that the two columns of $W$ are orthogonal
+and each has norm $2$. In fact,
+\[
+W^TW=\begin{pmatrix}4&0\\0&4\end{pmatrix}=4I.
+\]
+Consequently, we already have most of the work necessary
+for a reduced QR factorization:
+\[
+A=WS=\left(\frac12W\right)(2S)=QR,
+\qquad Q=\frac12W,\quad R=2S.
+\]
+The columns of $Q$ are orthonormal, and $R$ is
+nonsingular upper triangular. The normal equations
+then simplify to
+\[
+R^TRx=R^TQ^Tb
+\quad\Longleftrightarrow\quad Rx=Q^Tb.
+\]
+We compute
+\[
+W^Tb=
+\begin{pmatrix}
+-1&1&-1&1\\1&1&1&1
+\end{pmatrix}
+\begin{pmatrix}-1\\5\\-1\\1\end{pmatrix}
+=\begin{pmatrix}8\\4\end{pmatrix}.
+\]
+Thus
+\[
+\begin{pmatrix}4&6\\0&2\end{pmatrix}x
+=\begin{pmatrix}4\\2\end{pmatrix}.
+\]
+Back substitution gives $x_2=1$ and $4x_1+6=4$.
+The unique least-squares solution is
+\[
+\boxed{x_*=\begin{pmatrix}-1/2\\1\end{pmatrix}.}
+\]
+
+\textbf{Method 2: Normal equations.}
+For comparison, explicitly computing the normal equations
+gives
+\[
+A^TA=S^T(4I)S=
+\begin{pmatrix}16&24\\24&40\end{pmatrix},
+\qquad A^Tb=S^TW^Tb=\begin{pmatrix}16\\28\end{pmatrix}.
+\]
+The equations are
+\[
+16x_1+24x_2=16,\qquad
+24x_1+40x_2=28.
+\]
+Subtracting $3/2$ times the first equation from the
+second gives $4x_2=4$, hence $x_2=1$ and $x_1=-1/2$.
+Both approaches give the same answer in exact arithmetic.
+However, for general large or ill-conditioned problems,
+QR is numerically preferable because forming $A^TA$
+squares the condition number.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric positive definite,
+with smallest and largest eigenvalues
+\[
+\lambda_{\min}(A)=1,\qquad \lambda_{\max}(A)=10^5.
+\]
+Given a positive integer $p$ and $b\in\R^n$, we wish to
+solve $A^px=b$. Consider the MATLAB code
+\begin{verbatim}
+T = A;
+for i = 1:(p-1)
+    T = T*A;
+end
+x = inv(T)*b;
+\end{verbatim}
+The code produces satisfactory results for $p=2$ in an
+experiment, but no reliable digits for $p=5$.
+Explain why this can happen and propose more reliable
+methods, paying particular attention to efficiency when
+$p$ and $n$ are large.
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Examine the condition number.}
+Since $A$ is symmetric positive definite, its spectral
+condition number is
+\[
+\kappa_2(A)=\|A\|_2\|A^{-1}\|_2
+=\frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}
+=10^5.
+\]
+If $Av_i=\lambda_i v_i$, then
+\[
+A^pv_i=\lambda_i^pv_i.
+\]
+Thus $A^p$ has the same eigenvectors as $A$, and the
+eigenvalues are raised to the $p$th power:
+\[
+\kappa_2(A^p)=
+\frac{\lambda_{\max}(A)^p}{\lambda_{\min}(A)^p}
+=\kappa_2(A)^p=10^{5p}.
+\]
+In particular,
+\[
+\boxed{\kappa_2(A^2)=10^{10},\qquad
+\kappa_2(A^5)=10^{25}.}
+\]
+
+In double precision, the unit roundoff is approximately
+$1.11\times10^{-16}$. A useful indicator of the
+potential relative solution error is $\kappa_2(A^p)u$.
+For $p=2$, this is approximately $1.11\times10^{-6}$;
+for $p=5$, it is approximately $1.11\times10^9$.
+The latter is much greater than $1$, so there is no
+general guarantee of even one accurate digit. Although
+$A^5$ is nonsingular in exact arithmetic, forming it
+explicitly may destroy numerically important information
+associated with its small eigenvalues. This does not
+mean that every instance must fail (a diagonal matrix,
+for example, may be straightforward to handle).
+
+Moreover, using \texttt{inv(T)*b} is unnecessary;
+\verb|T\b| generally uses a more appropriate linear
+solver. However, even that change cannot recover
+information already lost while forming $T=A^p$.
+
+\textbf{Step 2: Use the spectral decomposition.}
+By the spectral theorem,
+\[
+A=U\Lambda U^T,\qquad
+U^TU=I,\quad
+\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).
+\]
+For example,
+\[
+A^2=U\Lambda U^TU\Lambda U^T=U\Lambda^2U^T.
+\]
+Proceeding inductively gives $A^p=U\Lambda^pU^T$.
+Therefore the exact solution is
+\[
+\boxed{x=U\Lambda^{-p}U^Tb.}
+\]
+We need not form $\Lambda^{-p}$ as a matrix. We first
+compute the components of $b$ in the orthonormal
+eigenvector basis, multiply each component by
+$\lambda_i^{-p}$, and transform back:
+\begin{verbatim}
+[U,d] = eig(A,'vector');
+y = U'*b;
+y = (d.^(-p)).*y;
+x = U*y;
+\end{verbatim}
+The direct dense eigendecomposition costs $O(n^3)$.
+Once it is computed, each solve costs $O(n^2)$ plus
+the scalar powers. In particular, the number of dense
+matrix operations does not grow with $p$.
+
+This method avoids explicitly constructing the
+ill-conditioned matrix $A^p$, although it cannot remove
+the effects of uncertainty in the input data or guarantee
+high relative accuracy in every situation. Errors in the
+eigenvalues may be amplified when $p$ is large, and very
+small values of $\lambda_i^{-p}$ may underflow.
+
+\textbf{Step 3: An alternative using Cholesky factors.}
+Observe that
+\[
+x=A^{-p}b=A^{-1}(A^{-1}(\cdots(A^{-1}b)\cdots)).
+\]
+Rather than explicitly computing $A^{-1}$, factor $A$
+once as $A=R^TR$. Beginning with $x^{(0)}=b$, solve
+\[
+Ax^{(j)}=x^{(j-1)},\qquad j=1,\ldots,p.
+\]
+At each iteration, use two triangular solves:
+\begin{verbatim}
+R = chol(A);
+x = b;
+for j = 1:p
+    x = R\(R'\x);
+end
+\end{verbatim}
+This approach costs $O(n^3+pn^2)$ for dense matrices.
+It avoids forming $A^p$ and may be attractive when $p$
+is moderate, or when a sparse Cholesky factorization is
+available. For a dense matrix and very large $p$, the
+spectral approach is generally more efficient.
+
+The central lesson is that a mathematically valid
+expression is not necessarily a numerically suitable
+algorithm. Whenever possible, exploit the structure
+of the original matrix rather than constructing a much
+more ill-conditioned matrix.
+\end{solution}

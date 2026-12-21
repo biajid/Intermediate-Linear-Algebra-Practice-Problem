@@ -1,0 +1,1290 @@
+% !TeX root = main.tex
+\chapter{Advanced Topics III: Comprehensive Review}
+\label{chap:advanced-topics-iii}
+
+
+
+\section{Final Exam Practice}
+
+Throughout this problem set, the underlying field is $\R$ unless
+otherwise specified. Recall that vectors in $\R^n$ are written
+as columns when we perform matrix computations.
+
+\subsection*{True or False}
+
+For each of the following statements, determine whether it is
+true or false. If it is true, justify the statement. If it is
+false, give a counterexample or explain why it is false.
+
+\begin{problem}
+Two vectors are linearly independent if and only if neither
+vector is a scalar multiple of the other.
+\end{problem}
+\begin{solution}
+\textbf{True.} Let $u,v$ be two vectors. Suppose neither is
+a scalar multiple of the other. Consider
+\[
+au+bv=0.
+\]
+If $a\ne0$, then $u=-\frac{b}{a}v$, contradicting the assumption.
+Similarly, if $b\ne0$, then $v=-\frac{a}{b}u$, also a contradiction.
+Hence $a=b=0$, which establishes linear independence.
+
+Conversely, if one vector is a scalar multiple of the other,
+say $u=cv$, then
+\[
+1u-cv=0
+\]
+is a nontrivial linear combination that equals zero.
+Therefore the vectors are linearly dependent.
+
+Notice that the zero vector is a scalar multiple of every vector.
+In particular, a set containing the zero vector cannot be
+linearly independent.
+\end{solution}
+
+\begin{problem}
+Every $2\times2$ matrix is diagonalizable.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider
+\[
+A=\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+\]
+Its characteristic polynomial is
+\[
+\det(\lambda I-A)=(\lambda-1)^2.
+\]
+Thus its only eigenvalue is $\lambda=1$, with algebraic
+multiplicity two. To find the corresponding eigenspace,
+solve
+\[
+(A-I)v=
+\begin{pmatrix}0&1\\0&0\end{pmatrix}
+\begin{pmatrix}x\\y\end{pmatrix}
+=\begin{pmatrix}y\\0\end{pmatrix}
+=\begin{pmatrix}0\\0\end{pmatrix}.
+\]
+This gives $y=0$. Consequently,
+\[
+\ker(A-I)=\operatorname{span}\left\{
+\begin{pmatrix}1\\0\end{pmatrix}\right\}.
+\]
+The eigenspace has dimension one. Since diagonalizing a
+$2\times2$ matrix requires two linearly independent
+eigenvectors, $A$ cannot be diagonalized, even over $\C$.
+\end{solution}
+
+\begin{problem}
+If an $n\times n$ matrix $A$ is diagonalizable over $\R$,
+then there is a basis of $\R^n$ consisting of eigenvectors
+of $A$.
+\end{problem}
+\begin{solution}
+\textbf{True.} In fact, the two statements are equivalent.
+
+If $A=PDP^{-1}$, where $P$ is invertible and
+$D=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$, then
+$AP=PD$. Writing $P=(v_1\ \cdots\ v_n)$ and comparing
+columns gives
+\[
+Av_j=\lambda_jv_j,\qquad j=1,\ldots,n.
+\]
+Since $P$ is invertible, its columns are linearly independent,
+and therefore form a basis of $\R^n$.
+
+Conversely, given a basis of eigenvectors $v_1,\ldots,v_n$,
+put them in the columns of $P$ and put their respective
+eigenvalues on the diagonal of $D$. Then $AP=PD$, so
+$A=PDP^{-1}$.
+\end{solution}
+
+\begin{problem}
+If $\lambda$ is an eigenvalue of $A$, then any two
+eigenvectors associated with $\lambda$ are scalar
+multiples of each other.
+\end{problem}
+\begin{solution}
+\textbf{False.} Consider $A=2I_2$. Both
+\[
+e_1=\begin{pmatrix}1\\0\end{pmatrix},
+\qquad
+e_2=\begin{pmatrix}0\\1\end{pmatrix}
+\]
+are eigenvectors with eigenvalue $2$, but neither is a scalar
+multiple of the other.
+
+The collection of vectors satisfying $Av=\lambda v$,
+including the zero vector, is the eigenspace
+$\ker(A-\lambda I)$. This is a vector space that can have
+dimension greater than one. The statement is true precisely
+when the eigenspace is one-dimensional.
+\end{solution}
+
+\begin{problem}
+If $A=PDP^{-1}$, then $A^3=P^3D^3P^{-3}$.
+\end{problem}
+\begin{solution}
+\textbf{False.} Matrix multiplication is associative but
+not generally commutative. The correct calculation is
+\begin{align*}
+A^3
+&=(PDP^{-1})(PDP^{-1})(PDP^{-1})\\
+&=PD(P^{-1}P)D(P^{-1}P)DP^{-1}\\
+&=PD^3P^{-1}.
+\end{align*}
+For a concrete counterexample, take
+\[
+P=\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad D=\begin{pmatrix}1&0\\0&2\end{pmatrix}.
+\]
+Then
+\[
+A=PDP^{-1}=\begin{pmatrix}1&1\\0&2\end{pmatrix},
+\quad A^3=\begin{pmatrix}1&7\\0&8\end{pmatrix},
+\]
+whereas
+\[
+P^3D^3P^{-3}=\begin{pmatrix}1&21\\0&8\end{pmatrix}.
+\]
+More generally, for every nonnegative integer $k$,
+\[
+\boxed{A^k=PD^kP^{-1}.}
+\]
+This is one of the primary computational advantages of
+diagonalization.
+\end{solution}
+
+\begin{problem}
+Let $S$ be the standard basis of $\R^n$, and let $T$ be
+another ordered basis. Write $P_{B\leftarrow C}$ for the
+matrix converting coordinates from basis $C$ to basis $B$.
+If $A$ is the standard matrix of a linear transformation,
+is it true that
+\[
+A=P_{T\leftarrow S}[A]_T P_{S\leftarrow T}?
+\]
+Here $[A]_T$ denotes the matrix of the same transformation
+with respect to the basis $T$ in both its domain and codomain.
+\end{problem}
+\begin{solution}
+\textbf{False.} Let $T=(t_1,\ldots,t_n)$ and put
+$P=(t_1\ \cdots\ t_n)$. By the definition of coordinates,
+\[
+[v]_S=P[v]_T,\qquad [v]_T=P^{-1}[v]_S.
+\]
+Hence $P_{S\leftarrow T}=P$ and $P_{T\leftarrow S}=P^{-1}$.
+
+Now suppose we are given a vector in standard coordinates.
+To apply the transformation using $[A]_T$, we must first
+convert the vector to $T$ coordinates, then apply $[A]_T$,
+and finally convert back to standard coordinates:
+\[
+[Av]_S=P_{S\leftarrow T}[A]_T P_{T\leftarrow S}[v]_S.
+\]
+Since this holds for every $v$, the correct formula is
+\[
+\boxed{A=P[A]_T P^{-1}.}
+\]
+Equivalently,
+\[
+\boxed{[A]_T=P^{-1}AP.}
+\]
+Remember that the rightmost matrix acts first.
+\end{solution}
+
+\begin{problem}
+If an $n\times n$ matrix does not have $n$ distinct
+eigenvalues, then it is not diagonalizable.
+\end{problem}
+\begin{solution}
+\textbf{False.} The matrix $I_n$ is already diagonal, but
+for $n>1$ it has only one distinct eigenvalue, namely $1$.
+Every nonzero vector is an eigenvector of $I_n$.
+
+Having $n$ distinct eigenvalues in the underlying field
+is a sufficient condition for diagonalizability, because
+eigenvectors corresponding to distinct eigenvalues are
+linearly independent. However, this is not a necessary
+condition. With repeated eigenvalues, we must check whether
+the eigenspaces supply enough independent eigenvectors.
+\end{solution}
+
+\begin{problem}
+There exists a linear transformation $T:\R^2\to\R^2$
+whose image is equal to its kernel.
+\end{problem}
+\begin{solution}
+\textbf{True.} By the rank--nullity theorem,
+\[
+\dim(\operatorname{Im}T)+\dim(\ker T)=2.
+\]
+If the two spaces are equal, each must be one-dimensional.
+
+Consider the transformation
+\[
+T(x,y)=(0,x),\qquad
+A=\begin{pmatrix}0&0\\1&0\end{pmatrix}.
+\]
+Its image is
+\[
+\operatorname{Im}T=\{(0,x):x\in\R\}
+=\operatorname{span}\{(0,1)\}.
+\]
+On the other hand, $T(x,y)=(0,0)$ if and only if $x=0$.
+Therefore
+\[
+\ker T=\{(0,y):y\in\R\}
+=\operatorname{span}\{(0,1)\}.
+\]
+Thus $\operatorname{Im}T=\ker T$, as required.
+Notice also that $T^2=0$, since applying $T$ to any
+vector in its image gives the zero vector.
+\end{solution}
+
+\begin{problem}
+The set of all real polynomials having even degree,
+together with the zero polynomial, is a vector space.
+\end{problem}
+\begin{solution}
+\textbf{False.} Take
+\[
+p(x)=x^2+x+1,\qquad q(x)=-x^2.
+\]
+Both have degree two. However,
+\[
+p(x)+q(x)=x+1
+\]
+has degree one. Thus the set is not closed under addition.
+
+Do not confuse polynomials of even degree with \emph{even
+polynomials}, which satisfy $p(-x)=p(x)$. The even polynomials
+do form a vector subspace of the space of all real polynomials.
+\end{solution}
+
+\begin{problem}
+If $S=\{v_1,\ldots,v_n\}\subseteq\R^n$ spans $\R^n$,
+then $S$ is a basis of $\R^n$.
+\end{problem}
+\begin{solution}
+\textbf{True.} A basis of an $n$-dimensional vector space
+contains exactly $n$ independent vectors.
+
+To see why spanning is enough in this case, construct the
+$n\times n$ matrix $M=(v_1\ \cdots\ v_n)$. Since the columns
+span $\R^n$, $\rank(M)=n$. The rank--nullity theorem gives
+\[
+\dim\ker M=n-\rank(M)=0.
+\]
+Consequently, the only solution of $Mc=0$ is $c=0$.
+The columns are linearly independent as well as spanning,
+and therefore form a basis.
+\end{solution}
+
+\begin{problem}
+A square matrix $A$ is invertible if and only if $\det(A)\ne0$.
+\end{problem}
+\begin{solution}
+\textbf{True.} If $A$ is invertible, then
+\[
+1=\det(I)=\det(AA^{-1})=\det(A)\det(A^{-1}).
+\]
+Thus $\det(A)$ cannot be zero.
+
+Conversely, if $\det(A)\ne0$, the adjugate identity
+\[
+A\adj(A)=\adj(A)A=\det(A)I
+\]
+gives the explicit inverse
+\[
+A^{-1}=\frac{\adj(A)}{\det(A)}.
+\]
+Hence $A$ is invertible.
+\end{solution}
+
+\begin{problem}
+If $A$ is diagonalizable, then $A$ is invertible.
+\end{problem}
+\begin{solution}
+\textbf{False.} The matrix
+\[
+A=\begin{pmatrix}1&0\\0&0\end{pmatrix}
+\]
+is already diagonal, but $\det(A)=0$.
+A diagonalizable matrix $A=PDP^{-1}$ is invertible if and
+only if every diagonal entry of $D$ is nonzero.
+
+The converse is also false: the matrix
+$\begin{pmatrix}1&1\\0&1\end{pmatrix}$ is invertible but
+not diagonalizable. Invertibility and diagonalizability
+are different properties.
+\end{solution}
+
+\begin{problem}
+If $A$ is an $n\times n$ matrix with $\rank(A)=n$,
+then $A$ is invertible.
+\end{problem}
+\begin{solution}
+\textbf{True.} Applying rank--nullity to the transformation
+$x\mapsto Ax$, we find
+\[
+\dim\ker A=n-\rank(A)=0.
+\]
+This means the columns of $A$ are linearly independent.
+Since $A$ is square, its columns form a basis for $\R^n$,
+so $A$ is invertible.
+\end{solution}
+
+\begin{problem}
+If $Av=cv$ for some $c\in\R$, then $v$ is an eigenvector
+of $A$.
+\end{problem}
+\begin{solution}
+\textbf{False.} The equation is satisfied by $v=0$ for
+every scalar $c$, because $A0=c0=0$.
+However, the zero vector is excluded from the definition
+of an eigenvector.
+
+The correct statement is that if $v\ne0$ and $Av=cv$,
+then $v$ is an eigenvector associated with eigenvalue $c$.
+Note that $c$ may be zero; it is the eigenvector that
+must be nonzero.
+\end{solution}
+
+\subsection*{Short Answer}
+
+\begin{problem}
+State the definition of linear independence for a set
+$S=\{v_1,\ldots,v_k\}$ in a vector space $V$.
+\end{problem}
+\begin{solution}
+The set is linearly independent if the equation
+\[
+c_1v_1+\cdots+c_kv_k=0
+\]
+implies
+\[
+c_1=c_2=\cdots=c_k=0.
+\]
+In other words, the zero vector cannot be obtained as a
+linear combination involving at least one nonzero coefficient.
+If such a combination exists, the set is linearly dependent.
+\end{solution}
+
+\begin{problem}
+State the definition of a basis for a vector space $V$.
+\end{problem}
+\begin{solution}
+A finite set $B=\{v_1,\ldots,v_k\}\subseteq V$ is a basis
+of $V$ if it satisfies both conditions:
+\begin{enumerate}
+\item $B$ is linearly independent.
+\item $\operatorname{span}(B)=V$.
+\end{enumerate}
+The spanning condition guarantees that each $v\in V$ can
+be expressed as a linear combination of the basis vectors.
+The independence condition guarantees that this expression
+is unique. In a finite-dimensional space, the number of
+vectors in any basis equals $\dim(V)$.
+\end{solution}
+
+\begin{problem}
+Define an eigenvalue and an eigenvector of an $n\times n$
+matrix $A$.
+\end{problem}
+\begin{solution}
+A scalar $\lambda$ is an eigenvalue of $A$ if there exists
+a vector $v\ne0$ such that
+\[
+Av=\lambda v.
+\]
+Any such $v$ is called an eigenvector associated with
+$\lambda$. Equivalently,
+\[
+(A-\lambda I)v=0,\qquad v\ne0.
+\]
+A nonzero solution exists precisely when
+$\det(A-\lambda I)=0$. This leads to the characteristic
+equation used to compute eigenvalues.
+\end{solution}
+
+\begin{problem}
+State the rank--nullity theorem.
+\end{problem}
+\begin{solution}
+Let $T:V\to W$ be a linear transformation, where $V$
+is finite-dimensional. Then
+\[
+\boxed{\dim V=\dim(\ker T)+\dim(\operatorname{Im}T).}
+\]
+In particular, if $A$ is an $m\times n$ matrix, then
+\[
+\boxed{\rank(A)+\operatorname{nullity}(A)=n.}
+\]
+The number on the right is the dimension of the domain,
+namely the number of columns of $A$, not the number of
+rows.
+\end{solution}
+
+\begin{problem}
+Describe three applications of linear algebra in other
+branches of science or engineering.
+\end{problem}
+\begin{solution}
+Among the many possible applications are the following.
+\begin{enumerate}
+\item \textbf{Engineering:} Discretizing differential equations
+in heat transfer, structural mechanics, and electrical
+networks often leads to large systems $Ax=b$.
+\item \textbf{Physics:} In quantum mechanics, the eigenvalues
+of a Hermitian Hamiltonian describe possible energy levels
+of a system in the discrete-spectrum setting.
+\item \textbf{Data science:} Principal component analysis (PCA)
+uses eigenvectors or singular vectors to identify directions
+of large variance and reduce the dimension of a dataset.
+\end{enumerate}
+These examples illustrate that linear algebra is not merely
+a collection of matrix calculations. It provides a common
+mathematical language for modeling and studying systems
+across disciplines.
+\end{solution}
+
+\begin{problem}
+Construct a linear transformation $T:\R^2\to\R^3$
+whose image is the plane
+\[
+\Pi=\{(x,y,z)\in\R^3:x+2y+3z=0\}.
+\]
+\end{problem}
+\begin{solution}
+Recall that the image of a matrix is the span of its columns.
+Therefore we need a $3\times2$ matrix whose two columns
+form a basis for the given plane.
+
+Solving the defining equation for $z$ gives
+$z=-(x+2y)/3$. We may choose $x=3s$ and $y=3t$,
+where $s,t\in\R$ are arbitrary. Then $z=-s-2t$, so
+\[
+\begin{pmatrix}x\\y\\z\end{pmatrix}
+=s\begin{pmatrix}3\\0\\-1\end{pmatrix}
++t\begin{pmatrix}0\\3\\-2\end{pmatrix}.
+\]
+These two vectors lie in $\Pi$ and are independent,
+as their first two coordinates immediately show.
+Hence we can define
+\[
+\boxed{T(s,t)=
+\begin{pmatrix}3&0\\0&3\\-1&-2\end{pmatrix}
+\begin{pmatrix}s\\t\end{pmatrix}.}
+\]
+The image is exactly $\Pi$, since every vector in the plane
+has the displayed representation.
+\end{solution}
+
+\begin{problem}
+What is the geometric significance of the determinant of a
+$2\times2$ real matrix $A$?
+\end{problem}
+\begin{solution}
+Let $u,v\in\R^2$ be the sides of a parallelogram and let
+$M=(u\ v)$. Its area is $|\det(M)|$. Under the linear
+transformation $x\mapsto Ax$, the sides become $Au$ and
+$Av$, so the new area is
+\[
+|\det(AM)|=|\det(A)|\,|\det(M)|.
+\]
+Thus $|\det(A)|$ is the area scaling factor.
+
+The sign of $\det(A)$ describes orientation: a positive
+determinant preserves orientation, a negative one reverses
+orientation, and a zero determinant collapses the plane into
+a lower-dimensional space, so all transformed areas are zero.
+
+Similarly, $|\det(A)|$ describes volume scaling for a
+$3\times3$ matrix and $n$-dimensional volume scaling for an
+$n\times n$ matrix.
+\end{solution}
+
+\begin{problem}
+Why might we want to compute powers or the exponential
+of a square matrix?
+\end{problem}
+\begin{solution}
+One important application is the study of dynamical systems.
+For a discrete-time system
+\[
+x_{k+1}=Ax_k,
+\]
+successive substitution gives
+\[
+x_1=Ax_0,\quad x_2=A^2x_0,\quad\ldots,\quad
+x_k=A^kx_0.
+\]
+Thus $A^k$ determines the state after $k$ time steps.
+
+For a continuous-time system of linear differential equations,
+\[
+x'(t)=Ax(t),\qquad x(0)=x_0,
+\]
+the solution is
+\[
+x(t)=e^{tA}x_0,\qquad
+e^{tA}=\sum_{j=0}^{\infty}\frac{t^jA^j}{j!}.
+\]
+Indeed, differentiating the convergent matrix power series
+gives $\frac{d}{dt}e^{tA}=Ae^{tA}$, and $e^{0A}=I$.
+If $A=PDP^{-1}$ is diagonalizable, we can compute
+$e^{tA}=Pe^{tD}P^{-1}$ by exponentiating the diagonal
+entries of $tD$. The matrix exponential is not obtained
+by applying the scalar exponential entry by entry to $A$.
+\end{solution}
+
+\begin{problem}
+Let $A$ be a $2\times2$ matrix satisfying
+\[
+A\begin{pmatrix}1\\2\end{pmatrix}=4\begin{pmatrix}1\\2\end{pmatrix},
+\qquad
+A\begin{pmatrix}3\\-1\end{pmatrix}=4\begin{pmatrix}3\\-1\end{pmatrix}.
+\]
+Find $A$.
+\end{problem}
+\begin{solution}
+Both given vectors are eigenvectors with eigenvalue $4$.
+More importantly, they are linearly independent, because
+\[
+\det\begin{pmatrix}1&3\\2&-1\end{pmatrix}=-7\ne0.
+\]
+Thus they form a basis of $\R^2$. Put
+$P=\begin{pmatrix}1&3\\2&-1\end{pmatrix}$.
+From the given equations,
+\[
+AP=P\begin{pmatrix}4&0\\0&4\end{pmatrix}=4P.
+\]
+Multiplying on the right by $P^{-1}$ gives
+\[
+\boxed{A=4I_2=\begin{pmatrix}4&0\\0&4\end{pmatrix}.}
+\]
+Geometrically, $A$ stretches every vector by a factor of $4$.
+\end{solution}
+
+\begin{problem}
+Does the following set form a basis for $\R^3$?
+\[
+\left\{
+\begin{pmatrix}1\\2\\-2\end{pmatrix},
+\begin{pmatrix}1\\-2\\3\end{pmatrix},
+\begin{pmatrix}1\\-1\\0\end{pmatrix},
+\begin{pmatrix}-1\\1\\-1\end{pmatrix}
+\right\}.
+\]
+\end{problem}
+\begin{solution}
+No. The set contains four distinct vectors, but $\dim(\R^3)=3$.
+Any set of four vectors in $\R^3$ is linearly dependent.
+
+Alternatively, if we arrange these vectors as the columns
+of a $3\times4$ matrix $M$, then $\rank(M)\leq3$ and
+\[
+\dim\ker M=4-\rank(M)\geq1.
+\]
+There is therefore a nontrivial linear relation among the
+vectors. The set cannot be a basis.
+\end{solution}
+
+\begin{problem}
+Give an example of a $3\times3$ real matrix with exactly
+two distinct eigenvalues that is not diagonalizable.
+\end{problem}
+\begin{solution}
+Start with a $2\times2$ Jordan block having eigenvalue $1$,
+and add a diagonal entry equal to $2$. For example,
+\[
+A=\begin{pmatrix}1&1&0\\0&1&0\\0&0&2\end{pmatrix}.
+\]
+Its characteristic polynomial is
+$(\lambda-1)^2(\lambda-2)$.
+The eigenspace for $\lambda=1$ is obtained by solving
+\[
+(A-I)v=0
+\quad\Longleftrightarrow\quad y=0,\quad z=0.
+\]
+It is spanned by $(1,0,0)^T$ and has dimension one.
+Similarly,
+\[
+(A-2I)v=0
+\quad\Longleftrightarrow\quad x=0,\quad y=0.
+\]
+The eigenspace for $\lambda=2$ also has dimension one.
+Hence we can obtain only two independent eigenvectors,
+not the three required for diagonalization.
+
+Although a triangular matrix has its eigenvalues on
+its diagonal, a triangular matrix need not itself be
+diagonal in order to be diagonalizable. For example,
+a triangular matrix with distinct diagonal entries is
+diagonalizable.
+\end{solution}
+
+\begin{problem}
+Give an example of a $3\times3$ real matrix with exactly
+two distinct eigenvalues that is diagonalizable.
+\end{problem}
+\begin{solution}
+Consider
+\[
+\boxed{A=\begin{pmatrix}1&0&0\\0&1&0\\0&0&2\end{pmatrix}.}
+\]
+The distinct eigenvalues are $1$ and $2$. The eigenspace
+associated with $1$ is $\operatorname{span}\{e_1,e_2\}$,
+while that associated with $2$ is $\operatorname{span}\{e_3\}$.
+Together these eigenvectors form a basis of $\R^3$, so
+$A$ is diagonalizable. In particular, a repeated eigenvalue
+does not necessarily prevent diagonalization.
+\end{solution}
+
+\subsection*{Computational Problems and Proofs}
+
+\begin{problem}
+Find all solutions of the system
+\[
+\begin{aligned}
+-2x+y+z&=1,\\
+x+z&=0,\\
+x+y-2z&=-1.
+\end{aligned}
+\]
+\end{problem}
+\begin{solution}
+We first write down the augmented matrix. It is convenient
+to place the second equation first, since it already has
+a leading coefficient of one:
+\[
+\left(\begin{array}{ccc|c}
+1&0&1&0\\
+1&1&-2&-1\\
+-2&1&1&1
+\end{array}\right).
+\]
+Applying $R_2\leftarrow R_2-R_1$ and
+$R_3\leftarrow R_3+2R_1$, we obtain
+\[
+\left(\begin{array}{ccc|c}
+1&0&1&0\\
+0&1&-3&-1\\
+0&1&3&1
+\end{array}\right)
+\xrightarrow{R_3\leftarrow R_3-R_2}
+\left(\begin{array}{ccc|c}
+1&0&1&0\\
+0&1&-3&-1\\
+0&0&6&2
+\end{array}\right).
+\]
+Dividing the last row by six gives $z=1/3$.
+Back substitution gives
+\[
+y-3z=-1\quad\Longrightarrow\quad y=0,
+\qquad
+x+z=0\quad\Longrightarrow\quad x=-\frac13.
+\]
+Since there is a pivot in every variable column, the solution
+is unique:
+\[
+\boxed{(x,y,z)=\left(-\frac13,0,\frac13\right).}
+\]
+Substitution into the original equations verifies the answer.
+\end{solution}
+
+\begin{problem}
+Determine whether
+\[
+W=\{(x,y,z)\in\R^3:2x-3y=1+z\}
+\]
+is a subspace of $\R^3$.
+\end{problem}
+\begin{solution}
+Recall that a subset of a vector space is a subspace if it
+contains zero and is closed under vector addition and scalar
+multiplication. In particular, every subspace must contain
+the zero vector.
+
+Rewriting the given equation as
+\[
+2x-3y-z=1,
+\]
+we see that $(0,0,0)$ does not satisfy it, because $0\ne1$.
+Hence $W$ does not contain the zero vector and therefore
+\[
+\boxed{W\text{ is not a subspace of }\R^3.}
+\]
+Geometrically, $W$ is an affine plane parallel to the
+subspace defined by $2x-3y-z=0$, but it does not pass
+through the origin.
+\end{solution}
+
+\begin{problem}
+Consider the ordered set
+\[
+T=(t_1,t_2,t_3)=
+\left(
+\begin{pmatrix}1\\1\\-1\end{pmatrix},
+\begin{pmatrix}1\\-1\\1\end{pmatrix},
+\begin{pmatrix}-1\\1\\1\end{pmatrix}
+\right).
+\]
+\begin{enumerate}
+\item[(i)] Show that $T$ is a basis for $\R^3$.
+\item[(ii)] If $v=(1,1,-1)^T$, find $[v]_T$.
+\item[(iii)] If $[v]_T=(1,1,-1)^T$, find $v$ in standard coordinates.
+\item[(iv)] Let $S$ denote the standard basis. Find the
+transition matrices $P_{S\leftarrow T}$ and $P_{T\leftarrow S}$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(i)} Place the proposed basis vectors in the columns
+of a matrix:
+\[
+P=\begin{pmatrix}
+1&1&-1\\1&-1&1\\-1&1&1
+\end{pmatrix}.
+\]
+Expanding along the first row gives
+\[
+\det P=(-2)-2+0=-4\ne0.
+\]
+Thus $P$ is invertible, which means its three columns are
+linearly independent. Since $\R^3$ has dimension three,
+they form a basis.
+
+\textbf{(ii)} The vector $v=(1,1,-1)^T$ is exactly the
+first vector of the basis $T$. Its expression in this basis
+is $v=1t_1+0t_2+0t_3$. Therefore
+\[
+\boxed{[v]_T=\begin{pmatrix}1\\0\\0\end{pmatrix}.}
+\]
+
+\textbf{(iii)} The given coordinates mean
+\[
+v=1t_1+1t_2-1t_3
+=\begin{pmatrix}1\\1\\-1\end{pmatrix}
++\begin{pmatrix}1\\-1\\1\end{pmatrix}
+-\begin{pmatrix}-1\\1\\1\end{pmatrix}.
+\]
+Hence
+\[
+\boxed{v=\begin{pmatrix}3\\-1\\-1\end{pmatrix}.}
+\]
+Notice the distinction between the vector itself and its
+coordinate representation with respect to a basis.
+
+\textbf{(iv)} For a vector with coordinates
+$[v]_T=(c_1,c_2,c_3)^T$, its standard coordinates are
+\[
+[v]_S=c_1t_1+c_2t_2+c_3t_3=P[v]_T.
+\]
+Therefore
+\[
+P_{S\leftarrow T}=P,\qquad P_{T\leftarrow S}=P^{-1}.
+\]
+To compute the inverse, augment $P$ with the identity:
+\[
+\left(\begin{array}{ccc|ccc}
+1&1&-1&1&0&0\\
+1&-1&1&0&1&0\\
+-1&1&1&0&0&1
+\end{array}\right).
+\]
+Adding row one to row three and subtracting row one from
+row two gives
+\[
+\left(\begin{array}{ccc|ccc}
+1&1&-1&1&0&0\\
+0&-2&2&-1&1&0\\
+0&2&0&1&0&1
+\end{array}\right).
+\]
+Interchange rows two and three, then divide the new second
+row by two and add twice this row to row three:
+\[
+\left(\begin{array}{ccc|ccc}
+1&1&-1&1&0&0\\
+0&1&0&1/2&0&1/2\\
+0&0&2&0&1&1
+\end{array}\right).
+\]
+Divide the third row by two. Finally, subtract the second
+row from the first and add the third row to the first to
+eliminate the remaining off-diagonal entries:
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&0&1/2&1/2&0\\
+0&1&0&1/2&0&1/2\\
+0&0&1&0&1/2&1/2
+\end{array}\right).
+\]
+Hence
+\[
+\boxed{
+P_{S\leftarrow T}=
+\begin{pmatrix}1&1&-1\\1&-1&1\\-1&1&1\end{pmatrix},
+\quad
+P_{T\leftarrow S}=\frac12
+\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}.
+}
+\]
+The arrows are useful: the basis on the right specifies
+the input coordinates, and the basis on the left specifies
+the output coordinates.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}
+1&-1&1&1\\
+-1&1&1&-1\\
+1&-1&-1&1\\
+-1&1&-1&-1
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(i)] Find a basis for the image of $A$.
+\item[(ii)] Find a basis for the kernel of $A$.
+\item[(iii)] Find the rank and nullity of $A$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Let us first row reduce $A$. Applying
+$R_2\leftarrow R_2+R_1$,
+$R_3\leftarrow R_3-R_1$, and
+$R_4\leftarrow R_4+R_1$ gives
+\[
+A\sim\begin{pmatrix}
+1&-1&1&1\\
+0&0&2&0\\
+0&0&-2&0\\
+0&0&0&0
+\end{pmatrix}.
+\]
+Divide row two by two, add twice the new row two to row
+three, and subtract the new row two from row one. We obtain
+\[
+\operatorname{rref}(A)=
+\begin{pmatrix}
+1&-1&0&1\\
+0&0&1&0\\
+0&0&0&0\\
+0&0&0&0
+\end{pmatrix}.
+\]
+
+\textbf{(i)} There are pivots in columns one and three.
+A basis for the column space is formed using the
+corresponding columns of the \emph{original} matrix:
+\[
+\boxed{\mathcal B_{\operatorname{Im}A}=
+\left\{
+\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix},
+\begin{pmatrix}1\\1\\-1\\-1\end{pmatrix}
+\right\}.}
+\]
+Indeed, the original second column is the negative of
+the first, and the fourth column equals the first.
+The first and third columns are independent.
+
+Remember that row operations preserve linear relations
+among columns, but generally change the column space itself.
+This is why we select pivot columns from the original matrix.
+
+\textbf{(ii)} To find the kernel, solve $Av=0$ for
+$v=(x,y,z,w)^T$. The reduced matrix gives
+\[
+x-y+w=0,\qquad z=0.
+\]
+The variables $y$ and $w$ are free. Setting $y=s$ and
+$w=t$, we obtain
+\[
+v=\begin{pmatrix}s-t\\s\\0\\t\end{pmatrix}
+=s\begin{pmatrix}1\\1\\0\\0\end{pmatrix}
++t\begin{pmatrix}-1\\0\\0\\1\end{pmatrix}.
+\]
+Since the two vectors are independent, a basis is
+\[
+\boxed{\mathcal B_{\ker A}=
+\left\{
+\begin{pmatrix}1\\1\\0\\0\end{pmatrix},
+\begin{pmatrix}-1\\0\\0\\1\end{pmatrix}
+\right\}.}
+\]
+
+\textbf{(iii)} There are two pivot columns and two free
+variables. Thus
+\[
+\boxed{\rank(A)=2,\qquad \operatorname{nullity}(A)=2.}
+\]
+The result satisfies the rank--nullity theorem, since
+$2+2=4$, the number of columns of $A$.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}
+1&2&3&4\\
+2&4&1&3\\
+4&2&3&1\\
+3&1&4&2
+\end{pmatrix},
+\qquad v=\begin{pmatrix}1\\1\\1\\1\end{pmatrix}.
+\]
+Show that $v$ is an eigenvector of $A$ and determine its
+eigenvalue.
+\end{problem}
+\begin{solution}
+Multiplying a matrix by a vector of all ones amounts to
+adding the entries in each row. In this case,
+\[
+Av=
+\begin{pmatrix}
+1+2+3+4\\
+2+4+1+3\\
+4+2+3+1\\
+3+1+4+2
+\end{pmatrix}
+=\begin{pmatrix}10\\10\\10\\10\end{pmatrix}
+=10v.
+\]
+Because $v\ne0$, this proves that
+\[
+\boxed{\lambda=10}
+\]
+is an eigenvalue and $v$ is its eigenvector.
+
+More generally, whenever every row of a square matrix
+sums to the same number $r$, the all-ones vector is an
+eigenvector with eigenvalue $r$. This observation is
+particularly useful when studying stochastic matrices
+and Markov chains.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}
+0&0&-2\\0&-2&0\\-2&0&3
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(i)] Find all eigenvalues and corresponding eigenspaces
+of $A$.
+\item[(ii)] Diagonalize $A$ by finding matrices $P,D$ such
+that $A=PDP^{-1}$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(i) Finding the eigenvalues.} Notice that $A$ is
+real symmetric, so by the spectral theorem it has an
+orthonormal basis of eigenvectors. Its characteristic
+polynomial is
+\begin{align*}
+\det(\lambda I-A)
+&=\begin{vmatrix}
+\lambda&0&2\\
+0&\lambda+2&0\\
+2&0&\lambda-3
+\end{vmatrix}\\
+&=(\lambda+2)\begin{vmatrix}\lambda&2\\2&\lambda-3\end{vmatrix}\\
+&=(\lambda+2)(\lambda^2-3\lambda-4)\\
+&=(\lambda+2)(\lambda-4)(\lambda+1).
+\end{align*}
+Therefore the eigenvalues are
+\[
+\boxed{\lambda_1=-2,\qquad\lambda_2=4,\qquad\lambda_3=-1.}
+\]
+
+For $\lambda_1=-2$, we solve
+\[
+(A+2I)v=0,\qquad
+A+2I=\begin{pmatrix}2&0&-2\\0&0&0\\-2&0&5\end{pmatrix}.
+\]
+The equations $2x-2z=0$ and $-2x+5z=0$ imply
+$x=z=0$. The variable $y$ is free. Hence
+\[
+E_{-2}=\operatorname{span}\{(0,1,0)^T\}.
+\]
+
+For $\lambda_2=4$,
+\[
+A-4I=\begin{pmatrix}-4&0&-2\\0&-6&0\\-2&0&-1\end{pmatrix}.
+\]
+The equations give $y=0$ and $z=-2x$. Choosing $x=-1$
+gives an eigenvector $v_2=(-1,0,2)^T$, so
+\[
+E_4=\operatorname{span}\{(-1,0,2)^T\}.
+\]
+
+For $\lambda_3=-1$,
+\[
+A+I=\begin{pmatrix}1&0&-2\\0&-1&0\\-2&0&4\end{pmatrix}.
+\]
+Here $y=0$ and $x=2z$. Choosing $z=1$ yields
+\[
+E_{-1}=\operatorname{span}\{(2,0,1)^T\}.
+\]
+
+\textbf{(ii) Diagonalizing the matrix.} Collect the three
+eigenvectors in the columns of $P$, and place their
+respective eigenvalues on the diagonal of $D$:
+\[
+P=\begin{pmatrix}0&-1&2\\1&0&0\\0&2&1\end{pmatrix},
+\qquad D=\begin{pmatrix}-2&0&0\\0&4&0\\0&0&-1\end{pmatrix}.
+\]
+Then $AP=PD$. Since the columns are independent, $P$
+is invertible.
+
+In fact, its columns are mutually orthogonal:
+their squared norms are $1,5,5$. Consequently
+\[
+P^TP=\operatorname{diag}(1,5,5).
+\]
+Multiplying by $(P^TP)^{-1}$ gives
+\[
+P^{-1}=(P^TP)^{-1}P^T
+=\frac15\begin{pmatrix}0&5&0\\-1&0&2\\2&0&1\end{pmatrix}.
+\]
+Thus $A=PDP^{-1}$ with the matrices just computed.
+
+We can also produce an orthogonal diagonalization by
+normalizing each column of $P$:
+\[
+Q=\begin{pmatrix}
+0&-1/\sqrt5&2/\sqrt5\\
+1&0&0\\
+0&2/\sqrt5&1/\sqrt5
+\end{pmatrix}.
+\]
+Now $Q^TQ=I$, and hence
+\[
+\boxed{A=QDQ^T.}
+\]
+For a real symmetric matrix, orthogonal diagonalization is
+especially convenient, because the inverse of $Q$ is simply
+its transpose.
+\end{solution}
+
+\begin{problem}
+Construct the matrix representing reflection about the
+plane $x+y+z=0$ in $\R^3$.
+\end{problem}
+\begin{solution}
+Let $\Pi=\{(x,y,z)\in\R^3:x+y+z=0\}$.
+A vector normal to this plane is
+\[
+n=\begin{pmatrix}1\\1\\1\end{pmatrix},
+\]
+because a vector $v=(x,y,z)^T$ belongs to the plane
+precisely when $n^Tv=x+y+z=0$.
+
+Every vector $v\in\R^3$ can be decomposed as
+\[
+v=v_{\parallel}+v_{\perp},
+\]
+where $v_{\parallel}$ belongs to $\Pi$ and $v_{\perp}$
+is a scalar multiple of $n$. The orthogonal projection
+onto the normal direction is
+\[
+v_{\perp}=\frac{n^Tv}{n^Tn}n
+=\frac{nn^T}{n^Tn}v.
+\]
+To reflect a vector through the plane, we leave its parallel
+component unchanged and reverse its perpendicular component.
+Thus the reflected vector is
+\begin{align*}
+T(v)&=v_{\parallel}-v_{\perp}\\
+&=(v-v_{\perp})-v_{\perp}\\
+&=v-2v_{\perp}\\
+&=\left(I-\frac{2nn^T}{n^Tn}\right)v.
+\end{align*}
+Since $n^Tn=3$, the desired matrix is
+\begin{align*}
+A&=I-\frac23
+\begin{pmatrix}
+1&1&1\\1&1&1\\1&1&1
+\end{pmatrix}\\
+&=\boxed{\frac13
+\begin{pmatrix}
+1&-2&-2\\
+-2&1&-2\\
+-2&-2&1
+\end{pmatrix}.}
+\end{align*}
+This is the Householder reflection associated with $n$.
+
+Let us verify the result geometrically. Take two independent
+vectors in the plane and one perpendicular to it:
+\[
+v_1=\begin{pmatrix}1\\0\\-1\end{pmatrix},\qquad
+v_2=\begin{pmatrix}0\\1\\-1\end{pmatrix},\qquad
+n=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+Since $n^Tv_1=n^Tv_2=0$, we have
+$Av_1=v_1$ and $Av_2=v_2$. On the other hand,
+\[
+An=n-\frac{2n(n^Tn)}{n^Tn}=-n.
+\]
+Consequently the eigenvalues of $A$ are $1,1,-1$,
+with the plane as the eigenspace for $1$ and the normal
+line as the eigenspace for $-1$. This is exactly the
+behavior required of a reflection.
+
+An equivalent construction is
+$A=P\operatorname{diag}(1,1,-1)P^{-1}$, with
+$P=(v_1\ v_2\ n)$. The projection formula is often
+more efficient because no explicit matrix inverse is needed.
+\end{solution}
+
+\begin{problem}
+Consider the discrete dynamical system
+\[
+\begin{aligned}
+x(t+1)&=x(t)+2y(t),\\
+y(t+1)&=4x(t)+3y(t),
+\end{aligned}
+\]
+with initial conditions $x(0)=2$ and $y(0)=1$.
+Find explicit formulas for $x(t)$ and $y(t)$ for every
+nonnegative integer $t$.
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Write the system in matrix form.}
+Let
+\[
+u(t)=\begin{pmatrix}x(t)\\y(t)\end{pmatrix},\qquad
+A=\begin{pmatrix}1&2\\4&3\end{pmatrix}.
+\]
+Then
+\[
+u(t+1)=Au(t),\qquad u(0)=\begin{pmatrix}2\\1\end{pmatrix}.
+\]
+Successive substitution gives
+$u(1)=Au(0)$, $u(2)=A^2u(0)$, and in general
+$u(t)=A^tu(0)$. Thus the problem reduces to finding
+a convenient expression for the powers of $A$.
+
+\textbf{Step 2: Find the eigenvalues and eigenvectors.}
+The characteristic polynomial is
+\begin{align*}
+\det(\lambda I-A)
+&=(\lambda-1)(\lambda-3)-8\\
+&=\lambda^2-4\lambda-5\\
+&=(\lambda+1)(\lambda-5).
+\end{align*}
+The eigenvalues are $\lambda_1=-1$ and $\lambda_2=5$.
+For $\lambda_1=-1$, the equation $(A+I)v=0$ gives
+$2v_x+2v_y=0$, so we may take $v_1=(1,-1)^T$.
+For $\lambda_2=5$, $(A-5I)v=0$ gives
+$-4v_x+2v_y=0$, so we take $v_2=(1,2)^T$.
+
+\textbf{Step 3: Express the initial vector in the eigenbasis.}
+Write
+\[
+u(0)=c_1v_1+c_2v_2
+=\begin{pmatrix}c_1+c_2\\-c_1+2c_2\end{pmatrix}
+=\begin{pmatrix}2\\1\end{pmatrix}.
+\]
+The equations $c_1+c_2=2$ and $-c_1+2c_2=1$
+give $c_1=c_2=1$.
+
+\textbf{Step 4: Apply the matrix power.}
+Since $Av_i=\lambda_iv_i$, we have
+$A^tv_i=\lambda_i^tv_i$. Thus
+\[
+u(t)=A^t(v_1+v_2)
+=(-1)^t\begin{pmatrix}1\\-1\end{pmatrix}
++5^t\begin{pmatrix}1\\2\end{pmatrix}.
+\]
+Therefore the desired formulas are
+\[
+\boxed{
+\begin{aligned}
+x(t)&=5^t+(-1)^t,\\
+y(t)&=2\cdot5^t-(-1)^t.
+\end{aligned}
+}
+\]
+At $t=0$, these yield $x(0)=2$ and $y(0)=1$, as required.
+
+Notice that the component associated with eigenvalue $-1$
+oscillates, while the component associated with eigenvalue
+$5$ grows exponentially. Hence the latter dominates for
+large $t$, and the trajectory becomes increasingly aligned
+with the eigenvector $(1,2)^T$.
+
+For completeness, one may verify the formulas in MATLAB
+using the following short script:
+\begin{verbatim}
+A = [1 2; 4 3];
+u = [2; 1];
+for t = 0:10
+    u_exact = [5^t+(-1)^t; 2*5^t-(-1)^t];
+    fprintf('%2d  %12g\n',t,norm(u-u_exact));
+    u = A*u;
+end
+\end{verbatim}
+The norm printed in each iteration measures the difference
+between the recurrence and the derived formula.
+\end{solution}
+
+\begin{problem}
+Suppose $v$ is an eigenvector of an $n\times n$ matrix
+$A$ associated with eigenvalue $\lambda$.
+\begin{enumerate}
+\item[(i)] Show that $cv$ is an eigenvector of $A$
+associated with $\lambda$ for every scalar $c\ne0$.
+\item[(ii)] Show that $v$ is an eigenvector of $A^2$
+associated with eigenvalue $\lambda^2$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+Begin with the definition: $v\ne0$ and $Av=\lambda v$.
+
+\textbf{(i)} Since $c\ne0$ and $v\ne0$, the vector
+$cv$ is nonzero. Matrix multiplication is linear, so
+\[
+A(cv)=cAv=c(\lambda v)=\lambda(cv).
+\]
+Thus $cv$ is an eigenvector associated with the same
+eigenvalue $\lambda$.
+
+\textbf{(ii)} Applying $A$ to both sides of $Av=\lambda v$
+gives
+\[
+A^2v=A(Av)=A(\lambda v)
+=\lambda Av=\lambda^2v.
+\]
+Since $v\ne0$, it is an eigenvector of $A^2$ associated
+with eigenvalue $\lambda^2$.
+
+The same argument extends by induction to every nonnegative
+integer $k$:
+\[
+A^kv=\lambda^kv,
+\]
+with $A^0=I$ and $\lambda^0$ interpreted as $1$ for
+the constant polynomial. Consequently, if
+\[
+p(t)=a_0+a_1t+\cdots+a_kt^k,
+\]
+then
+\begin{align*}
+p(A)v
+&=a_0v+a_1Av+\cdots+a_kA^kv\\
+&=(a_0+a_1\lambda+\cdots+a_k\lambda^k)v\\
+&=p(\lambda)v.
+\end{align*}
+In other words, applying a polynomial in $A$ to one of
+its eigenvectors simply evaluates the polynomial at the
+corresponding eigenvalue. This useful identity connects
+diagonalization with many of the iterative methods discussed
+in the preceding chapter.
+\end{solution}
