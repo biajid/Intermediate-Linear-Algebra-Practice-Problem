@@ -1,0 +1,403 @@
+% !TeX root = main.tex
+\chapter{Additional Problems}
+\label{chap:additional-problems}
+
+\section{Matrix Norms and Elementary Factorizations}
+\begin{problem}
+Prove that the three standard vector norms on $\mathbb C^n$ satisfy
+\begin{align*}
+\|x\|_2&\leq\|x\|_1\leq\sqrt n\|x\|_2,\\
+\|x\|_\infty&\leq\|x\|_2\leq\sqrt n\|x\|_\infty,\\
+\|x\|_\infty&\leq\|x\|_1\leq n\|x\|_\infty.
+\end{align*}
+\end{problem}
+\begin{solution}
+Squaring the sum of the nonnegative numbers $|x_i|$ gives
+\[
+\left(\sum_i|x_i|\right)^2\geq\sum_i|x_i|^2.
+\]
+The reverse estimate follows from Cauchy--Schwarz:
+$\sum_i|x_i|\leq(\sum_i1^2)^{1/2}(\sum_i|x_i|^2)^{1/2}$.
+For the second pair, put $M=\max_i|x_i|$. Then
+$M^2\leq\sum_i|x_i|^2\leq nM^2$.
+For the third pair, $M\leq\sum_i|x_i|\leq nM$.
+All constants are sharp: use a coordinate vector for the lower bounds and the all-ones vector for the upper bounds. Thus the norms are equivalent in every fixed finite dimension.
+\end{solution}
+
+\begin{problem}
+For $A=\begin{pmatrix}1&-1\\1&1\end{pmatrix}$, compute the induced norm from the real infinity norm to the real one-norm. Show that allowing complex input vectors increases the norm.
+\end{problem}
+\begin{solution}
+For real $a,b$, $|a-b|+|a+b|=2\max(|a|,|b|)$, as can be checked by considering which absolute value is larger. Consequently the real induced norm is exactly $2$.
+For $x=(1+i,1-i)^T$, we have $Ax=(2i,2)^T$, so the complex induced norm is at least $4/\sqrt2=2\sqrt2>2$.
+In fact, Cauchy--Schwarz and $A^*A=2I$ give
+$\|Ax\|_1\leq\sqrt2\|Ax\|_2=2\|x\|_2\leq2\sqrt2\|x\|_\infty$.
+Hence the complex norm is exactly $2\sqrt2$.
+\end{solution}
+
+\begin{problem}
+Let $E=uv^*$ for $u,v\in\mathbb C^n$. Show that $\|E\|_2=\|E\|_F=\|u\|_2\|v\|_2$.
+\end{problem}
+\begin{solution}
+If either vector is zero the result is immediate. Otherwise,
+$\|Ex\|_2=\|u\|_2|v^*x|\leq\|u\|_2\|v\|_2\|x\|_2$, with equality for $x=v/\|v\|_2$. This proves the spectral norm identity. Also,
+\[
+\|E\|_F^2=\sum_{i,j}|u_i\overline{v_j}|^2
+=\left(\sum_i|u_i|^2\right)\left(\sum_j|v_j|^2\right).
+\]
+Taking square roots proves the other identity.
+\end{solution}
+
+\begin{problem}
+Determine the eigenvalues, eigenspaces and Jordan form of $uv^*$. Explain the effect of adding $\alpha I$ to a square matrix. Hence find an eigenbasis of the $4\times4$ matrix with diagonal entries $2$ and off-diagonal entries $1$.
+\end{problem}
+\begin{solution}
+Assume $u,v\ne0$ and write $\lambda=v^*u$. Since $Au=\lambda u$ and $\ker A=\ker v^*$, if $\lambda\ne0$ the Jordan form is $\operatorname{diag}(\lambda,0,\ldots,0)$. If $\lambda=0$, then $A^2=0$ but $\operatorname{rank}A=1$, so exactly one Jordan block has size two and all remaining blocks have size one. If either vector is zero, $A=0$.
+The identity $(A+\alpha I)w=(\mu+\alpha)w$ whenever $Aw=\mu w$ proves the shift rule, including its converse by subtraction.
+The given matrix is $I+ee^T$, where $e=(1,1,1,1)^T$. Its eigenvalues are $5,1,1,1$. An orthogonal eigenbasis is
+\[
+(1,1,1,1)^T,\quad(1,-1,0,0)^T,\quad
+(0,0,1,-1)^T,\quad(1,1,-1,-1)^T.
+\]
+\end{solution}
+
+\begin{problem}
+Find a reduced QR factorization of
+$A=\begin{pmatrix}1&2&0\\1&0&1\\2&2&1\\1&1&1\end{pmatrix}$
+using Gram--Schmidt and Householder transformations.
+\end{problem}
+\begin{solution}
+Writing $a_j$ for the columns, Gram--Schmidt gives
+\[
+u_1=a_1,\qquad u_2=a_2-\frac{a_1^Ta_2}{7}a_1
+=a_2-a_1=(1,-1,0,0)^T.
+\]
+Next $a_1^Ta_3=4$ and $u_2^Ta_3=-1$, so
+\[
+u_3=a_3-\frac47a_1+\frac12u_2
+=\frac1{14}(-1,-1,-2,6)^T.
+\]
+Thus
+\[
+Q=\begin{pmatrix}
+1/\sqrt7&1/\sqrt2&-1/\sqrt{42}\\
+1/\sqrt7&-1/\sqrt2&-1/\sqrt{42}\\
+2/\sqrt7&0&-2/\sqrt{42}\\
+1/\sqrt7&0&6/\sqrt{42}
+\end{pmatrix},\quad
+R=\begin{pmatrix}\sqrt7&\sqrt7&4/\sqrt7\\0&\sqrt2&-1/\sqrt2\\0&0&\sqrt{42}/14\end{pmatrix}.
+\]
+For the Householder approach, start with $B=A$, $W=I_4$. For $j=1,2,3$, take $x=B_{j:4,j}$, $z=x+\operatorname{sign}(x_1)\|x\|_2e_1$ (use sign $+1$ when $x_1=0$), and form $H_j=\operatorname{diag}(I_{j-1},I-2zz^T/(z^Tz))$. Replace $B$ by $H_jB$ and $W$ by $WH_j$. Each reflection eliminates the entries below the current pivot. The first three columns of $W$ and first three rows of $B$ give the reduced factors. Adjust corresponding column and row signs to make the diagonal of $R$ positive. By uniqueness of the positive-diagonal reduced QR factorization, the resulting factors are exactly those displayed above.
+\end{solution}
+
+\section{Eigenvalue Localization and Projection Methods}
+\begin{problem}
+Find the row Gershgorin disks of
+\[
+A=\begin{pmatrix}-2&1&0\\1&3&1/2\\1/2&-1/2&4\end{pmatrix},\quad
+B=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix},
+\]
+\[
+C=\begin{pmatrix}1&i/2&i/2\\1/2&i&1/2\\-i/2&-i/2&1+2i\end{pmatrix}.
+\]
+Discuss the eigenvalues and verify numerically.
+\end{problem}
+\begin{solution}
+A row disk has center $a_{ii}$ and radius $\sum_{j\ne i}|a_{ij}|$. For $A$ the center-radius pairs are $(-2,1),(3,3/2),(4,1)$. The first disk is isolated, so it contains exactly one eigenvalue, which must be real by conjugate symmetry. Zero lies outside all disks. The eigenvalues are approximately $-2.184,3.592\pm0.189i$.
+For $B$ the pairs are $(2,1),(2,2),(1,1)$. Symmetry implies real eigenvalues in $[0,4]$. To exclude zero, note that $x^TBx=x_1^2+(x_1-x_2)^2+(x_2-x_3)^2>0$ for nonzero real $x$. Its eigenvalues are approximately $0.198,1.555,3.247$.
+For $C$ the pairs are $(1,1),(i,1),(1+2i,1)$. The point $1+i$ lies on all three boundaries. The eigenvalues are $1+i$ and $1/2+i(1\pm1/\sqrt2)$, so $C$ is nonsingular. Disk inclusion alone does not exclude zero, which is on two boundaries. To draw each disk in MATLAB, plot $c+r\exp(i\theta)$ for $0\leq\theta\leq2\pi$ using real and imaginary parts as coordinates; overlay the output of \texttt{eig}.
+\end{solution}
+
+\begin{problem}
+Discretize $-u''=4\pi^2\sin(2\pi x)$ on $(0,1)$ with zero boundary values and $h=1/n$. Estimate the iterations required by steepest descent (SD) and minimal residual (MR) to reduce the appropriate error or residual by $10^{-5}$. Compare costs and applicability with Jacobi.
+\end{problem}
+\begin{solution}
+The discrete matrix is $h^{-2}\operatorname{tridiag}(-1,2,-1)$ of order $n-1$. Its eigenvalues are $2h^{-2}(1-\cos(j\pi/n))$, hence $\kappa=\cot^2(\pi/(2n))\sim4n^2/\pi^2$.
+The SD energy-error bound has factor $q=(\kappa-1)/(\kappa+1)$. The general MR residual bound has factor $q_M=\sqrt{1-\kappa^{-2}}$. For a factor $q$ the sufficient iteration count is $\lceil5\log(10)/(-\log q)\rceil$. Expanding natural logarithms gives
+\[
+k_{SD}\sim\frac{10\log(10)}{\pi^2}n^2,
+\qquad k_{MR}\sim\frac{160\log(10)}{\pi^4}n^4.
+\]
+These are bounds, not observed iteration counts. In fact for SPD matrices MR has the sharper factor $q$: its optimal residual step is no worse than the fixed step $2/(\lambda_{\min}+\lambda_{\max})$. Jacobi has spectral radius $\cos(\pi/n)$ and an $O(n^2)$ worst-case iteration estimate. All three require $O(n)$ work per step, with Jacobi typically cheaper. SD requires SPD, while MR can be used more generally, although convergence needs suitable assumptions. For this particular right-hand side and zero initial guess, the sampled sine is an eigenvector, so SD and MR solve the nonzero system in one exact step. A tridiagonal direct solver costs only $O(n)$ overall.
+\end{solution}
+
+\begin{problem}
+Let $A$ be SPD, $r=b-Ax$, $d=A^{-1}b-x$. For a one-dimensional Galerkin correction along $v\ne0$, derive the new iterate and prove
+\[
+\|d_{\rm new}\|_A^2=\|d\|_A^2-\frac{(r^Tv)^2}{v^TAv}.
+\]
+Does monotonicity guarantee convergence? If $v=e_i$ with $|r_i|=\|r\|_\infty$, prove the contraction factor $1-1/(n\kappa_2(A))$ for the squared energy error.
+\end{problem}
+\begin{solution}
+Set $x_{\rm new}=x+\alpha v$. Orthogonality of $r-\alpha Av$ to $v$ gives $\alpha=r^Tv/(v^TAv)$. Expanding $(d-\alpha v)^TA(d-\alpha v)$ and using $Ad=r$ proves the identity.
+Monotonicity alone is insufficient: for $A=I_2$, $b=e_1$, $x=0$, repeatedly choosing $v=e_2$ makes no progress.
+For the greedy coordinate choice, the decrease is $\|r\|_\infty^2/a_{ii}$. Since $a_{ii}\leq\lambda_{\max}$ and
+$\|r\|_\infty^2\geq\|r\|_2^2/n\geq\lambda_{\min}\|d\|_A^2/n$, the claimed contraction follows. Its factor is strictly below one, proving convergence.
+\end{solution}
+
+\begin{problem}
+Show that projection for $Ax=b$ with trial space $\mathcal K$ and test space $A\mathcal K$ is equivalent to Galerkin projection for the normal equations.
+\end{problem}
+\begin{solution}
+Let $V$ span $\mathcal K$. Both methods seek $x=x_0+Vy$. The first requires $(AV)^T(b-Ax)=0$, while the second requires $V^T(A^Tb-A^TAx)=0$. These equations are identical. Equivalently, both minimize $\|b-Ax\|_2$ over the same affine space.
+\end{solution}
+
+\section{Arnoldi and Krylov Subspace Methods}
+\begin{problem}
+Implement Arnoldi using classical and modified Gram--Schmidt. Compare orthogonality and the projected Hessenberg matrix for the discrete Poisson matrix on a square grid with $n=10$ interior points per direction, starting with $e_1$ and using $m=10,20,30,40,50$.
+\end{problem}
+\begin{solution}
+The following MATLAB function returns the basis and projected Hessenberg coefficients. The flag \texttt{modified} selects the orthogonalization procedure.
+\begin{verbatim}
+function [V,H] = arnoldi_gs(A,v,m,modified)
+N = length(v); V = zeros(N,m+1);
+H = zeros(m+1,m); V(:,1) = v/norm(v);
+for j = 1:m
+    w = A*V(:,j);
+    if modified
+        for i = 1:j
+            H(i,j) = V(:,i)'*w;
+            w = w-H(i,j)*V(:,i);
+        end
+    else
+        H(1:j,j) = V(:,1:j)'*w;
+        w = w-V(:,1:j)*H(1:j,j);
+    end
+    H(j+1,j) = norm(w);
+    if H(j+1,j) <= 10*eps*norm(A,1)
+        V = V(:,1:j); H = H(1:j,1:j);
+        return
+    end
+    V(:,j+1) = w/H(j+1,j);
+end
+V = V(:,1:m); H = H(1:m,1:m);
+end
+\end{verbatim}
+Save the function in \texttt{arnoldi\_gs.m}. Run the following script separately.
+\begin{verbatim}
+n = 10; e = ones(n,1);
+T = spdiags([-e 2*e -e],-1:1,n,n);
+A = kron(speye(n),T)+kron(T,speye(n));
+v = zeros(n*n,1); v(1) = 1;
+for m = [10 20 30 40 50]
+    for modified = [false true]
+        [V,H] = arnoldi_gs(A,v,m,modified);
+        k = size(V,2);
+        fprintf('%d %d %.3e %.3e\n',m,modified,...
+            norm(V'*V-eye(k),'fro'),...
+            norm(V'*A*V-H,'fro'));
+    end
+end
+\end{verbatim}
+In exact arithmetic both procedures give $V^TV=I$ and $V^TAV=H$. In floating-point arithmetic classical Gram--Schmidt can lose orthogonality more severely than modified Gram--Schmidt, especially as the Krylov vectors become nearly dependent. The source experiments show this behavior at larger $m$. Reorthogonalization may be necessary even for modified Gram--Schmidt. The code reports the actual errors rather than assuming that the requested dimension is always attained.
+\end{solution}
+
+\begin{problem}
+Suppose $A$ is diagonalizable and has $k$ distinct eigenvalues. Prove that the grade of every vector is at most $k$. Does the statement hold without diagonalizability?
+\end{problem}
+\begin{solution}
+The grade of $v$ is the smallest degree of a monic polynomial $p$ satisfying $p(A)v=0$ (the zero vector has grade zero). Equivalently, for nonzero $v$ it is the dimension at which the Krylov spaces stop growing.
+If $A=S\Lambda S^{-1}$, the polynomial $p(t)=\prod_{j=1}^k(t-\lambda_j)$ satisfies $p(A)=Sp(\Lambda)S^{-1}=0$. Thus the grade is at most $k$.
+The diagonalizability assumption is essential to the original assertion. For $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ and $v=e_2$, there is only one distinct eigenvalue, but $v,Av$ are independent and $A^2v=0$. The grade is two. In general the upper bound is the degree of the minimal polynomial, not the number of distinct eigenvalues.
+\end{solution}
+
+\begin{problem}
+If $A^T=-A$, show that the Arnoldi projected matrix is skew-symmetric tridiagonal and derive a short recurrence.
+\end{problem}
+\begin{solution}
+Since $H_m=V_m^TAV_m$, we have $H_m^T=-H_m$. An upper Hessenberg matrix has zeros below its first subdiagonal; skew-symmetry forces the corresponding zeros above its first superdiagonal. The diagonal is zero. Consequently, writing $\beta_j=h_{j+1,j}$, Arnoldi reduces to
+\[
+w=Av_j+\beta_{j-1}v_{j-1},\quad
+\beta_j=\|w\|_2,\quad v_{j+1}=w/\beta_j,
+\]
+starting with $v_0=0$, $\beta_0=0$, $v_1=v/\|v\|_2$. Stop when $\beta_j=0$. Only two previous vectors are needed for the recurrence in exact arithmetic, though numerical loss of orthogonality may require additional storage.
+\end{solution}
+
+\begin{problem}
+Prove that CG and GMRES produce the same iterates when $Ax=b$ is replaced by $(\alpha A)x=\alpha b$, for $\alpha\ne0$ (positive for CG).
+\end{problem}
+\begin{solution}
+With the same initial guess, the scaled residual is $\alpha r_0$. The scaled Krylov generators are $\alpha^{j+1}A^jr_0$, so the trial space is unchanged. GMRES minimizes the residual norm, which is multiplied by $|\alpha|$, and CG minimizes the energy error, which is multiplied by $\sqrt\alpha$. Thus their minimizers are unchanged (for the usual nonsingular systems and SPD matrix in CG). Absolute residual stopping criteria may nevertheless change.
+\end{solution}
+
+\begin{problem}
+Let $A$ be the cyclic permutation matrix on $\mathbb R^5$ defined by $Ae_j=e_{j+1}$ for $j<5$ and $Ae_5=e_1$. With $b=e_1$ and $x_0=0$, compute the Arnoldi, FOM and GMRES iterates, including the Givens QR factorization of the extended Hessenberg matrices.
+\end{problem}
+\begin{solution}
+The Krylov basis is $V_m=[e_1,\ldots,e_m]$. For $m<5$, $\bar H_m$ has ones at $(j+1,j)$ and zeros elsewhere; $H_m$ is its leading square block. At $m=5$, $H_5=A$ and the extended matrix has an additional zero row (Arnoldi terminates).
+FOM solves $H_my=e_1$. For $m<5$ the first row is zero, so no solution exists. At $m=5$, $y=e_5$ and $x=e_5$.
+For GMRES, apply the rotation $G=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ successively to rows $(j,j+1)$ for $j=1,\ldots,m$ when $m<5$. The transformed matrix is $[I_m;0]$ and the transformed right-hand side is $(-1)^me_{m+1}$. Therefore $y_m=0$ and $x_m=0$, with residual norm one. At step five the first four rotations transform the last column into $e_5$ and the right-hand side into $e_5$ (in six-dimensional extended coordinates). The fifth rotation is the identity. Hence $R_5=I_5$, $y_5=e_5$ and $x_5=e_5$, with zero residual. This illustrates that GMRES can stagnate before exact convergence.
+\end{solution}
+
+\begin{problem}
+Let $A$ be SPD with all but one eigenvalue in $[a,b]$, $0<a<b$, and an outlying eigenvalue $\nu>0$. Derive a CG energy-error bound after $m\geq1$ steps that accounts for the outlier.
+\end{problem}
+\begin{solution}
+CG satisfies $\|e_m\|_A/\|e_0\|_A\leq\max_i|p(\lambda_i)|$ for any polynomial of degree at most $m$ with $p(0)=1$. Choose
+\[
+p(t)=(1-t/\nu)\frac{T_{m-1}((a+b-2t)/(b-a))}{T_{m-1}((a+b)/(b-a))},
+\]
+where $T_j$ is the Chebyshev polynomial. This polynomial vanishes at $\nu$ and equals one at zero. On $[a,b]$ the numerator Chebyshev factor has magnitude at most one. Using the standard Chebyshev bound gives
+\[
+\frac{\|e_m\|_A}{\|e_0\|_A}\leq
+2\left(\frac{\sqrt b-\sqrt a}{\sqrt b+\sqrt a}\right)^{m-1}
+\max\{|1-a/\nu|,|1-b/\nu|\}.
+\]
+For $\nu>b$ the last factor is $1-a/\nu$; for $\nu<a$ it is $b/\nu-1$. A small outlier may therefore yield a much larger prefactor than a large one.
+\end{solution}
+
+\begin{problem}
+How many CG iterations are required in exact arithmetic to solve $(I+uu^T)x=b$?
+\end{problem}
+\begin{solution}
+The matrix is SPD and its only possible eigenvalues are $1$ and $1+\|u\|_2^2$. The polynomial $(1-t)(1-t/(1+\|u\|_2^2))$ annihilates the matrix and equals one at zero. The CG polynomial characterization therefore gives zero error after at most two steps. If the initial residual lies in a single eigenspace, one step suffices.
+\end{solution}
+
+\begin{problem}
+For a full-column-rank matrix $A\in\mathbb R^{m\times n}$, $m>n$, show that CGNR solves the least-squares problem and that its $k$th iterate, starting from zero, minimizes the residual over $\mathcal K_k(A^TA,A^Tb)$.
+\end{problem}
+\begin{solution}
+CGNR initializes $x=0$, $r=b$, $z=A^Tr$, $p=z$, $s=z^Tz$. Each step computes
+\begin{align*}
+w&=Ap, &\alpha&=s/(w^Tw),\\
+x&\leftarrow x+\alpha p,&r&\leftarrow r-\alpha w,\\
+z&\leftarrow A^Tr,&s_{\rm new}&=z^Tz,\\
+p&\leftarrow z+(s_{\rm new}/s)p,&s&\leftarrow s_{\rm new}.
+\end{align*}
+Stop when the normal residual $z$ vanishes or meets the tolerance. Since $p^TA^TAp=\|Ap\|_2^2$ and $z=A^T(b-Ax)$, these are precisely CG updates for the SPD normal equations. Thus the method converges in at most $n$ exact steps.
+Let $x_*$ solve the normal equations. Orthogonality $A^T(Ax_*-b)=0$ gives
+\[
+\|Ax-b\|_2^2=\|x-x_*\|_{A^TA}^2+\|Ax_*-b\|_2^2.
+\]
+The second term is constant, so CG energy minimization is equivalent to least-squares residual minimization on the stated Krylov space. The algorithm avoids explicitly forming $A^TA$, though the conditioning of the normal equations remains squared.
+\end{solution}
+
+\section{Preconditioning}
+\begin{problem}
+Compare the spectra, eigenvectors and expected GMRES convergence for left and right preconditioning by an invertible matrix $M$.
+\end{problem}
+\begin{solution}
+The matrices are similar because $AM^{-1}=M(M^{-1}A)M^{-1}$. Thus if $AM^{-1}v=\lambda v$, then $M^{-1}v$ is an eigenvector of $M^{-1}A$.
+If $AM^{-1}=X\Lambda X^{-1}$, the left matrix has eigenvector matrix $M^{-1}X$. The standard GMRES relative residual bounds have the common polynomial factor
+\[
+\epsilon_k=\min_{p(0)=1,\,\deg p\leq k}\max_i|p(\lambda_i)|,
+\]
+multiplied by $\kappa_2(X)$ and $\kappa_2(M^{-1}X)$, respectively. The ratio of these condition numbers lies between $1/\kappa_2(M)$ and $\kappa_2(M)$ by submultiplicativity. Thus a well-conditioned preconditioner gives comparable bounds, not identical iteration counts. Left GMRES minimizes the preconditioned residual and right GMRES minimizes the original residual; equal spectra alone do not guarantee similar convergence.
+\end{solution}
+
+\begin{problem}
+For the one-dimensional Poisson matrix $A=\operatorname{tridiag}(-1,2,-1)$ of order $n-1$, estimate the CG iteration count for a $10^{-5}$ energy-error reduction. Repeat using two Jacobi steps from zero as a preconditioner and compare computational costs.
+\end{problem}
+\begin{solution}
+The eigenvalues are $\lambda_j=2(1-\cos(j\pi/n))$, $j=1,\ldots,n-1$. Hence $\kappa(A)=\cot^2(\pi/(2n))\sim4n^2/\pi^2$. The CG bound is $2q^k$, where $q=(\sqrt\kappa-1)/(\sqrt\kappa+1)$. Since $-\log q\sim\pi/n$, a sufficient asymptotic count is $n\log(2\cdot10^5)/\pi$.
+Two Jacobi steps for $Aw=z$ give $w_1=z/2$ and $w_2=(I-A/4)z$. Thus $M^{-1}=I-A/4$ is symmetric positive definite because $0<\lambda_j<4$. It commutes with $A$, and the preconditioned eigenvalues are
+\[
+\mu_j=\lambda_j(1-\lambda_j/4)=\sin^2(j\pi/n).
+\]
+Their minimum is $\sin^2(\pi/n)$ and maximum is at most one and tends to one. Therefore $\kappa(M^{-1}A)\sim n^2/\pi^2$, and the sufficient asymptotic count is $n\log(2\cdot10^5)/(2\pi)$, about half the unpreconditioned bound. The preconditioned CG bound uses the original energy norm under the symmetric change of variables.
+Using the source's approximate operation model, standard CG costs $15n$ operations per step and this preconditioner adds $5n$. The estimated total cost ratio is $(20/15)/2=2/3$. This is a comparison of bounds and operation models, not a guaranteed measured speedup. A tridiagonal direct factorization still solves the system in linear time.
+\end{solution}
+
+\section{Eigenvalue Iterations and Singular Value Decomposition}
+\begin{problem}
+Perform two Rayleigh quotient iterations for $A=\begin{pmatrix}2&1&1\\1&1&-2\\0&0&1\end{pmatrix}$ starting with $v_0=e_1$.
+\end{problem}
+\begin{solution}
+For a unit vector $v_j$, compute $\mu_j=v_j^TAv_j$, solve $(A-\mu_j I)w=v_j$, and normalize $v_{j+1}=w/\|w\|_2$.
+Initially $\mu_0=2$. The shifted equations give $w_3=0$, $w_2=1$, $w_1=w_2=1$. Thus $v_1=(1,1,0)^T/\sqrt2$ and $\mu_1=5/2$.
+The second shifted system gives $w_3=0$ and
+\[
+-\tfrac12w_1+w_2=1/\sqrt2,\qquad
+w_1-\tfrac32w_2=1/\sqrt2.
+\]
+Solving gives $w=(10,6,0)^T/\sqrt2$, hence
+\[
+\boxed{v_2=(5,3,0)^T/\sqrt{34},\qquad \mu_2=89/34.}
+\]
+The exact nearby eigenvalue is $(3+\sqrt5)/2$, differing from $\mu_2$ by less than $0.0004$.
+\end{solution}
+
+\begin{problem}
+Perform one shifted QR step with shift $2$ for $A=\begin{pmatrix}6&3\\3&2\end{pmatrix}$.
+\end{problem}
+\begin{solution}
+Factor the shifted matrix:
+\[
+A-2I=\frac15\begin{pmatrix}4&-3\\3&4\end{pmatrix}
+\begin{pmatrix}5&12/5\\0&-9/5\end{pmatrix}=QR.
+\]
+The next iterate is
+\[
+\boxed{A_1=RQ+2I=\frac1{25}\begin{pmatrix}186&-27\\-27&14\end{pmatrix}.}
+\]
+Because $A_1=Q^TAQ$, the eigenvalues are unchanged. The off-diagonal magnitude has decreased from $3$ to $27/25$.
+\end{solution}
+
+\begin{problem}
+How can an exact eigenvalue shift be detected during a shifted QR iteration?
+\end{problem}
+\begin{solution}
+If $A-\mu I=QR$, with $Q$ orthogonal and $R$ upper triangular, then $A-\mu I$ is singular exactly when $R$ is singular. Since $\det R=\prod_i r_{ii}$, this happens exactly when at least one diagonal entry is zero. In floating-point arithmetic a small diagonal entry is a warning of possible near singularity, not a proof that the shift is an exact eigenvalue.
+\end{solution}
+
+\begin{problem}
+Compute the reduced SVD and pseudoinverse of $A=(1,2,2)^T$.
+\end{problem}
+\begin{solution}
+Since $A^TA=9$, the single singular value is $3$. Taking $v_1=1$ gives $u_1=Av_1/3=(1,2,2)^T/3$. Thus
+\[
+A=\underbrace{\frac13\begin{pmatrix}1\\2\\2\end{pmatrix}}_{U}
+\underbrace{(3)}_{\Sigma}\underbrace{(1)}_{V^T},
+\qquad \boxed{A^\dagger=\frac19\begin{pmatrix}1&2&2\end{pmatrix}.}
+\]
+Notice that $U$ is $3\times1$ and $V$ is $1\times1$, not the reverse. The pseudoinverse maps $\mathbb R^3$ to $\mathbb R$.
+\end{solution}
+
+\begin{problem}
+Show that the singular values of a real skew-symmetric matrix are the absolute values of its eigenvalues, counting multiplicity.
+\end{problem}
+\begin{solution}
+Since $A^T=-A$, the matrix is normal: $A^TA=AA^T=-A^2$. Over $\mathbb C$ the spectral theorem gives $A=Q\Lambda Q^*$ with $Q$ unitary. Therefore $A^*A=Q\Lambda^*\Lambda Q^*$ has eigenvalues $|\lambda_j|^2$. Taking nonnegative square roots proves the claim. The eigenvalues of a real skew-symmetric matrix are purely imaginary or zero, but its singular values are always real and nonnegative.
+\end{solution}
+
+\begin{problem}
+Compute the reduced SVD and pseudoinverse of
+\[
+A=\begin{pmatrix}10&10\\-1&7\\5&5\\-2&14\end{pmatrix}.
+\]
+Use them to minimize $\tfrac12\|Ax-b\|_2^2$ for $b=(7,-5,1,1)^T$.
+\end{problem}
+\begin{solution}
+First compute $A^TA=\begin{pmatrix}130&90\\90&370\end{pmatrix}$. Its characteristic polynomial is $t^2-500t+40000$, with roots $400,100$. The singular values are $20,10$. Normalized eigenvectors give
+\[
+V=\frac1{\sqrt{10}}\begin{pmatrix}1&3\\3&-1\end{pmatrix},\quad
+\Sigma=\begin{pmatrix}20&0\\0&10\end{pmatrix}.
+\]
+Using $u_j=Av_j/\sigma_j$ gives
+\[
+U=\frac1{\sqrt{10}}\begin{pmatrix}2&2\\1&-1\\1&1\\2&-2\end{pmatrix}.
+\]
+The columns of $U$ are orthonormal and $A=U\Sigma V^T$. Therefore
+\[
+A^\dagger=V\Sigma^{-1}U^T=
+\begin{pmatrix}.07&-.025&.035&-.05\\.01&.025&.005&.05\end{pmatrix}.
+\]
+Multiplication by $b$ gives $\boxed{x_*=(0.6,0)^T}$. To check, $Ax_*=(6,-0.6,3,-1.2)^T$, and $A^T(Ax_*-b)=0$. Full column rank guarantees uniqueness.
+\end{solution}
+
+\begin{problem}
+Find the pseudoinverse of $A=\begin{pmatrix}1&1\\0&0\end{pmatrix}$ and show that $(A^\dagger)^2$ need not equal $(A^2)^\dagger$.
+\end{problem}
+\begin{solution}
+The rank-one SVD is $A=\sqrt2\,e_1(1,1)/\sqrt2$. Inverting the nonzero singular value gives
+\[
+A^\dagger=\frac12\begin{pmatrix}1&0\\1&0\end{pmatrix}.
+\]
+Since $A^2=A$, we have $(A^2)^\dagger=A^\dagger$, whereas
+\[
+(A^\dagger)^2=\frac14\begin{pmatrix}1&0\\1&0\end{pmatrix}\ne(A^2)^\dagger.
+\]
+The familiar inverse rule for powers of invertible matrices does not extend automatically to pseudoinverses.
+\end{solution}
+
+

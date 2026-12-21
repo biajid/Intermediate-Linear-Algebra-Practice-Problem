@@ -1,0 +1,436 @@
+% !TeX root = main.tex
+% Self-contained preliminary numbering; does not advance the chapter counter.
+\chapter*{Preliminary Problems}
+\phantomsection
+\addcontentsline{toc}{chapter}{Preliminary Problems}
+\label{chap:preliminary}
+\begingroup
+\newcounter{prelimproblem}
+\newenvironment{prelimproblem}{\par\medskip\refstepcounter{prelimproblem}\noindent\textbf{Problem P.\arabic{prelimproblem}.}\enspace\ignorespaces}{\par}
+\newenvironment{prelimsolution}{\par\noindent\textbf{Solution.}\enspace\ignorespaces}{\hfill\ensuremath{\square}\par\medskip}
+This chapter reviews the mathematical tools used throughout the book. Attempt each problem before reading its solution. The first sections are intended for all readers; the later sections prepare readers for the advanced numerical linear algebra examinations. Most elementary exercises should take only a few minutes once the underlying ideas are familiar. Longer proofs and numerical exercises may require more time.
+
+\section*{1. Logic, Sets, and Algebra}
+\addcontentsline{toc}{section}{1. Logic, Sets, and Algebra}
+
+\begin{prelimproblem}
+Negate the statement $\forall x\in\mathbb R,\ \exists y\in\mathbb R: x+y=0$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The negation is $\exists x\in\mathbb R,\ \forall y\in\mathbb R: x+y\ne0$. Negation exchanges universal and existential quantifiers and negates the predicate. The original statement is true because $y=-x$ works.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that if $n^2$ is even for an integer $n$, then $n$ is even.
+\end{prelimproblem}
+\begin{prelimsolution}
+Use the contrapositive. If $n=2k+1$, then $n^2=2(2k^2+2k)+1$ is odd. Thus an even square cannot come from an odd integer.
+\end{prelimsolution}
+\begin{prelimproblem}
+Disprove the assertion that $ab=0$ implies $a=b=0$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Take $a=0$ and $b=1$. The correct conclusion over $\mathbb R$ is that at least one factor is zero.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove by induction that $\sum_{j=1}^n j=n(n+1)/2$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The formula holds for $n=1$. Assuming it for $n=k$, add $k+1$ to obtain $k(k+1)/2+(k+1)=(k+1)(k+2)/2$. This proves the induction step.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove the finite geometric sum formula and determine when the infinite geometric series converges.
+\end{prelimproblem}
+\begin{prelimsolution}
+For $s=1+r+\cdots+r^{n-1}$, subtraction gives $(1-r)s=1-r^n$. If $r\ne1$, then $s=(1-r^n)/(1-r)$; if $r=1$, then $s=n$. For $|r|<1$, $r^n\to0$, so the infinite sum is $1/(1-r)$. Otherwise its terms do not tend to zero.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find a primitive integer vector parallel to $(2/3,-4/9,2/9)^T$. Solve $4x\equiv2\pmod6$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Multiplication by $9$ gives $(6,-4,2)^T$; division by the gcd $2$ gives $(3,-2,1)^T$. The congruence is equivalent to $6\mid(4x-2)$, or $3\mid(2x-1)$. Hence $x\equiv2\pmod3$, giving $x=2,5$ modulo $6$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find the roots of $t^2-2t+5$ and their moduli.
+\end{prelimproblem}
+\begin{prelimsolution}
+The quadratic formula gives $1\pm2i$. Both have modulus $\sqrt{1^2+2^2}=\sqrt5$. Complex roots of real polynomials occur in conjugate pairs.
+\end{prelimsolution}
+\begin{prelimproblem}
+Let $p(t)=t^3-4t^2+t+6$. Factor $p$ and identify its roots.
+\end{prelimproblem}
+\begin{prelimsolution}
+Substitution gives $p(2)=0$. Division by $t-2$ gives $t^2-2t-3=(t-3)(t+1)$. The roots are $2,3,-1$.
+\end{prelimsolution}
+\begin{prelimproblem}
+If $f$ is differentiable and has three distinct real zeros, show that $f\prime$ has at least two distinct zeros.
+\end{prelimproblem}
+\begin{prelimsolution}
+Order the zeros $a<b<c$. Rolle\'s theorem on $[a,b]$ and $[b,c]$ gives one derivative zero in each disjoint open interval.
+\end{prelimsolution}
+\section*{2. Vectors, Matrices, and Linear Systems}
+\addcontentsline{toc}{section}{2. Vectors, Matrices, and Linear Systems}
+
+\begin{prelimproblem}
+For $u=(1,2,-2)^T$ and $v=(2,0,1)^T$, compute $u^Tv$, $\|u\|_2$, and the angle between them.
+\end{prelimproblem}
+\begin{prelimsolution}
+$u^Tv=2-2=0$ and $\|u\|_2=3$. Since both vectors are nonzero and their inner product vanishes, the angle is $\pi/2$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Let $A$ be $3\times4$ and $B$ be $4\times2$. Determine the sizes of $AB$, $B^TA^T$, $A^TA$, and $AA^T$. Is $BA$ defined?
+\end{prelimproblem}
+\begin{prelimsolution}
+The sizes are respectively $3\times2$, $2\times3$, $4\times4$, and $3\times3$. The inner dimensions of $BA$ are $2$ and $3$, so it is undefined.
+\end{prelimsolution}
+\begin{prelimproblem}
+Give two nonzero square matrices $A,B$ such that $AB=0$ but $BA\ne0$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Take $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ and $B=\begin{pmatrix}0&0\\1&0\end{pmatrix}$. Then $AB=0$ while $BA=B$. Scalar cancellation cannot be used for arbitrary matrices.
+\end{prelimsolution}
+\begin{prelimproblem}
+Solve $x+2y-z=3$, $2x+5y+z=8$, $x+3y+2z=5$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Subtract twice the first equation from the second and the first from the third. Both give $y+3z=2$. Let $z=t$. Then $y=2-3t$ and $x=-1+7t$. Thus the solution is $(-1,2,0)^T+t(7,-3,1)^T$.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$, determine for which $b=(b_1,b_2)^T$ the system $Ax=b$ is consistent.
+\end{prelimproblem}
+\begin{prelimsolution}
+The second row is twice the first. The augmented system is consistent exactly when $b_2=2b_1$. In that case $x=(b_1-2t,t)^T$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Compute the inverse of $A=\begin{pmatrix}2&1\\3&2\end{pmatrix}$ and verify it.
+\end{prelimproblem}
+\begin{prelimsolution}
+The determinant is $4-3=1$, so $A^{-1}=\begin{pmatrix}2&-1\\-3&2\end{pmatrix}$. Multiplication gives the identity. This is an example of a unimodular integer matrix.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find an LU factorization of $A=\begin{pmatrix}2&4\\3&7\end{pmatrix}$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The elimination multiplier is $3/2$. Thus $L=\begin{pmatrix}1&0\\3/2&1\end{pmatrix}$ and $U=\begin{pmatrix}2&4\\0&1\end{pmatrix}$. Multiplication verifies $LU=A$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove $(AB)^T=B^TA^T$ and, for invertible square factors, $(AB)^{-1}=B^{-1}A^{-1}$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The $(i,j)$ entry of $(AB)^T$ is $\sum_k a_{jk}b_{ki}$, which is the $(i,j)$ entry of $B^TA^T$. Also $(AB)(B^{-1}A^{-1})=I$ and the reverse product is $I$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Compute $\det\begin{pmatrix}1&2&0\\2&5&1\\0&1&3\end{pmatrix}$ by elimination.
+\end{prelimproblem}
+\begin{prelimsolution}
+Subtract twice row one from row two, obtaining row two $(0,1,1)$. Subtract row two from row three, obtaining $(0,0,2)$. Row additions preserve determinant, so the determinant is $1\cdot1\cdot2=2$.
+\end{prelimsolution}
+\section*{3. Vector Spaces and Linear Maps}
+\addcontentsline{toc}{section}{3. Vector Spaces and Linear Maps}
+
+\begin{prelimproblem}
+Determine whether $W=\{(x,y,z)^T:x+y-z=0\}$ is a subspace of $\mathbb R^3$. Find a basis.
+\end{prelimproblem}
+\begin{prelimsolution}
+$W$ is the kernel of the linear functional $x+y-z$. It contains zero and is closed under linear combinations. Since $z=x+y$, a basis is $\{(1,0,1)^T,(0,1,1)^T\}$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Is the set $\{x\in\mathbb R^2:x_1+x_2=1\}$ a subspace?
+\end{prelimproblem}
+\begin{prelimsolution}
+No. It does not contain the zero vector. It is an affine line, not a vector subspace.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find bases for the column space, row space, and null space of $A=\begin{pmatrix}1&2&3\\2&4&6\end{pmatrix}$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The rank is one. A column basis is $(1,2)^T$, a row basis is $(1,2,3)$, and the equation $x_1+2x_2+3x_3=0$ gives the null basis $(-2,1,0)^T,(-3,0,1)^T$. Rank plus nullity is $1+2=3$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that $\ker A=(\operatorname{row} A)^\perp$ for a real matrix.
+\end{prelimproblem}
+\begin{prelimsolution}
+$Ax=0$ means that the inner product of $x$ with each row of $A$ is zero. By linearity this is equivalent to orthogonality to every linear combination of rows, which is exactly membership in the orthogonal complement.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find the matrix of $T:\mathbb R^2\to\mathbb R^2$, $T(x,y)=(2x-y,x+3y)$, and decide if it is invertible.
+\end{prelimproblem}
+\begin{prelimsolution}
+The columns are $T(e_1)=(2,1)^T$ and $T(e_2)=(-1,3)^T$. Its determinant is $7$, so the map is invertible.
+\end{prelimsolution}
+\begin{prelimproblem}
+Is $T(x,y)=(x+1,y)$ linear? Is $S(x,y)=(xy,y)$ linear?
+\end{prelimproblem}
+\begin{prelimsolution}
+$T(0,0)=(1,0)$, so $T$ is not linear. For $S$, $S(2,2)=(4,2)\ne2S(1,1)=(2,2)$, so homogeneity fails.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find the coordinates of $(5,1)^T$ in the ordered basis $B=((1,1)^T,(1,-1)^T)$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Solve $c_1+c_2=5$, $c_1-c_2=1$. This gives $[v]_B=(3,2)^T$. The coordinate matrix has the basis vectors as columns.
+\end{prelimsolution}
+\begin{prelimproblem}
+Let $U=\operatorname{span}(e_1,e_2)$ and $V=\operatorname{span}(e_2,e_3)$ in $\mathbb R^3$. Find $U\cap V$ and $U+V$. Is the sum direct?
+\end{prelimproblem}
+\begin{prelimsolution}
+The intersection is $\operatorname{span}(e_2)$ and the sum is $\mathbb R^3$. The sum is not direct because the intersection is nonzero. The dimension identity gives $2+2-1=3$.
+\end{prelimsolution}
+\begin{prelimproblem}
+In $P_2$, find the matrix of differentiation relative to $(1,t,t^2)$ and its kernel.
+\end{prelimproblem}
+\begin{prelimsolution}
+The images of the basis are $0,1,2t$, so the matrix is $\begin{pmatrix}0&1&0\\0&0&2\\0&0&0\end{pmatrix}$. Its kernel consists of constant polynomials.
+\end{prelimsolution}
+\section*{4. Inner Products, Norms, and Orthogonality}
+\addcontentsline{toc}{section}{4. Inner Products, Norms, and Orthogonality}
+
+\begin{prelimproblem}
+For $z=(1+i,2i)^T$, compute $z^*z$ and $\|z\|_2$. Why is $z^Tz$ unsuitable as a squared norm?
+\end{prelimproblem}
+\begin{prelimsolution}
+$z^*z=|1+i|^2+|2i|^2=6$, so the norm is $\sqrt6$. In contrast $z^Tz=-4+2i$, which is not a nonnegative real number.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove the Cauchy--Schwarz inequality for real vectors.
+\end{prelimproblem}
+\begin{prelimsolution}
+If $v=0$ it is immediate. Otherwise $0\le\|u-tv\|_2^2$ for all $t$. Choose $t=u^Tv/\|v\|_2^2$ to obtain $0\le\|u\|_2^2-(u^Tv)^2/\|v\|_2^2$. Rearranging gives $|u^Tv|\le\|u\|_2\|v\|_2$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Compute the $1$, $2$, and infinity norms of $x=(-2,3,6)^T$.
+\end{prelimproblem}
+\begin{prelimsolution}
+$\|x\|_1=11$, $\|x\|_2=\sqrt{4+9+36}=7$, and $\|x\|_\infty=6$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove the triangle inequality for the Euclidean norm.
+\end{prelimproblem}
+\begin{prelimsolution}
+By Cauchy--Schwarz, $\|u+v\|_2^2=\|u\|_2^2+2u^Tv+\|v\|_2^2\le(\|u\|_2+\|v\|_2)^2$. Take nonnegative square roots.
+\end{prelimsolution}
+\begin{prelimproblem}
+Project $b=(3,1)^T$ orthogonally onto the line spanned by $u=(1,2)^T$.
+\end{prelimproblem}
+\begin{prelimsolution}
+$p=u(u^Tb)/(u^Tu)=u(5/5)=u$. The residual $b-p=(2,-1)^T$ satisfies $u^T(b-p)=0$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Apply Gram--Schmidt to $(1,1,0)^T$ and $(1,0,1)^T$.
+\end{prelimproblem}
+\begin{prelimsolution}
+$q_1=(1,1,0)^T/\sqrt2$. Subtract the projection of the second vector to obtain $(1/2,-1/2,1)^T$. Normalization gives $q_2=(1,-1,2)^T/\sqrt6$.
+\end{prelimsolution}
+\begin{prelimproblem}
+If $Q^TQ=I$, prove that $Q$ preserves Euclidean lengths and inner products. Must $QQ^T=I$?
+\end{prelimproblem}
+\begin{prelimsolution}
+$(Qu)^T(Qv)=u^TQ^TQv=u^Tv$, proving both claims. If $Q$ is square then $Q^{-1}=Q^T$, so $QQ^T=I$. For rectangular $Q$ with fewer columns than rows, $QQ^T$ is instead an orthogonal projector.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find the least-squares line $y=a+bt$ through $(0,1),(1,2),(2,2)$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The normal equations are $\begin{pmatrix}3&3\\3&5\end{pmatrix}(a,b)^T=(5,6)^T$. Solving gives $a=7/6$, $b=1/2$. The residual is orthogonal to both design columns.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that $P=uu^T/(u^Tu)$, $u\ne0$, is an orthogonal projector.
+\end{prelimproblem}
+\begin{prelimsolution}
+$P^T=P$ and $P^2=u(u^Tu)u^T/(u^Tu)^2=P$. Its range is $\operatorname{span}(u)$ and its kernel is $u^\perp$.
+\end{prelimsolution}
+\section*{5. Eigenvalues and Matrix Structure}
+\addcontentsline{toc}{section}{5. Eigenvalues and Matrix Structure}
+
+\begin{prelimproblem}
+Find the eigenvalues and eigenvectors of $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
+\end{prelimproblem}
+\begin{prelimsolution}
+$\det(\lambda I-A)=(\lambda-2)^2-1$, so the eigenvalues are $3,1$. Corresponding eigenvectors are $(1,1)^T,(1,-1)^T$. Normalize them to obtain an orthogonal diagonalization.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find $A^k$ for the preceding matrix, for integers $k\ge0$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Using the normalized eigenvectors, $A^k=\frac12\begin{pmatrix}3^k+1&3^k-1\\3^k-1&3^k+1\end{pmatrix}$. This follows from $A=Q\Lambda Q^T$ and cancellation of adjacent $Q^TQ$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Explain why $J=\begin{pmatrix}2&1\\0&2\end{pmatrix}$ is not diagonalizable. Compute $J^k$ for $k\ge1$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The eigenspace for $2$ is one-dimensional, although its algebraic multiplicity is two. Write $J=2I+N$ with $N^2=0$. The binomial theorem gives $J^k=2^kI+k2^{k-1}N$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that eigenvectors corresponding to distinct eigenvalues of a real symmetric matrix are orthogonal.
+\end{prelimproblem}
+\begin{prelimsolution}
+If $Au=\lambda u$, $Av=\mu v$, symmetry gives $\lambda u^Tv=(Au)^Tv=u^TAv=\mu u^Tv$. Since $\lambda\ne\mu$, $u^Tv=0$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Determine whether $A=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$ is positive definite.
+\end{prelimproblem}
+\begin{prelimsolution}
+$x^TAx=2x_1^2-2x_1x_2+2x_2^2=(x_1-x_2)^2+x_1^2+x_2^2>0$ for nonzero $x$. Equivalently its eigenvalues are $1,3$.
+\end{prelimsolution}
+\begin{prelimproblem}
+For a real skew-symmetric matrix $S$, prove $x^TSx=0$ and show that $I-S$ is invertible.
+\end{prelimproblem}
+\begin{prelimsolution}
+Transposing the scalar gives $x^TSx=x^TS^Tx=-x^TSx$. If $(I-S)x=0$, then $Sx=x$, so $0=x^TSx=x^Tx$ and $x=0$. A square matrix with trivial kernel is invertible.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find the eigenvalues of the rotation matrix $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. Is it orthogonal? Is it symmetric?
+\end{prelimproblem}
+\begin{prelimsolution}
+The characteristic polynomial is $\lambda^2+1$, so the eigenvalues are $\pm i$. Its transpose times itself is $I$, but its transpose is its negative, not itself.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that similar matrices have the same characteristic polynomial.
+\end{prelimproblem}
+\begin{prelimsolution}
+If $B=S^{-1}AS$, then $\lambda I-B=S^{-1}(\lambda I-A)S$. Multiplicativity of determinants cancels the determinants of $S$ and $S^{-1}$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find $e^{tA}$ for $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ and solve $x\prime=Ax$, $x(0)=(2,3)^T$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Since $A^2=0$, the exponential series terminates: $e^{tA}=I+tA$. Hence $x(t)=(2+3t,3)^T$, which satisfies both the differential equation and initial condition.
+\end{prelimsolution}
+\section*{6. Factorizations and Numerical Foundations (Advanced Preparation)}
+\addcontentsline{toc}{section}{6. Factorizations and Numerical Foundations (Advanced Preparation)}
+
+\begin{prelimproblem}
+Find the Cholesky factorization of $A=\begin{pmatrix}4&2\\2&5\end{pmatrix}$.
+\end{prelimproblem}
+\begin{prelimsolution}
+With $L=\begin{pmatrix}a&0\\b&c\end{pmatrix}$, matching $LL^T=A$ gives $a=2$, $b=1$, $c=2$. Thus $A=LL^T$ with positive diagonal.
+\end{prelimsolution}
+\begin{prelimproblem}
+Compute a reduced SVD of $A=(3,4)^T$ and its pseudoinverse.
+\end{prelimproblem}
+\begin{prelimsolution}
+The singular value is $5$ because $A^TA=25$. Take $U=(3,4)^T/5$, $\Sigma=(5)$, $V=(1)$. Then $A^\dagger=V\Sigma^{-1}U^T=(3,4)/25$.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\operatorname{diag}(4,2,1)$, find its best rank-one approximation in spectral and Frobenius norms and the corresponding errors.
+\end{prelimproblem}
+\begin{prelimsolution}
+By the Eckart--Young theorem, retain the largest singular value: $A_1=\operatorname{diag}(4,0,0)$. The spectral error is $2$ and the Frobenius error is $\sqrt{2^2+1^2}=\sqrt5$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Compute $\|A\|_1$, $\|A\|_\infty$, and $\|A\|_F$ for $A=\begin{pmatrix}1&-2\\3&0\end{pmatrix}$.
+\end{prelimproblem}
+\begin{prelimsolution}
+The maximum absolute column sum is $4$, the maximum absolute row sum is $3$, and the Frobenius norm is $\sqrt{1+4+9}=\sqrt{14}$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Compute $\kappa_2(A)$ for $A=\operatorname{diag}(1,10^{-3})$. If $b=(1,0)^T$ changes by $(0,10^{-3})^T$, find the change in the solution.
+\end{prelimproblem}
+\begin{prelimsolution}
+The condition number is $1000$. The original solution is $(1,0)^T$ and the change is $A^{-1}\Delta b=(0,1)^T$. A small relative change in data can cause a large relative change in the solution.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that a matrix norm induced by a vector norm satisfies $\|AB\|\le\|A\|\|B\|$.
+\end{prelimproblem}
+\begin{prelimsolution}
+For any $x$, $\|ABx\|\le\|A\|\|Bx\|\le\|A\|\|B\|\|x\|$. Divide by $\|x\|$ for nonzero $x$ and take the supremum.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\begin{pmatrix}4&1\\-1&2\end{pmatrix}$, locate its eigenvalues using Gershgorin disks.
+\end{prelimproblem}
+\begin{prelimsolution}
+The disks have centers $4,2$ and radii $1,1$. Every eigenvalue lies in their union, which excludes zero. The disks touch, so the disjoint-disk counting theorem cannot separate them. In fact both eigenvalues equal $3$.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\operatorname{diag}(2,5)$ and $x=(1,2)^T$, compute the Rayleigh quotient and bound it.
+\end{prelimproblem}
+\begin{prelimsolution}
+$R_A(x)=x^TAx/(x^Tx)=(2+20)/5=22/5$. It lies between the smallest and largest eigenvalues, $2$ and $5$, as it is a weighted average of them.
+\end{prelimsolution}
+\begin{prelimproblem}
+Construct a Householder matrix that maps $e_1$ to $e_2$ in $\mathbb R^2$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Take $w=e_1-e_2$. Then $H=I-2ww^T/(w^Tw)=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. It is symmetric and orthogonal and sends $e_1$ to $e_2$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Find a Givens rotation that maps $(3,4)^T$ to $(5,0)^T$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Take $G=\frac15\begin{pmatrix}3&4\\-4&3\end{pmatrix}$. Direct multiplication gives the desired vector, and $G^TG=I$.
+\end{prelimsolution}
+\section*{7. Analysis and Iterative Methods (Advanced Preparation)}
+\addcontentsline{toc}{section}{7. Analysis and Iterative Methods (Advanced Preparation)}
+
+\begin{prelimproblem}
+Prove that a singleton is closed in any metric space $(X,d)$.
+\end{prelimproblem}
+\begin{prelimsolution}
+For each $x\ne a$, the open ball centered at $x$ of radius $d(x,a)/2$ excludes $a$. Hence every point of $X\setminus\{a\}$ has a ball contained in that complement, so the complement is open.
+\end{prelimsolution}
+\begin{prelimproblem}
+Explain why $[0,1]$ is open in the metric space $X=[0,1]$ with the usual distance, but not open in $\mathbb R$.
+\end{prelimproblem}
+\begin{prelimsolution}
+Every ball in $X$ is by definition restricted to $X$, so every point has a ball contained in $X$. In $\mathbb R$, every positive-radius ball about $0$ contains negative numbers, so $[0,1]$ is not open there.
+\end{prelimsolution}
+\begin{prelimproblem}
+Prove that $x_{k+1}=Bx_k+c$ converges to its unique fixed point whenever $\|B\|<1$ in an induced norm.
+\end{prelimproblem}
+\begin{prelimsolution}
+The Neumann series gives $(I-B)^{-1}=\sum_{j=0}^\infty B^j$, so the fixed point is $x_*= (I-B)^{-1}c$. Subtraction gives $e_{k+1}=Be_k$, hence $\|e_k\|\le\|B\|^k\|e_0\|\to0$.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\begin{pmatrix}4&1\\1&3\end{pmatrix}$ and $b=(1,2)^T$, perform one Jacobi and one Gauss--Seidel step from zero.
+\end{prelimproblem}
+\begin{prelimsolution}
+Jacobi gives $(1/4,2/3)^T$. Gauss--Seidel uses the new first component immediately, giving $(1/4,(2-1/4)/3)^T=(1/4,7/12)^T$.
+\end{prelimsolution}
+\begin{prelimproblem}
+If $\|e_k\|\le0.8^k\|e_0\|$, how many iterations guarantee a reduction by $10^{-5}$?
+\end{prelimproblem}
+\begin{prelimsolution}
+Require $k\log(0.8)\le\log(10^{-5})$. Division by the negative logarithm reverses the inequality: $k\ge\log(10^{-5})/\log(0.8)$. Rounding upward gives $52$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Derive the steepest-descent step size for minimizing $f(x)=\frac12x^TAx-b^Tx$ with $A$ symmetric positive definite.
+\end{prelimproblem}
+\begin{prelimsolution}
+The gradient is $Ax-b=-r$. Along $x+\alpha r$, differentiation gives $-r^Tr+\alpha r^TAr$. Setting it to zero yields $\alpha=r^Tr/(r^TAr)$ for $r\ne0$. Positive definiteness makes this a minimum.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\operatorname{diag}(1,2,3)$ and $v=(1,1,0)^T$, find $\mathcal K_1(A,v)$, $\mathcal K_2(A,v)$ and $\mathcal K_3(A,v)$.
+\end{prelimproblem}
+\begin{prelimsolution}
+$Av=(1,2,0)^T$ and $A^2v=(1,4,0)^T=3Av-2v$. Thus the first space is the line spanned by $v$, and the second and third are both the plane $\operatorname{span}(e_1,e_2)$. The Krylov dimension stops growing at two.
+\end{prelimsolution}
+\begin{prelimproblem}
+Explain why CG solves an SPD system with only two distinct eigenvalues in at most two iterations in exact arithmetic.
+\end{prelimproblem}
+\begin{prelimsolution}
+If the eigenvalues are $a,b>0$, the polynomial $p(t)=(1-t/a)(1-t/b)$ satisfies $p(0)=1$ and $p(A)=0$. The CG error minimizes the energy norm over admissible error polynomials of degree at most two, so its error is zero by that step.
+\end{prelimsolution}
+\begin{prelimproblem}
+Derive the centered finite-difference approximation to $u\prime\prime(x)$ and its order of accuracy for a sufficiently smooth function.
+\end{prelimproblem}
+\begin{prelimsolution}
+Taylor expansion at $x$ gives $u(x\pm h)=u(x)\pm hu\prime(x)+h^2u\prime\prime(x)/2\pm h^3u^{(3)}(x)/6+O(h^4)$. Adding cancels odd terms, yielding $(u(x-h)-2u(x)+u(x+h))/h^2=u\prime\prime(x)+O(h^2)$.
+\end{prelimsolution}
+\begin{prelimproblem}
+For the Dirichlet problem $-u\prime\prime=f$ on $(0,1)$ with zero boundary values and three interior grid points, write the finite-difference matrix.
+\end{prelimproblem}
+\begin{prelimsolution}
+The spacing is $h=1/4$. The matrix is $16\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}$, with right-hand side $(f(1/4),f(1/2),f(3/4))^T$.
+\end{prelimsolution}
+\begin{prelimproblem}
+Let $A$ and $M$ be invertible. Show that $M^{-1}A$ and $AM^{-1}$ have the same eigenvalues.
+\end{prelimproblem}
+\begin{prelimsolution}
+$AM^{-1}=M(M^{-1}A)M^{-1}$, so the matrices are similar. This does not imply identical GMRES convergence, since similarity need not preserve Euclidean norms.
+\end{prelimsolution}
+\begin{prelimproblem}
+For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ and $v=(1,0)^T$, perform one power iteration and compute the new Rayleigh quotient.
+\end{prelimproblem}
+\begin{prelimsolution}
+$Av=(2,1)^T$, so the normalized iterate is $(2,1)^T/\sqrt5$. Its Rayleigh quotient is $(2,1)(5,4)^T/5=14/5$, closer to the dominant eigenvalue $3$ than the initial quotient $2$.
+\end{prelimsolution}
+\endgroup
