@@ -1,0 +1,1758 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics IX: Iterative Methods and SVD]{Advanced Topics IX: Iterative Methods, Preconditioning, and the SVD}
+\label{chap:advanced-topics-ix}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+November 30, 2017, supplied in \texttt{tma4205\_h17.pdf}.
+The seven examination problems are presented in order, with expanded
+solutions and clarifications.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}5&-4\\-4&1\end{pmatrix}.
+\]
+Perform one iteration of the shifted QR method for computing
+eigenvalues, using the shift $\mu=1$.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: What does a shift accomplish?}
+
+The QR algorithm generates a sequence of matrices that
+are orthogonally similar to the original matrix. Hence,
+the eigenvalues remain unchanged throughout the iteration.
+The goal is to make the matrices progressively closer to
+diagonal or triangular form so that the eigenvalues can
+be read from their diagonal entries.
+
+In one step of the shifted QR algorithm, we first compute
+\[
+A-\mu I=QR,
+\]
+where $Q$ is orthogonal and $R$ is upper triangular. We then
+form the next iterate
+\[
+A_1=RQ+\mu I.
+\]
+To see why the eigenvalues are preserved, multiply the
+factorization on the left by $Q^T$:
+\[
+R=Q^T(A-\mu I).
+\]
+Therefore,
+\begin{align*}
+A_1
+&=Q^T(A-\mu I)Q+\mu I\\
+&=Q^TAQ-\mu Q^TQ+\mu I\\
+&=Q^TAQ.
+\end{align*}
+Since $Q^T=Q^{-1}$, the matrices $A$ and $A_1$ are
+similar. In addition, if $A$ is symmetric, then
+$A_1$ is symmetric as well.
+
+\textbf{Step 1: Subtract the shift.}
+
+For the given matrix,
+\[
+A-\mu I=\begin{pmatrix}4&-4\\-4&0\end{pmatrix}.
+\]
+Let $a_1=(4,-4)^T$ and $a_2=(-4,0)^T$ be its columns.
+
+\textbf{Step 2: Compute the QR factorization.}
+
+Normalize the first column:
+\[
+r_{11}=\|a_1\|_2=4\sqrt{2},\qquad
+q_1=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+The projection coefficient of $a_2$ onto $q_1$ is
+\[
+r_{12}=q_1^Ta_2
+=\frac{-4}{\sqrt{2}}=-2\sqrt{2}.
+\]
+Subtract the projection:
+\begin{align*}
+w_2&=a_2-r_{12}q_1\\
+&=\begin{pmatrix}-4\\0\end{pmatrix}
+-\begin{pmatrix}-2\\2\end{pmatrix}
+=\begin{pmatrix}-2\\-2\end{pmatrix}.
+\end{align*}
+Choose the normalized vector
+\[
+q_2=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix},
+\]
+which is the negative of $w_2/\|w_2\|_2$. This is a
+legitimate choice: a QR factorization does not require
+the diagonal entries of $R$ to be positive unless
+we impose that convention explicitly.
+
+With this choice, $r_{22}=q_2^Ta_2=-2\sqrt{2}$.
+Consequently,
+\[
+Q=\frac1{\sqrt{2}}\begin{pmatrix}1&1\\-1&1\end{pmatrix},
+\qquad
+R=\sqrt{2}\begin{pmatrix}4&-2\\0&-2\end{pmatrix}.
+\]
+The columns of $Q$ have unit norm and are orthogonal,
+so $Q^TQ=I$. We can also check the factorization:
+\[
+QR=\begin{pmatrix}1&1\\-1&1\end{pmatrix}
+\begin{pmatrix}4&-2\\0&-2\end{pmatrix}
+=\begin{pmatrix}4&-4\\-4&0\end{pmatrix}.
+\]
+
+\textbf{Step 3: Reverse the order and restore the shift.}
+
+\begin{align*}
+RQ
+&=\begin{pmatrix}4&-2\\0&-2\end{pmatrix}
+\begin{pmatrix}1&1\\-1&1\end{pmatrix}\\
+&=\begin{pmatrix}6&2\\2&-2\end{pmatrix}.
+\end{align*}
+Adding $\mu I=I$ gives
+\[
+\boxed{A_1=\begin{pmatrix}7&2\\2&-1\end{pmatrix}.}
+\]
+
+If we choose $q_2=w_2/\|w_2\|_2$ instead, the diagonal
+entries of $R$ are positive, and the resulting iterate is
+\[
+\widetilde A_1=\begin{pmatrix}7&-2\\-2&-1\end{pmatrix}.
+\]
+Both answers are valid. They are related by an orthogonal
+similarity with the diagonal matrix $\operatorname{diag}(1,-1)$.
+
+\textbf{Step 4: Verify preservation of the eigenvalues.}
+
+Both the original and transformed matrices have trace $6$
+and determinant $-11$. Thus both have characteristic polynomial
+\[
+p(\lambda)=\lambda^2-6\lambda-11.
+\]
+Their eigenvalues are
+\[
+\lambda_1=3+2\sqrt{5},\qquad
+\lambda_2=3-2\sqrt{5}.
+\]
+Notice that the magnitude of the off-diagonal entry
+decreased from $4$ to $2$, and the new diagonal entries
+are closer to the eigenvalues. This illustrates the
+purpose of the iteration, though one should not assume
+that every arbitrary choice of shift gives a monotonic
+decrease of every off-diagonal entry.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [5 -4; -4 1];
+mu = 1;
+I = eye(2);
+[Q,R] = qr(A-mu*I);
+A1 = R*Q + mu*I;
+eig(A)
+eig(A1)
+norm(A1-Q'*A*Q)
+\end{verbatim}
+MATLAB may choose different signs for the columns of $Q$;
+the eigenvalues must agree.
+\end{solution}
+
+\begin{problem}
+Consider the matrix
+\[
+A=\begin{pmatrix}
+2&0&0&0\\
+0&2&0&0\\
+0&0&1&0\\
+0&0&0&1
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] For an arbitrary right-hand side $b\in\R^4$,
+what is the maximum number of conjugate gradient (CG)
+iterations needed to obtain the exact solution of $Ax=b$
+in exact arithmetic?
+\item[(b)] Perform two CG iterations for
+\[
+b=\begin{pmatrix}-2\\2\\2\\-2\end{pmatrix},
+\qquad x_0=0.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Finite termination of CG.}
+
+The matrix $A$ is symmetric and all its eigenvalues are
+positive. Therefore, it is symmetric positive definite
+(SPD), and the conjugate gradient method applies.
+
+An important result from the theory of CG is that, in
+exact arithmetic, the method terminates in at most $s$
+iterations when an SPD matrix has $s$ distinct eigenvalues.
+The number of iterations is governed by the number of
+distinct eigenvalues, not simply by the dimension.
+
+Let us understand why this is true in this example.
+
+For an initial approximation $x_0$, write
+\[
+r_0=b-Ax_0,qquad x_*=A^{-1}b.
+\]
+After $m$ iterations, CG chooses its approximation from
+\[
+x_0+\mathcal K_m(A,r_0),
+\]
+where
+\[
+\mathcal K_m(A,r_0)
+=\operatorname{span}\{r_0,Ar_0,\ldots,A^{m-1}r_0\}.
+\]
+Among these approximations, CG minimizes the energy norm
+of the error, where $\|v\|_A=\sqrt{v^TAv}$.
+
+The only distinct eigenvalues of the given matrix are
+$1$ and $2$. Hence the matrix satisfies
+\[
+(A-I)(A-2I)=0.
+\]
+Expanding,
+\[
+A^2-3A+2I=0.
+\]
+As $A$ is invertible, multiplication by $A^{-1}$ gives
+\[
+A-3I+2A^{-1}=0,
+\]
+or
+\[
+A^{-1}=\frac32 I-\frac12 A.
+\]
+Consequently,
+\begin{align*}
+x_*-x_0
+&=A^{-1}(b-Ax_0)\\
+&=\frac32 r_0-\frac12 Ar_0.
+\end{align*}
+The exact correction already belongs to
+$\mathcal K_2(A,r_0)$. Thus $x_*$ is an admissible
+candidate for the second CG minimization, and its
+error is zero. No other candidate can have
+a smaller error.
+
+Therefore,
+\[
+\boxed{\text{CG needs at most two iterations.}}
+\]
+If the initial residual belongs to just one eigenspace,
+one iteration suffices. If $r_0=0$, no iterations are
+necessary.
+
+\textbf{Part (b): Carry out the iterations.}
+
+Recall the CG algorithm. Starting from $x_0$, set
+\[
+r_0=b-Ax_0,\qquad p_0=r_0.
+\]
+For $k=0,1,\ldots$, provided that $r_k\ne0$, compute
+\begin{align*}
+\alpha_k&=\frac{r_k^Tr_k}{p_k^TAp_k},\\
+x_{k+1}&=x_k+\alpha_k p_k,\\
+r_{k+1}&=r_k-\alpha_k Ap_k.
+\end{align*}
+If $r_{k+1}=0$, stop. Otherwise compute
+\begin{align*}
+\beta_k&=\frac{r_{k+1}^Tr_{k+1}}{r_k^Tr_k},\\
+p_{k+1}&=r_{k+1}+\beta_kp_k.
+\end{align*}
+The vectors $p_k$ are called search directions. Unlike
+ordinary steepest descent, CG constructs directions
+that are mutually $A$-orthogonal (conjugate).
+
+\textbf{First iteration ($k=0$).}
+
+As $x_0=0$,
+\[
+r_0=p_0=\begin{pmatrix}-2\\2\\2\\-2\end{pmatrix},
+\qquad
+Ap_0=\begin{pmatrix}-4\\4\\2\\-2\end{pmatrix}.
+\]
+The numerator and denominator in $\alpha_0$ are
+\begin{align*}
+r_0^Tr_0&=4+4+4+4=16,\\
+p_0^TAp_0&=8+8+4+4=24.
+\end{align*}
+Therefore,
+\[
+\alpha_0=\frac{16}{24}=\frac23.
+\]
+The first approximation is
+\[
+x_1=\frac23\begin{pmatrix}-2\\2\\2\\-2\end{pmatrix}
+=\frac43\begin{pmatrix}-1\\1\\1\\-1\end{pmatrix}.
+\]
+The new residual becomes
+\begin{align*}
+r_1
+&=\begin{pmatrix}-2\\2\\2\\-2\end{pmatrix}
+-\frac23\begin{pmatrix}-4\\4\\2\\-2\end{pmatrix}\\
+&=\frac23\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}.
+\end{align*}
+In particular, $r_1^Tr_1=16/9$, so
+\[
+\beta_0=\frac{16/9}{16}=\frac19.
+\]
+We now obtain the next search direction:
+\begin{align*}
+p_1
+&=\frac23\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}
++\frac19\begin{pmatrix}-2\\2\\2\\-2\end{pmatrix}\\
+&=\frac19\begin{pmatrix}4\\-4\\8\\-8\end{pmatrix}.
+\end{align*}
+Notice the two different orthogonality properties:
+\begin{align*}
+r_0^Tr_1&=\frac23(-2-2+2+2)=0,\\
+p_0^TAp_1&=\frac19(-16-16+16+16)=0.
+\end{align*}
+The residuals are orthogonal in the ordinary Euclidean
+inner product, while the search directions are orthogonal
+in the $A$-inner product.
+
+\textbf{Second iteration ($k=1$).}
+
+Compute
+\[
+Ap_1=\frac19\begin{pmatrix}8\\-8\\8\\-8\end{pmatrix}.
+\]
+Then
+\begin{align*}
+p_1^TAp_1
+&=\frac{32+32+64+64}{81}
+=\frac{64}{27},\\
+\alpha_1
+&=\frac{16/9}{64/27}=\frac34.
+\end{align*}
+Thus,
+\begin{align*}
+x_2
+&=x_1+\frac34p_1\\
+&=\frac43\begin{pmatrix}-1\\1\\1\\-1\end{pmatrix}
++\frac1{12}\begin{pmatrix}4\\-4\\8\\-8\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}-1\\1\\2\\-2\end{pmatrix}}.
+\end{align*}
+Finally,
+\[
+r_2=r_1-\alpha_1Ap_1
+=\frac23\begin{pmatrix}1\\-1\\1\\-1\end{pmatrix}
+-\frac{1}{12}\begin{pmatrix}8\\-8\\8\\-8\end{pmatrix}
+=0.
+\]
+Therefore, the method terminates after exactly two
+iterations for this right-hand side.
+
+We can check directly that
+\[
+Ax_2=\begin{pmatrix}-2\\2\\2\\-2\end{pmatrix}=b.
+\]
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = diag([2 2 1 1]);
+b = [-2;2;2;-2];
+x = zeros(4,1);
+r = b-A*x;
+p = r;
+for k = 1:2
+    Ap = A*p;
+    alpha = (r'*r)/(p'*Ap);
+    x = x+alpha*p;
+    rn = r-alpha*Ap;
+    fprintf('Step %d, residual = %.3e\n',k,norm(rn));
+    disp(x)
+    if norm(rn) < 1e-12
+        break
+    end
+    beta = (rn'*rn)/(r'*r);
+    p = rn+beta*p;
+    r = rn;
+end
+\end{verbatim}
+The numerical residual should be zero or close to
+machine precision after two steps. Finite termination
+in exact arithmetic does not mean that floating-point
+arithmetic always gives an exactly zero residual.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric positive definite.
+We wish to solve $Ax=b$ using a projection method.
+
+At iteration $k$, let
+\[
+r^{(k)}=b-Ax^{(k)}
+\]
+and choose the search space and the constraint space to be
+\[
+\mathcal K_k=\mathcal L_k
+=\operatorname{span}\{r^{(k)},Ar^{(k)}\}.
+\]
+The new approximation satisfies
+\[
+x^{(k+1)}\in x^{(k)}+\mathcal K_k,
+\qquad
+b-Ax^{(k+1)}\perp\mathcal L_k.
+\]
+Using the convergence result for steepest descent, prove
+that this method converges to the exact solution for
+every initial guess $x^{(0)}\in\R^n$.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Projection methods.}
+
+A projection method searches for an improved approximation
+by adding a correction from a relatively small
+subspace $\mathcal K$. The correction is selected so
+that the resulting residual is orthogonal to another
+subspace $\mathcal L$ of the same dimension.
+
+If $\mathcal K=\mathcal L$, we call the method an
+orthogonal projection (or Galerkin) method.
+The word orthogonal here refers to the condition
+on the residual. In particular, it does not mean
+that the original error is Euclidean-orthogonal
+to the search space.
+
+For this problem, let $x_*=A^{-1}b$ be the exact solution.
+Define the error $e^{(k)}=x_*-x^{(k)}$. Since
+\[
+r^{(k)}=b-Ax^{(k)}=A(x_*-x^{(k)})=Ae^{(k)},
+\]
+the residual and the error are generally different
+vectors. Our goal is to control the error, not just the
+residual.
+
+\textbf{Step 1: Explain the energy minimization property.}
+
+For an SPD matrix, the $A$-inner product and its induced
+norm are
+\[
+\langle u,v\rangle_A=u^TAv,
+\qquad
+\|u\|_A=\sqrt{u^TAu}.
+\]
+The Galerkin condition gives, for every $w\in\mathcal K_k$,
+\[
+0=w^T(b-Ax^{(k+1)})=w^TAe^{(k+1)}.
+\]
+Hence $e^{(k+1)}$ is $A$-orthogonal to $\mathcal K_k$.
+
+Take any other candidate $z\in x^{(k)}+\mathcal K_k$.
+Both $z$ and $x^{(k+1)}$ lie in this same affine
+space; their difference $w=z-x^{(k+1)}$ lies in
+$\mathcal K_k$. Thus
+\[
+x_*-z=e^{(k+1)}-w.
+\]
+Expanding the squared energy norm yields
+\begin{align*}
+\|x_*-z\|_A^2
+&=(e^{(k+1)}-w)^TA(e^{(k+1)}-w)\\
+&=\|e^{(k+1)}\|_A^2
+-2w^TAe^{(k+1)}+\|w\|_A^2\\
+&=\|e^{(k+1)}\|_A^2+\|w\|_A^2\\
+&\geq\|e^{(k+1)}\|_A^2.
+\end{align*}
+Therefore the new approximation is the unique minimizer:
+\[
+\boxed{
+x^{(k+1)}=\operatorname*{arg\,min}_{z\in x^{(k)}+\mathcal K_k}
+\|x_*-z\|_A.
+}
+\]
+
+For completeness, if $W$ is a full-column-rank matrix
+whose columns form a basis for $\mathcal K_k$, then
+$x^{(k+1)}=x^{(k)}+Wc$ for some coefficient vector $c$.
+The orthogonality condition is
+\[
+W^T(r^{(k)}-AWc)=0.
+\]
+Thus we find $c$ by solving the small system
+\[
+\boxed{W^TAWc=W^Tr^{(k)}.}
+\]
+The coefficient matrix is SPD because for every nonzero $z$,
+\[
+z^TW^TAWz=(Wz)^TA(Wz)>0.
+\]
+If the residual is already zero the method stops.
+If $r^{(k)}\ne0$ but $Ar^{(k)}$ is proportional to it,
+the search space is only one-dimensional; use a single
+basis vector rather than forming a singular two-column
+system. This covers all possible initial guesses.
+
+\textbf{Step 2: Compare with steepest descent.}
+
+Consider the quadratic function
+\[
+f(x)=\frac12 x^TAx-b^Tx.
+\]
+Its gradient is $Ax-b=-r$, so the steepest descent
+direction at $x^{(k)}$ is $r^{(k)}$. Writing
+$x_{\mathrm{SD}}^{(k+1)}=x^{(k)}+\alpha r^{(k)}$,
+the optimal step size minimizes $f$ along this line.
+
+For simplicity, write $r=r^{(k)}$. Directly expanding gives
+\[
+f(x^{(k)}+\alpha r)
+=f(x^{(k)})-\alpha r^Tr+\frac12\alpha^2r^TAr.
+\]
+Differentiating with respect to $\alpha$ and setting
+the derivative equal to zero gives
+\[
+\alpha_{\mathrm{SD}}=\frac{r^Tr}{r^TAr}.
+\]
+The second derivative $r^TAr$ is positive for $r\ne0$,
+so this is the unique minimizer along the line.
+
+Now observe that
+\[
+\operatorname{span}\{r^{(k)}\}
+\subseteq
+\operatorname{span}\{r^{(k)},Ar^{(k)}\}=\mathcal K_k.
+\]
+Therefore the candidate obtained by one step of
+steepest descent is among the candidates available to
+our projection method. Since our method chooses the
+best candidate in the larger space, it follows that
+\[
+\boxed{
+\|x_*-x^{(k+1)}\|_A
+\leq\|x_*-x_{\mathrm{SD}}^{(k+1)}\|_A.
+}
+\]
+This comparison is made using the same starting iterate
+$x^{(k)}$ for both methods.
+
+\textbf{Step 3: Recall the convergence bound for steepest descent.}
+
+Let
+\[
+m=\lambda_{\min}(A)>0,\qquad M=\lambda_{\max}(A).
+\]
+For the steepest descent method with exact line search,
+\[
+\|x_*-x_{\mathrm{SD}}^{(k+1)}\|_A
+\leq\frac{M-m}{M+m}\|x_*-x^{(k)}\|_A.
+\]
+
+Here is a short derivation of the bound. Since $Ax_*=b$,
+expansion of the quadratic function gives
+\[
+f(x)-f(x_*)=\frac12\|x_*-x\|_A^2.
+\]
+Hence minimizing $f$ along the residual direction is
+equivalent to minimizing the energy norm of the error.
+Rather than using the optimal step size, consider the
+particular admissible step $\alpha=2/(M+m)$.
+For this step the error becomes
+\[
+(I-\alpha A)e^{(k)}.
+\]
+An SPD matrix has an orthonormal eigenbasis
+$u_1,\ldots,u_n$. Write $e^{(k)}=\sum_i c_i u_i$.
+Then
+\begin{align*}
+\|(I-\alpha A)e^{(k)}\|_A^2
+&=\sum_{i=1}^n\lambda_i(1-\alpha\lambda_i)^2c_i^2\\
+&\leq\left(\frac{M-m}{M+m}\right)^2
+\sum_{i=1}^n\lambda_ic_i^2.
+\end{align*}
+Indeed, for every $\lambda_i\in[m,M]$,
+\[
+-\frac{M-m}{M+m}\leq 1-\frac{2\lambda_i}{M+m}
+\leq\frac{M-m}{M+m}.
+\]
+Taking square roots gives the desired bound for the
+particular step. Exact line search can only improve
+on that step, so the bound also holds for
+steepest descent.
+
+\textbf{Step 4: Conclude convergence of the projection method.}
+
+Combining the inequalities from Steps 2 and 3,
+\[
+\|e^{(k+1)}\|_A\leq q\|e^{(k)}\|_A,
+\qquad
+q=\frac{M-m}{M+m}
+=\frac{\kappa_2(A)-1}{\kappa_2(A)+1}.
+\]
+Because $0<m\leq M$, we have $0\leq q<1$.
+Repeated application yields
+\[
+\boxed{\|e^{(k)}\|_A\leq q^k\|e^{(0)}\|_A.}
+\]
+Since $q^k\to0$, the energy norm of the error tends
+to zero. Moreover,
+\[
+m\|e^{(k)}\|_2^2\leq(e^{(k)})^TAe^{(k)},
+\]
+which implies
+\[
+\|e^{(k)}\|_2\leq\frac1{\sqrt m}\|e^{(k)}\|_A
+\longrightarrow0.
+\]
+We have proved convergence to $x_*$ for every initial
+guess.
+
+\textbf{Remark.} The method minimizes over two current
+Krylov directions, but it does not generally retain
+all previous search directions as ordinary CG does.
+It may be viewed as a two-step CG process restarted
+after each pair of inner iterations. The comparison
+above proves a guaranteed convergence rate, not that
+the two approaches produce identical global iterates
+to unrestarted CG.
+\end{solution}
+
+\begin{problem}
+Let $B\in\R^{n\times n}$ satisfy $B^T=-B$, and set
+\[
+A=I+B.
+\]
+The eigenvalues of $B$ are $i\mu_j$, where the $\mu_j$
+are real, ordered so that
+$\mu_1\geq\cdots\geq\mu_n$, and paired so that
+$\mu_j=-\mu_{n-j+1}$.
+
+\begin{enumerate}
+\item[(a)] Consider the residual-direction iteration
+\[
+x^{(k+1)}=x^{(k)}+\alpha_k r^{(k)},\qquad
+\alpha_k=\frac{(r^{(k)})^Tr^{(k)}}
+{(r^{(k)})^TAr^{(k)}},
+\]
+where $r^{(k)}=b-Ax^{(k)}$. Show that for a nonzero
+residual, $\alpha_k=1$, so this iteration coincides with
+ordinary Jacobi iteration.
+
+\item[(b)] Suppose that $\mu_1<1$. Prove that weighted
+Jacobi with weight $0<\omega\leq1$ converges to
+the solution of $Ax=b$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Some properties of skew-symmetric matrices.}
+
+A useful identity is
+\[
+\boxed{v^TBv=0\quad\text{for every real vector }v.}
+\]
+To see this, note that $v^TBv$ is a real scalar and
+therefore equals its transpose. Using $B^T=-B$,
+\[
+v^TBv=(v^TBv)^T=v^TB^Tv=-v^TBv.
+\]
+Hence it must be zero.
+
+Also, every diagonal entry satisfies
+$b_{ii}=-b_{ii}$ and is therefore zero.
+
+To understand the spectrum, suppose $Bz=\lambda z$
+for a nonzero complex vector $z$. Here we use the
+conjugate transpose $z^*$ instead of $z^T$. Since
+$B$ is real and $B^*=-B$,
+\[
+\overline{z^*Bz}=z^*B^*z=-z^*Bz.
+\]
+Consequently, $z^*Bz$ is purely imaginary, and from
+$z^*Bz=\lambda\|z\|_2^2$, the eigenvalue $\lambda$
+is purely imaginary as well. Moreover, a real matrix
+has nonreal eigenvalues in conjugate pairs, so any
+$i\mu$ is paired with $-i\mu$.
+
+The matrix $A=I+B$ is always nonsingular. Indeed,
+if $Av=0$ for a real vector $v$, then
+\[
+0=v^TAv=v^Tv+v^TBv=\|v\|_2^2,
+\]
+so $v=0$. Thus $Ax=b$ has a unique solution.
+
+\textbf{Part (a): Show that the methods coincide.}
+
+For a nonzero real residual $r=r^{(k)}$,
+\begin{align*}
+r^TAr
+&=r^T(I+B)r\\
+&=r^Tr+r^TBr\\
+&=r^Tr.
+\end{align*}
+Consequently,
+\[
+\boxed{\alpha_k=\frac{r^Tr}{r^Tr}=1.}
+\]
+The iteration is therefore
+\begin{align*}
+x^{(k+1)}
+&=x^{(k)}+b-Ax^{(k)}\\
+&=(I-A)x^{(k)}+b\\
+&=\boxed{-Bx^{(k)}+b.}
+\end{align*}
+
+Recall that Jacobi iteration for a general matrix
+with nonzero diagonal entries is
+\[
+x^{(k+1)}=D^{-1}(b-(A-D)x^{(k)}),
+\]
+where $D$ is the diagonal part of $A$.
+Since the diagonal of $B$ is zero, we have $D=I$
+in this problem. Substitution gives
+\[
+x^{(k+1)}=b-(A-I)x^{(k)}=b-Bx^{(k)}.
+\]
+Thus the two iterations are identical.
+
+\textbf{A terminology clarification.}
+The residual-direction iteration of part (a) is called
+steepest descent in the source examination. For a
+symmetric positive definite matrix, that terminology
+is appropriate because this step is the exact line
+minimizer of $\frac12x^TAx-b^Tx$.
+But $I+B$ is generally not symmetric when $B\ne0$.
+The gradient of that quadratic is
+\[
+\frac12(A+A^T)x-b=x-b,
+\]
+not $Ax-b$. Therefore the usual SPD optimization
+interpretation does not extend to this nonsymmetric
+system. Here we use the explicitly specified
+residual-direction update (equivalently, one-dimensional
+Galerkin projection). For comparison, a line search
+minimizing the Euclidean residual along the direction $r$
+would choose
+\[
+\alpha_{\mathrm{MR}}
+=\frac{r^TAr}{\|Ar\|_2^2}
+=\frac{\|r\|_2^2}{\|r\|_2^2+\|Br\|_2^2},
+\]
+which need not equal one. These are different methods
+for nonsymmetric matrices.
+
+\textbf{Part (b): Analyze weighted Jacobi.}
+
+Let $x_J^{(k+1)}=b-Bx^{(k)}$ be the result of an ordinary
+Jacobi step. Weighted Jacobi takes a weighted average
+of the old iterate and the Jacobi candidate:
+\begin{align*}
+x^{(k+1)}
+&=(1-\omega)x^{(k)}+\omega x_J^{(k+1)}\\
+&=\bigl((1-\omega)I-\omega B\bigr)x^{(k)}+\omega b.
+\end{align*}
+The iteration matrix is
+\[
+\boxed{G_\omega=(1-\omega)I-\omega B.}
+\]
+Since $Bx_j=i\mu_jx_j$, it follows that
+\[
+G_\omega x_j=(1-\omega-i\omega\mu_j)x_j.
+\]
+Thus the eigenvalues of $G_\omega$ have squared moduli
+\[
+|1-\omega-i\omega\mu_j|^2
+=(1-\omega)^2+\omega^2\mu_j^2.
+\]
+The conjugate-pair property and the ordering of the
+$\mu_j$ imply $|\mu_j|\leq\mu_1$. In particular,
+$\mu_1<1$ implies $|\mu_j|<1$ for all $j$.
+
+For $0<\omega\leq1$, this gives
+\begin{align*}
+|1-\omega-i\omega\mu_j|^2
+&<(1-\omega)^2+\omega^2\\
+&=1-2\omega(1-\omega)\\
+&\leq1.
+\end{align*}
+The first inequality is strict even when $\omega=1$,
+so every eigenvalue lies strictly inside the unit circle.
+It follows that
+\[
+\boxed{\rho(G_\omega)<1.}
+\]
+
+Let $x_*$ be the exact solution. Because
+$x_*=G_\omega x_*+\omega b$, subtracting the iteration from
+this fixed-point equation yields
+\[
+e^{(k+1)}=G_\omega e^{(k)},
+\qquad e^{(k)}=x_*-x^{(k)}.
+\]
+Since $\rho(G_\omega)<1$, the powers $G_\omega^k$
+converge to zero. Therefore $e^{(k)}\to0$ for every
+initial guess, which proves the claim.
+
+\textbf{Further observation: What is the best weight?}
+
+The condition $\mu_1<1$ in the problem guarantees
+convergence for all the requested weights, but it is
+not necessary for convergence at an individual weight.
+Let $s=\max_j|\mu_j|=\mu_1$. Then the exact spectral
+radius is
+\[
+\rho(G_\omega)=\sqrt{(1-\omega)^2+\omega^2s^2}.
+\]
+Indeed, $B$ is skew-symmetric and therefore normal,
+so it is unitarily diagonalizable. This also proves
+$\|G_\omega\|_2=\rho(G_\omega)$.
+
+To find the full range of positive weights for
+convergence, we solve
+\begin{align*}
+(1-\omega)^2+\omega^2s^2&<1\\
+-2\omega+\omega^2(1+s^2)&<0.
+\end{align*}
+Since $\omega>0$,
+\[
+\boxed{0<\omega<\frac{2}{1+s^2}.}
+\]
+
+Moreover, the spectral radius is minimized when its
+square is minimized. Differentiating
+$g(\omega)=(1-\omega)^2+s^2\omega^2$ gives
+\[
+g'(\omega)=-2+2(1+s^2)\omega.
+\]
+Hence
+\[
+\boxed{\omega_{\mathrm{opt}}=\frac1{1+s^2},
+\qquad
+\rho(G_{\omega_{\mathrm{opt}}})=\frac{s}{\sqrt{1+s^2}}.}
+\]
+This optimal weight lies in $(0,1]$, even when $s>1$.
+Thus under-relaxation can make the iteration converge
+even if ordinary Jacobi diverges.
+
+For example, take
+\[
+B=\begin{pmatrix}0&2\\-2&0\end{pmatrix}.
+\]
+Its eigenvalues are $\pm2i$, so ordinary Jacobi has
+spectral radius $2$ and is not convergent for every
+initial guess. Choosing $\omega=1/5$ instead gives
+$\rho(G_\omega)=2/\sqrt5<1$.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+B = [0 2; -2 0];
+A = eye(2)+B;
+b = [1;3];
+s = norm(B,2);
+w = 1/(1+s^2);
+G = (1-w)*eye(2)-w*B;
+max(abs(eig(G)))
+x = zeros(2,1);
+for k = 1:150
+    x = x + w*(b-A*x);
+end
+norm(b-A*x)
+norm(x-(A\b))
+\end{verbatim}
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric positive definite
+and suppose all its diagonal entries are one.
+We want to solve $Ax=b$ by left-preconditioned GMRES.
+The preconditioner is defined as follows: to obtain
+$M^{-1}r$, perform two Jacobi iterations for $Az=r$
+starting from $z^{(0)}=0$.
+
+\begin{enumerate}
+\item[(a)] Find an explicit algebraic expression for
+$M^{-1}A$ and prove that this matrix is symmetric
+positive definite when $\|A\|_2<2$.
+
+\item[(b)] Suppose that all eigenvalues of $A$ lie in
+the union of the intervals
+\[
+(0.1,0.2)\cup(1.8,1.9).
+\]
+Estimate the number of unrestarted GMRES iterations
+sufficient to reduce the Euclidean norm of the
+preconditioned residual by a factor of $10^{-6}$.
+Also discuss the corresponding guarantee for
+the residual of the original system.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: What is preconditioning?}
+
+When an iterative algorithm converges slowly, it is
+often helpful to replace the original system with an
+equivalent one whose coefficient matrix has more
+favorable spectral properties.
+
+For a nonsingular matrix $M$, left preconditioning means
+multiplying the original equation by $M^{-1}$:
+\[
+Ax=b\quad\Longleftrightarrow\quad
+M^{-1}Ax=M^{-1}b.
+\]
+If $M=A$, the new coefficient matrix would be the
+identity, and the system would be trivial. However,
+applying $A^{-1}$ would then require us to solve the
+very problem that we started with. Instead, we seek a
+computationally cheap approximation to $A^{-1}$.
+
+Notice that we do not need to construct the inverse
+matrix explicitly. It is sufficient to specify an
+algorithm for applying $M^{-1}$ to an arbitrary vector.
+Here, two steps of Jacobi iteration serve precisely
+this purpose.
+
+\textbf{Part (a): Derive the preconditioner.}
+
+For $Az=r$, the Jacobi iteration is
+\[
+z^{(j+1)}=(I-D^{-1}A)z^{(j)}+D^{-1}r.
+\]
+Since every diagonal entry of $A$ is one, $D=I$.
+Hence
+\[
+z^{(j+1)}=(I-A)z^{(j)}+r.
+\]
+Starting from $z^{(0)}=0$, the first step gives
+\[
+z^{(1)}=(I-A)0+r=r.
+\]
+The second step gives
+\[
+z^{(2)}=(I-A)r+r=(2I-A)r.
+\]
+By the definition of the preconditioner,
+$M^{-1}r=z^{(2)}$. Since this identity holds for
+every $r$, we obtain
+\[
+\boxed{M^{-1}=2I-A.}
+\]
+Thus the left-preconditioned coefficient matrix is
+\[
+\boxed{H=M^{-1}A=2A-A^2=I-(I-A)^2.}
+\]
+
+\textbf{Step 1: Symmetry.}
+
+Since $A^T=A$,
+\[
+H^T=2A^T-(A^2)^T=2A-A^2=H.
+\]
+Notice that the product of two symmetric matrices
+is not automatically symmetric. It is symmetric here
+because $M^{-1}$ is a polynomial in $A$, and therefore
+commutes with $A$.
+
+\textbf{Step 2: Determine the eigenvalues.}
+
+Let $Au_j=\lambda_j u_j$. Then
+\begin{align*}
+Hu_j
+&=(2A-A^2)u_j\\
+&=(2\lambda_j-\lambda_j^2)u_j.
+\end{align*}
+Thus the eigenvectors of $A$ can also be chosen as
+eigenvectors of $H$, with eigenvalues
+\[
+\boxed{\theta_j=\lambda_j(2-\lambda_j)
+=1-(1-\lambda_j)^2.}
+\]
+Since $A$ is SPD, $\lambda_j>0$. Also
+$\|A\|_2=\max_j\lambda_j<2$, so
+\[
+0<\lambda_j<2.
+\]
+It follows that both factors in
+$\lambda_j(2-\lambda_j)$ are positive, giving
+$\theta_j>0$.
+
+Therefore $H$ is symmetric positive definite.
+Under the same assumption, $M^{-1}=2I-A$ is also
+SPD, with positive eigenvalues $2-\lambda_j$.
+In particular, it is nonsingular and the
+preconditioned linear system is equivalent to the
+original system.
+
+\textbf{Part (b): Locate the preconditioned spectrum.}
+
+We are given that
+\[
+\lambda_j\in(0.1,0.2)\cup(1.8,1.9).
+\]
+The eigenvalue map
+\[
+g(\lambda)=\lambda(2-\lambda)=1-(1-\lambda)^2
+\]
+has the symmetry $g(2-\lambda)=g(\lambda)$.
+Consequently, the two separate groups of eigenvalues
+of $A$ are mapped into a single interval.
+
+For $\lambda\in(0.1,0.2)$,
+\[
+g(0.1)=0.19,\qquad g(0.2)=0.36.
+\]
+Because $g'(\lambda)=2-2\lambda$ is positive on
+this interval,
+\[
+0.19<g(\lambda)<0.36.
+\]
+For $\lambda\in(1.8,1.9)$, the map is decreasing,
+and $g(1.8)=0.36$, $g(1.9)=0.19$.
+Thus this group has exactly the same image interval.
+
+We conclude that
+\[
+\boxed{0.19<\theta_j<0.36\quad\text{for all }j.}
+\]
+In particular,
+\[
+\kappa_2(H)=\frac{\theta_{\max}}{\theta_{\min}}
+<\frac{0.36}{0.19}=\frac{36}{19}\approx1.8947.
+\]
+
+This is a remarkably small condition-number bound.
+To understand the effect of preconditioning, compare
+the original spectral intervals with the new one.
+Originally, the spectrum may extend from near $0.1$
+to near $1.9$, giving a condition number near $19$.
+After two Jacobi steps, both groups move into
+$(0.19,0.36)$.
+
+\textbf{Step 1: Recall the GMRES residual minimization.}
+
+Write the preconditioned system as
+\[
+Hx=g,\qquad g=M^{-1}b.
+\]
+Let $r_k=b-Ax_k$ be the original residual and let
+\[
+\widehat r_k=g-Hx_k=M^{-1}r_k
+\]
+be the preconditioned residual. It is $\widehat r_k$
+whose Euclidean norm is minimized by ordinary GMRES
+applied to the left-preconditioned system.
+
+In exact arithmetic, unrestarted GMRES chooses
+$x_k\in x_0+\mathcal K_k(H,\widehat r_0)$.
+Every candidate in this affine space can be written as
+\[
+x=x_0+q_{k-1}(H)\widehat r_0
+\]
+for a polynomial $q_{k-1}$ of degree at most $k-1$.
+Its residual is
+\begin{align*}
+g-Hx
+&=\widehat r_0-Hq_{k-1}(H)\widehat r_0\\
+&=p_k(H)\widehat r_0,
+\end{align*}
+where $p_k(t)=1-tq_{k-1}(t)$ has degree at most $k$
+and satisfies $p_k(0)=1$. Conversely, every polynomial
+with these properties corresponds to a candidate
+in the Krylov affine space.
+
+The minimizing property of GMRES therefore gives
+\[
+\|\widehat r_k\|_2
+=\min_{\substack{\deg p\leq k\\p(0)=1}}
+\|p(H)\widehat r_0\|_2.
+\]
+Because $H$ is real symmetric, it has an orthonormal
+eigenbasis, and
+\[
+\|p(H)\|_2=\max_j|p(\theta_j)|.
+\]
+For $\widehat r_0\ne0$, this yields the useful bound
+\[
+\frac{\|\widehat r_k\|_2}{\|\widehat r_0\|_2}
+\leq\min_{\substack{\deg p\leq k\\p(0)=1}}
+\max_{t\in[a,b_0]}|p(t)|,
+\]
+where we may take $a=0.19$ and $b_0=0.36$. We write
+$b_0$ for the upper spectral bound in order not to
+confuse it with the right-hand side vector $b$.
+
+\textbf{Step 2: Explain the Chebyshev bound.}
+
+The Chebyshev polynomial $T_k$ is defined recursively
+by
+\[
+T_0(t)=1,\qquad T_1(t)=t,\qquad
+T_{k+1}(t)=2tT_k(t)-T_{k-1}(t).
+\]
+A useful property is
+\[
+T_k(\cos\varphi)=\cos(k\varphi).
+\]
+This implies $|T_k(t)|\leq1$ for $t\in[-1,1]$.
+
+The affine transformation
+\[
+s(t)=\frac{b_0+a-2t}{b_0-a}
+\]
+maps the spectral interval $[a,b_0]$ onto $[-1,1]$,
+and maps zero to
+\[
+c=s(0)=\frac{b_0+a}{b_0-a}>1.
+\]
+Choose the polynomial
+\[
+p_k(t)=\frac{T_k(s(t))}{T_k(c)}.
+\]
+Then $p_k(0)=1$, and for $t\in[a,b_0]$,
+\[
+|p_k(t)|\leq\frac1{T_k(c)}.
+\]
+
+For $c>1$, the recurrence for the Chebyshev
+polynomials leads to
+\[
+T_k(c)=\frac{(c+\sqrt{c^2-1})^k+
+(c-\sqrt{c^2-1})^k}{2}.
+\]
+Indeed, both $c+\sqrt{c^2-1}$ and
+$c-\sqrt{c^2-1}$ solve the characteristic equation
+$z^2-2cz+1=0$ of the recurrence, and the expression
+agrees with $T_0(c)=1$ and $T_1(c)=c$.
+
+Let $K=b_0/a>1$. A direct simplification gives
+\begin{align*}
+c&=\frac{K+1}{K-1},\\
+c+\sqrt{c^2-1}
+&=\frac{K+1+2\sqrt K}{K-1}\\
+&=\frac{\sqrt K+1}{\sqrt K-1}.
+\end{align*}
+As the second term in the formula for $T_k(c)$
+is positive, we obtain
+\[
+\frac1{T_k(c)}\leq
+2\left(\frac{\sqrt K-1}{\sqrt K+1}\right)^k.
+\]
+Therefore,
+\[
+\boxed{
+\frac{\|\widehat r_k\|_2}{\|\widehat r_0\|_2}
+\leq 2\left(\frac{\sqrt K-1}{\sqrt K+1}\right)^k.
+}
+\]
+This resembles the classical energy-error bound
+for CG. However, here we have derived a bound on
+the Euclidean residual using the minimizing property
+of GMRES and the symmetry of $H$.
+
+\textbf{Step 3: Evaluate the iteration bound.}
+
+With $K=36/19$,
+\[
+q=\frac{\sqrt{36/19}-1}{\sqrt{36/19}+1}
+\approx0.1584243.
+\]
+We want $2q^k\leq10^{-6}$. Taking natural logarithms,
+\[
+k\log q\leq\log(10^{-6}/2).
+\]
+Since $0<q<1$, $\log q<0$, and the direction of the
+inequality reverses upon division:
+\[
+k\geq\frac{\log(10^{-6}/2)}{\log q}.
+\]
+In particular,
+\[
+\begin{array}{c|c}
+k&2q^k\\ \hline
+7&5.0094\times10^{-6}\\
+8&7.9360\times10^{-7}
+\end{array}
+\]
+Hence a sufficient number of iterations is
+\[
+\boxed{k=8\quad\text{for the preconditioned residual}.}
+\]
+This is a worst-case sufficient estimate, not a claim
+that eight iterations are always necessary. GMRES may
+converge sooner, for instance if there are only a few
+distinct eigenvalues.
+
+\textbf{Step 4: What about the original residual?}
+
+This distinction is important in actual numerical
+computations. The left-preconditioned GMRES algorithm
+does not generally minimize $\|b-Ax_k\|_2$.
+
+Since $r_k=M\widehat r_k$ and
+$\widehat r_0=M^{-1}r_0$,
+\begin{align*}
+\|r_k\|_2&\leq\|M\|_2\|\widehat r_k\|_2,\\
+\|\widehat r_0\|_2&\leq\|M^{-1}\|_2\|r_0\|_2.
+\end{align*}
+Combining these inequalities with the preconditioned
+residual estimate gives
+\[
+\frac{\|r_k\|_2}{\|r_0\|_2}
+\leq\kappa_2(M)\,2q^k.
+\]
+From the prescribed spectrum of $A$, the eigenvalues
+of $M^{-1}=2I-A$ lie in
+$(0.1,0.2)\cup(1.8,1.9)$. Therefore
+\[
+\kappa_2(M)=\kappa_2(M^{-1})<19.
+\]
+A conservative sufficient bound on the original
+residual is consequently
+\[
+\frac{\|r_k\|_2}{\|r_0\|_2}\leq38q^k.
+\]
+For this estimate,
+\[
+38q^9\approx2.389\times10^{-6},
+\qquad
+38q^{10}\approx3.784\times10^{-7}.
+\]
+Thus
+\[
+\boxed{k=10\quad\text{is sufficient for the original residual}.}
+\]
+Again, this estimate need not be sharp. If the
+dimension is smaller than the stated iteration bound,
+unrestarted GMRES already terminates in at most $n$
+steps in exact arithmetic. If the initial residual is
+zero, no iteration is required.
+
+\textbf{MATLAB experiment.}
+
+We can construct an example satisfying the diagonal
+and spectral conditions by using $2\times2$ blocks
+of the form
+\[
+A_j=\begin{pmatrix}1&t_j\\t_j&1\end{pmatrix},
+\qquad 0.8<t_j<0.9.
+\]
+Its eigenvalues are $1-t_j$ and $1+t_j$, exactly
+in the required intervals. The following program
+forms a block diagonal matrix with different $t_j$.
+The operator \verb|Mfun| applies $M^{-1}$
+without forming an inverse.
+\begin{verbatim}
+n = 40;
+t = linspace(0.81,0.89,n/2);
+A = zeros(n);
+for j = 1:n/2
+    idx = (2*j-1):(2*j);
+    A(idx,idx) = [1 t(j); t(j) 1];
+end
+b = randn(n,1);
+Mfun = @(r) 2*r-A*r;
+H = Mfun(A);
+g = Mfun(b);
+fprintf('cond(A) = %.6f\n',cond(A));
+fprintf('cond(H) = %.6f\n',cond(H));
+for k = [8 10]
+    % One cycle of at most k steps (no restart).
+    x = gmres(H,g,k,1e-14,1);
+    r = b-A*x;
+    fprintf('k = %d: true residual %.3e\n', ...
+        k,norm(r)/norm(b));
+    fprintf('preconditioned residual %.3e\n', ...
+        norm(Mfun(r))/norm(g));
+end
+\end{verbatim}
+In practice, a larger linear system should use the
+operator $v\mapsto M^{-1}(Av)$ rather than explicitly
+forming $H=2A-A^2$. The explicit matrix above is
+useful for a small demonstration of the spectral
+properties. One should always check the original
+residual when that is the desired stopping criterion.
+\end{solution}
+
+\begin{problem}
+Compute a reduced singular value decomposition of
+\[
+A=\begin{pmatrix}
+22&2&13\\
+4&14&16
+\end{pmatrix}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Full versus reduced SVD.}
+
+For a real matrix $A\in\R^{m\times n}$ of rank $r$,
+a reduced (compact) singular value decomposition is
+\[
+A=U_r\Sigma_r V_r^T,
+\]
+where
+\[
+U_r\in\R^{m\times r},\qquad
+\Sigma_r\in\R^{r\times r},\qquad
+V_r\in\R^{n\times r}.
+\]
+The columns of $U_r$ and $V_r$ are orthonormal,
+and the diagonal entries of $\Sigma_r$ are the positive
+singular values in nonincreasing order.
+
+The key relationships are
+\[
+Av_j=\sigma_j u_j,\qquad
+A^Tu_j=\sigma_j v_j.
+\]
+Consequently,
+\[
+AA^Tu_j=\sigma_j^2u_j,\qquad
+A^TAv_j=\sigma_j^2v_j.
+\]
+Thus we may find the nonzero singular values from
+either $AA^T$ or $A^TA$.
+
+In this problem $A$ is $2\times3$, so computing with
+$AA^T$, which is only $2\times2$, is easier than
+working with the $3\times3$ matrix $A^TA$.
+
+\textbf{Step 1: Form $AA^T$.}
+
+\begin{align*}
+AA^T
+&=\begin{pmatrix}22&2&13\\4&14&16\end{pmatrix}
+\begin{pmatrix}22&4\\2&14\\13&16\end{pmatrix}\\
+&=\begin{pmatrix}
+22^2+2^2+13^2&22(4)+2(14)+13(16)\\
+22(4)+2(14)+13(16)&4^2+14^2+16^2
+\end{pmatrix}\\
+&=\begin{pmatrix}657&324\\324&468\end{pmatrix}.
+\end{align*}
+Its characteristic polynomial is
+\begin{align*}
+p(\lambda)
+&=(\lambda-657)(\lambda-468)-324^2\\
+&=\lambda^2-1125\lambda+202500\\
+&=(\lambda-900)(\lambda-225).
+\end{align*}
+Therefore the eigenvalues of $AA^T$ are $900$ and $225$.
+The matrix has rank two, and the singular values are
+\[
+\boxed{\sigma_1=30,\qquad\sigma_2=15.}
+\]
+It follows that
+\[
+\Sigma=\begin{pmatrix}30&0\\0&15\end{pmatrix}.
+\]
+
+\textbf{Step 2: Compute the left singular vectors.}
+
+For $\lambda_1=900$,
+\[
+AA^T-900I=\begin{pmatrix}-243&324\\324&-432\end{pmatrix}.
+\]
+The first equation of the eigenvector system is
+\[
+-243x+324y=0
+\quad\Longleftrightarrow\quad 3x=4y.
+\]
+Choosing $x=4$ and $y=3$ gives an eigenvector of
+norm $\sqrt{16+9}=5$. Hence
+\[
+u_1=\frac15\begin{pmatrix}4\\3\end{pmatrix}.
+\]
+
+For $\lambda_2=225$,
+\[
+AA^T-225I=\begin{pmatrix}432&324\\324&243\end{pmatrix}.
+\]
+Its first equation is
+$432x+324y=0$, or $4x+3y=0$.
+An eigenvector is $(3,-4)^T$, giving
+\[
+u_2=\frac15\begin{pmatrix}3\\-4\end{pmatrix}.
+\]
+We could also obtain $u_2$ directly by taking a unit
+vector perpendicular to $u_1$, since a symmetric matrix
+has orthogonal eigenvectors for distinct eigenvalues.
+The left singular vector matrix is
+\[
+\boxed{U=\frac15\begin{pmatrix}4&3\\3&-4\end{pmatrix}.}
+\]
+
+\textbf{Step 3: Compute the right singular vectors.}
+
+We use the identity $v_j=A^Tu_j/\sigma_j$.
+For the first vector,
+\begin{align*}
+v_1
+&=\frac1{30}\begin{pmatrix}22&4\\2&14\\13&16\end{pmatrix}
+\frac15\begin{pmatrix}4\\3\end{pmatrix}\\
+&=\frac1{150}\begin{pmatrix}100\\50\\100\end{pmatrix}
+=\frac13\begin{pmatrix}2\\1\\2\end{pmatrix}.
+\end{align*}
+For the second vector,
+\begin{align*}
+v_2
+&=\frac1{15}\begin{pmatrix}22&4\\2&14\\13&16\end{pmatrix}
+\frac15\begin{pmatrix}3\\-4\end{pmatrix}\\
+&=\frac1{75}\begin{pmatrix}50\\-50\\-25\end{pmatrix}
+=\frac13\begin{pmatrix}2\\-2\\-1\end{pmatrix}.
+\end{align*}
+Thus
+\[
+\boxed{V=\frac13\begin{pmatrix}2&2\\1&-2\\2&-1\end{pmatrix}.}
+\]
+
+\textbf{Step 4: Verify the reduced SVD.}
+
+The two right singular vectors have unit norm:
+\[
+\|v_1\|_2^2=\frac{4+1+4}{9}=1,
+\qquad
+\|v_2\|_2^2=\frac{4+4+1}{9}=1.
+\]
+Their inner product is
+\[
+v_1^Tv_2=\frac{4-2-2}{9}=0.
+\]
+Consequently $V^TV=I_2$. We also have $U^TU=I_2$.
+
+Now check the product:
+\begin{align*}
+U\Sigma V^T
+&=\frac1{15}\begin{pmatrix}4&3\\3&-4\end{pmatrix}
+\begin{pmatrix}30&0\\0&15\end{pmatrix}
+\begin{pmatrix}2&1&2\\2&-2&-1\end{pmatrix}\\
+&=\frac1{15}\begin{pmatrix}120&45\\90&-60\end{pmatrix}
+\begin{pmatrix}2&1&2\\2&-2&-1\end{pmatrix}\\
+&=\frac1{15}\begin{pmatrix}330&30&195\\60&210&240\end{pmatrix}\\
+&=\begin{pmatrix}22&2&13\\4&14&16\end{pmatrix}=A.
+\end{align*}
+The final answer is therefore
+\[
+\boxed{
+A=\underbrace{\frac15\begin{pmatrix}4&3\\3&-4\end{pmatrix}}_{U}
+\underbrace{\begin{pmatrix}30&0\\0&15\end{pmatrix}}_{\Sigma}
+\underbrace{\frac13\begin{pmatrix}2&1&2\\2&-2&-1\end{pmatrix}}_{V^T}.
+}
+\]
+
+\textbf{Optional observation: Obtain the full SVD.}
+
+In the reduced SVD we have included only two columns
+in $V$. Since $A$ has three columns and rank two,
+its null space has dimension one.
+Taking a vector orthogonal to $v_1$ and $v_2$ gives
+\[
+v_3=\frac13\begin{pmatrix}1\\2\\-2\end{pmatrix}.
+\]
+Indeed,
+\[
+Av_3=\frac13\begin{pmatrix}22+4-26\\4+28-32\end{pmatrix}=0.
+\]
+The full SVD can therefore be expressed as
+\[
+A=U\begin{pmatrix}30&0&0\\0&15&0\end{pmatrix}
+\begin{pmatrix}v_1&v_2&v_3\end{pmatrix}^T.
+\]
+This illustrates the connection between the right singular
+vectors corresponding to zero singular values and the
+null space of a matrix.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [22 2 13; 4 14 16];
+U = [4 3; 3 -4]/5;
+S = diag([30 15]);
+V = [2 2; 1 -2; 2 -1]/3;
+norm(A-U*S*V','fro')
+norm(U'*U-eye(2),'fro')
+norm(V'*V-eye(2),'fro')
+[Um,Sm,Vm] = svd(A,'econ');
+diag(Sm)
+\end{verbatim}
+The signs of the singular vectors produced by MATLAB
+may differ from ours. If both $u_j$ and $v_j$ are
+multiplied by $-1$, the rank-one matrix
+$\sigma_j u_jv_j^T$ does not change. The singular
+values and the reconstructed matrix must agree.
+\end{solution}
+
+\begin{problem}
+The matrix
+\[
+A=\begin{pmatrix}
+9.6&-2.4&2.4&0\\
+2.8&1.8&3.2&10
+\end{pmatrix}
+\]
+has the reduced singular value decomposition
+$A=U\Sigma V^T$, where
+\[
+U=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix},
+\qquad
+\Sigma=\begin{pmatrix}12&0\\0&9\end{pmatrix},
+\qquad
+V^T=\frac13\begin{pmatrix}2&0&1&2\\-2&1&0&2\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find the rank-one matrix $B\in\R^{2\times4}$
+that minimizes $\|A-B\|_F$.
+
+\item[(b)] Use the singular value decomposition to solve
+the constrained minimization problem
+\[
+\min_{x\in\R^4}\|x\|_2^2
+\qquad\text{subject to}\qquad
+Ax=\begin{pmatrix}0\\5\end{pmatrix}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Best rank-one approximation.}
+
+The Frobenius norm of a matrix $M=(m_{ij})$ is given by
+\[
+\|M\|_F=\sqrt{\sum_i\sum_j|m_{ij}|^2}
+=\sqrt{\operatorname{tr}(M^TM)}.
+\]
+It is simply the Euclidean norm of all matrix entries
+regarded as a single vector.
+
+The singular value decomposition allows us to express
+a rank-$r$ matrix as a sum of $r$ rank-one matrices:
+\[
+A=\sigma_1u_1v_1^T+\cdots+\sigma_ru_rv_r^T.
+\]
+The singular values are ordered as
+$\sigma_1\geq\cdots\geq\sigma_r>0$.
+
+The Eckart--Young theorem states that a best rank-$k$
+approximation in the Frobenius norm is obtained by
+retaining the first $k$ terms:
+\[
+A_k=\sum_{j=1}^k\sigma_j u_jv_j^T.
+\]
+Furthermore,
+\[
+\|A-A_k\|_F
+=\sqrt{\sum_{j=k+1}^r\sigma_j^2}.
+\]
+For this problem, $r=2$ and $k=1$.
+
+To see why this construction works in the rank-one case,
+notice that any nonzero rank-one matrix can be expressed
+as $B=spq^T$, where $s>0$ and $\|p\|_2=\|q\|_2=1$.
+Then $\|B\|_F=s$, since
+\[
+\|pq^T\|_F^2
+=\sum_i\sum_j p_i^2q_j^2=1.
+\]
+Expanding the Frobenius error gives
+\begin{align*}
+\|A-spq^T\|_F^2
+&=\|A\|_F^2+s^2-2s p^TAq\\
+&\geq\|A\|_F^2+s^2-2s\sigma_1\\
+&=\|A\|_F^2-\sigma_1^2+(s-\sigma_1)^2\\
+&\geq\|A\|_F^2-\sigma_1^2.
+\end{align*}
+We used Cauchy--Schwarz and the definition of the
+spectral norm:
+\[
+p^TAq\leq |p^TAq|\leq\|Aq\|_2\leq\sigma_1.
+\]
+Both inequalities become equalities for
+$p=u_1$, $q=v_1$, and $s=\sigma_1$, because
+$Av_1=\sigma_1u_1$.
+
+This proves directly that
+$B=\sigma_1u_1v_1^T$ is optimal. Also, since the first
+singular value is strictly greater than the second,
+the optimal rank-one matrix is unique.
+
+\textbf{Step 1: Extract the first left and right singular vectors.}
+
+The given decomposition has
+\[
+\sigma_1=12,\quad
+u_1=\frac15\begin{pmatrix}3\\4\end{pmatrix},\quad
+v_1=\frac13\begin{pmatrix}2\\0\\1\\2\end{pmatrix}.
+\]
+Therefore
+\begin{align*}
+B
+&=12\left(\frac15\begin{pmatrix}3\\4\end{pmatrix}\right)
+\left(\frac13\begin{pmatrix}2&0&1&2\end{pmatrix}\right)\\
+&=\frac45\begin{pmatrix}6&0&3&6\\8&0&4&8\end{pmatrix}.
+\end{align*}
+Thus,
+\[
+\boxed{B=\begin{pmatrix}4.8&0&2.4&4.8\\6.4&0&3.2&6.4\end{pmatrix}.}
+\]
+
+\textbf{Step 2: Determine the error.}
+
+The discarded term is $9u_2v_2^T$, giving
+\[
+A-B=\begin{pmatrix}4.8&-2.4&0&-4.8\\-3.6&1.8&0&3.6\end{pmatrix}.
+\]
+Since $u_2$ and $v_2$ have unit norm,
+\[
+\|A-B\|_F=9\|u_2v_2^T\|_F=\boxed{9}.
+\]
+Also, $\|A\|_F=\sqrt{12^2+9^2}=15$. Thus the relative
+Frobenius approximation error is $9/15=0.6$.
+The first singular component retains $144/225=64\%$
+of the squared Frobenius norm of the matrix. The
+percentage of squared norm retained and the relative
+norm error are two different measures.
+
+\textbf{Part (b): Minimum-norm solution of an underdetermined system.}
+
+Let
+\[
+b=\begin{pmatrix}0\\5\end{pmatrix}.
+\]
+The matrix $A$ has two rows, four columns, and rank two.
+Thus $A:\R^4\to\R^2$ is onto and the system is
+consistent for every $b\in\R^2$. By rank--nullity,
+\[
+\dim\ker(A)=4-2=2.
+\]
+Consequently, infinitely many vectors satisfy $Ax=b$.
+The problem asks us to find the one having smallest
+Euclidean norm.
+
+\textbf{Step 1: Understand the geometric meaning.}
+
+The columns of $V$ span the row space of $A$, which is
+$\operatorname{Col}(A^T)=\ker(A)^\perp$.
+Every vector $x\in\R^4$ therefore admits a unique
+orthogonal decomposition
+\[
+x=Vy+z,\qquad y\in\R^2,\quad z\in\ker(A).
+\]
+Because $V^TV=I_2$ and $V^Tz=0$, we have
+\[
+\|x\|_2^2=\|Vy\|_2^2+\|z\|_2^2
+=\|y\|_2^2+\|z\|_2^2.
+\]
+Now apply $A=U\Sigma V^T$ to $x$:
+\begin{align*}
+Ax
+&=U\Sigma V^T(Vy+z)\\
+&=U\Sigma (V^TV)y+U\Sigma V^Tz\\
+&=U\Sigma y.
+\end{align*}
+Hence the constraint $Ax=b$ becomes
+$U\Sigma y=b$. Multiplying by $U^T$ and then
+$\Sigma^{-1}$ gives
+\[
+y=\Sigma^{-1}U^Tb.
+\]
+Here $y$ is completely determined by the constraint.
+The null-space component $z$ may be chosen arbitrarily,
+but it can only increase the norm of the solution.
+The minimum occurs uniquely when $z=0$.
+
+Thus the minimum-norm solution is
+\[
+\boxed{x_\dagger=V\Sigma^{-1}U^Tb.}
+\]
+The matrix
+\[
+A^\dagger=V\Sigma^{-1}U^T
+\]
+is called the Moore--Penrose pseudoinverse. It plays
+the role of an inverse for a rectangular matrix.
+For a reduced SVD containing only positive singular
+values, the inverse of $\Sigma$ is well defined.
+For an SVD with zero singular values, one takes the
+reciprocals of the positive singular values and
+leaves the zero entries zero in the pseudoinverse.
+
+\textbf{Step 2: Compute the coordinates in the singular basis.}
+
+First,
+\[
+U^Tb=\frac15\begin{pmatrix}3&4\\-4&3\end{pmatrix}
+\begin{pmatrix}0\\5\end{pmatrix}
+=\begin{pmatrix}4\\3\end{pmatrix}.
+\]
+Next,
+\[
+\Sigma^{-1}U^Tb
+=\begin{pmatrix}1/12&0\\0&1/9\end{pmatrix}
+\begin{pmatrix}4\\3\end{pmatrix}
+=\begin{pmatrix}1/3\\1/3\end{pmatrix}.
+\]
+Finally,
+\begin{align*}
+x_\dagger
+&=\frac13\begin{pmatrix}
+2&-2\\
+0&1\\
+1&0\\
+2&2
+\end{pmatrix}
+\begin{pmatrix}1/3\\1/3\end{pmatrix}\\
+&=\boxed{\frac19\begin{pmatrix}0\\1\\1\\4\end{pmatrix}}.
+\end{align*}
+
+\textbf{Step 3: Verify feasibility and the optimal value.}
+
+A direct multiplication gives
+\begin{align*}
+Ax_\dagger
+&=\frac19\begin{pmatrix}
+9.6&-2.4&2.4&0\\
+2.8&1.8&3.2&10
+\end{pmatrix}\begin{pmatrix}0\\1\\1\\4\end{pmatrix}\\
+&=\frac19\begin{pmatrix}-2.4+2.4\\1.8+3.2+40\end{pmatrix}
+=\begin{pmatrix}0\\5\end{pmatrix}.
+\end{align*}
+The value of the objective function at the minimizer is
+\[
+\boxed{\|x_\dagger\|_2^2
+=\frac{0+1+1+16}{81}=\frac29.}
+\]
+The Euclidean norm itself is $\sqrt{2}/3$.
+
+For any other solution $x$, the difference satisfies
+\[
+A(x-x_\dagger)=0.
+\]
+Since $x_\dagger$ belongs to the row space of $A$,
+it is perpendicular to $x-x_\dagger$. Therefore
+\[
+\|x\|_2^2
+=\|x_\dagger\|_2^2+\|x-x_\dagger\|_2^2
+\geq\|x_\dagger\|_2^2.
+\]
+Equality occurs only for $x=x_\dagger$. This is a
+direct confirmation of the uniqueness of the minimizer.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [9.6 -2.4 2.4 0; 2.8 1.8 3.2 10];
+U = [3 -4; 4 3]/5;
+S = diag([12 9]);
+V = [2 0 1 2; -2 1 0 2]'/3;
+B = S(1,1)*U(:,1)*V(:,1)';
+norm(A-B,'fro')
+b = [0;5];
+x = V*(S\(U'*b));
+x_check = pinv(A)*b;
+norm(A*x-b)
+norm(x-x_check)
+norm(x)^2
+\end{verbatim}
+
+\textbf{Remark.}
+Because $A$ has full row rank, the formula
+$x_\dagger=A^T(AA^T)^{-1}b$ gives the same solution.
+However, forming a Gram matrix and explicitly inverting
+it is generally not advisable for ill-conditioned
+problems. The SVD explains the geometry of the
+solution and provides a natural way to handle
+rank deficiency as well.
+\end{solution}
