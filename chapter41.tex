@@ -1,0 +1,1778 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics XIII: Toeplitz and Helmholtz]{Advanced Topics XIII: Structured Matrices, the Helmholtz Equation, and Short-Recurrence Krylov Methods}
+\label{chap:advanced-topics-xiii}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 4, 2013, supplied in \texttt{tma4205\_h13.pdf}.
+All four examination problems and their sixteen parts
+(counting the unsplit second problem as one) are presented
+in their original order, with expanded explanations and
+mathematical clarifications.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be the Toeplitz matrix
+\[
+A=d\begin{pmatrix}
+1&1/3&1/9&\cdots&1/3^{n-1}\\
+1/3&1&1/3&\cdots&1/3^{n-2}\\
+1/9&1/3&1&\ddots&\vdots\\
+\vdots&\vdots&\ddots&\ddots&1/3\\
+1/3^{n-1}&1/3^{n-2}&\cdots&1/3&1
+\end{pmatrix},
+\]
+where $d$ is a nonzero real scalar.
+
+\begin{enumerate}
+\item[(a)] Is $A$ normal?
+\item[(b)] Are the eigenvalues of $A$ real?
+\item[(c)] Is $A$ positive definite?
+\item[(d)] Is $A$ nonsingular?
+\item[(e)] If Jacobi iteration is applied to $Ax=b$,
+does the method converge for every initial vector?
+\item[(f)] Let $L$ denote the lower triangular part
+of $A$, including its diagonal. Find $L^{-1}$.
+\item[(g)] Find the spectral radius of the iteration
+matrix for Gauss--Seidel iteration applied to $Ax=b$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: What is a Toeplitz matrix?}
+
+A Toeplitz matrix is a matrix whose entries are constant
+along each diagonal. More precisely, its entries satisfy
+$a_{ij}=a_{i+1,j+1}$ whenever both entries exist.
+Thus such a matrix is determined by its first row
+and its first column, rather than by $n^2$
+independent entries.
+
+For the particular matrix in this problem, let
+\[
+t=\frac13.
+\]
+Then its entries can be written compactly as
+\[
+a_{ij}=d\,t^{|i-j|}.
+\]
+The absolute value in the exponent shows immediately
+that $a_{ij}=a_{ji}$: this Toeplitz matrix is also
+symmetric. In this problem we shall exploit both
+symmetry and geometric decay.
+
+\textbf{Part (a): Normality.}
+
+A real matrix is normal if
+$A^TA=AA^T$. Since $A^T=A$,
+\[
+A^TA=A^2=AA^T.
+\]
+Hence
+\[
+\boxed{A\text{ is normal}.}
+\]
+
+\textbf{Part (b): Location of the spectrum.}
+
+Every real symmetric matrix has real eigenvalues.
+For completeness, suppose $Av=\lambda v$ for
+$v\in\C^n\setminus\{0\}$. Taking the inner product
+with $v$, we have
+\[
+v^*Av=\lambda v^*v=\lambda\|v\|_2^2.
+\]
+Since $A^*=A$, the scalar $v^*Av$ is real:
+\[
+\overline{v^*Av}=v^*A^*v=v^*Av.
+\]
+As $\|v\|_2^2>0$,
+\[
+\lambda=\frac{v^*Av}{\|v\|_2^2}\in\R.
+\]
+Therefore,
+\[
+\boxed{\sigma(A)\subseteq\R.}
+\]
+
+\textbf{Part (c): Determine whether $A$ is positive definite.}
+
+The sign of $d$ is important. A matrix with negative
+diagonal entries cannot be positive definite, since
+$e_i^TAe_i=d$. However, having positive diagonal
+entries alone is not enough to prove positive
+definiteness. We must show that all eigenvalues
+are positive when $d>0$.
+
+We use Gershgorin's theorem, which states that each
+eigenvalue of a square matrix lies in at least one
+of the disks
+\[
+D_i=\{z\in\C:|z-a_{ii}|\leq R_i\},
+\qquad R_i=\sum_{j\ne i}|a_{ij}|.
+\]
+The disk centers here are all $d$. For row $i$,
+\[
+R_i=|d|\left(\sum_{k=1}^{i-1}t^k+
+\sum_{k=1}^{n-i}t^k\right).
+\]
+An empty sum is interpreted as zero. Since $t=1/3$,
+the infinite geometric sum is
+\[
+\sum_{k=1}^{\infty}t^k=\frac{t}{1-t}=\frac12.
+\]
+Each of the two finite sums is strictly smaller
+than $1/2$, so $R_i<|d|$ for every row.
+
+We can now distinguish two cases.
+\begin{enumerate}
+\item If $d>0$, every real eigenvalue lies in an interval
+$[d-R_i,d+R_i]$ with $d-R_i>0$. Hence all eigenvalues are
+positive and $A$ is SPD.
+\item If $d<0$, all eigenvalue intervals have
+$d+R_i<0$. Hence all eigenvalues are negative
+and $A$ is negative definite.
+\end{enumerate}
+Therefore,
+\[
+\boxed{A\text{ is positive definite if and only if }d>0.}
+\]
+For $d<0$, $-A$ is positive definite.
+
+\textbf{Part (d): Nonsingularity.}
+
+By the preceding argument, every eigenvalue has the
+same sign as $d$. Since $d\ne0$, none of the eigenvalues
+can be zero. Thus
+\[
+\boxed{A\text{ is nonsingular for every real }d\ne0.}
+\]
+Equivalently, $A$ is strictly diagonally dominant by rows,
+since $|a_{ii}|=|d|>R_i$, and strict diagonal dominance
+implies nonsingularity.
+
+\textbf{Part (e): Jacobi convergence.}
+
+Let $D=dI$ be the diagonal of $A$. The Jacobi
+iteration is
+\[
+x^{(k+1)}=(I-D^{-1}A)x^{(k)}+D^{-1}b.
+\]
+Its iteration matrix is
+\[
+G_J=I-D^{-1}A
+=-\begin{pmatrix}
+0&t&t^2&\cdots&t^{n-1}\\
+t&0&t&\cdots&t^{n-2}\\
+t^2&t&0&\ddots&\vdots\\
+\vdots&\vdots&\ddots&\ddots&t\\
+t^{n-1}&t^{n-2}&\cdots&t&0
+\end{pmatrix}.
+\]
+Notice that the scalar $d$ cancels. Hence the
+iteration matrix is independent of whether $A$
+is positive or negative definite.
+
+Its infinity norm is the largest absolute row sum:
+\begin{align*}
+\|G_J\|_\infty
+&=\max_{1\leq i\leq n}
+\left(\sum_{k=1}^{i-1}t^k+
+\sum_{k=1}^{n-i}t^k\right)\\
+&<2\sum_{k=1}^{\infty}t^k=1.
+\end{align*}
+Since $\rho(G_J)\leq\|G_J\|_\infty$, it follows that
+\[
+\rho(G_J)<1.
+\]
+For the exact solution $x_*$, the error
+$e^{(k)}=x_*-x^{(k)}$ satisfies
+\[
+e^{(k+1)}=G_Je^{(k)},\qquad e^{(k)}=G_J^ke^{(0)}.
+\]
+Hence $e^{(k)}\to0$ for every initial error.
+We conclude
+\[
+\boxed{\text{Jacobi converges for every initial vector}.}
+\]
+
+We can also compute the norm bound more explicitly.
+The finite geometric sum gives
+\begin{align*}
+\sum_{k=1}^{i-1}t^k+
+\sum_{k=1}^{n-i}t^k
+&=\frac{t}{1-t}(2-t^{i-1}-t^{n-i})\\
+&=1-\frac12(t^{i-1}+t^{n-i}).
+\end{align*}
+The largest row sum occurs in the middle row or
+middle two rows, where the two exponents are as close
+as possible. Therefore the strict norm bound approaches
+one as $n$ grows. This is a useful reminder that
+guaranteed convergence does not necessarily mean
+rapid convergence uniformly over the matrix dimension.
+
+\textbf{Part (f): Find the inverse of the lower triangular part.}
+
+By definition,
+\[
+L=d\begin{pmatrix}
+1&0&0&\cdots&0\\
+t&1&0&\cdots&0\\
+t^2&t&1&\cdots&0\\
+\vdots&\vdots&\ddots&\ddots&\vdots\\
+t^{n-1}&t^{n-2}&\cdots&t&1
+\end{pmatrix}.
+\]
+Introduce the lower shift matrix
+\[
+S=\begin{pmatrix}
+0&0&\cdots&0\\
+1&0&\ddots&\vdots\\
+0&1&\ddots&0\\
+\vdots&\ddots&\ddots&0
+\end{pmatrix}.
+\]
+The matrix $S$ shifts vectors down by one position:
+$S(x_1,\ldots,x_n)^T=(0,x_1,\ldots,x_{n-1})^T$.
+Consequently, $S^j$ has ones on its $j$th subdiagonal,
+and $S^n=0$.
+
+We can express $L$ as a finite matrix geometric series:
+\[
+L=d(I+tS+t^2S^2+\cdots+t^{n-1}S^{n-1}).
+\]
+Multiply by $I-tS$:
+\begin{align*}
+(I-tS)(I+tS+\cdots+t^{n-1}S^{n-1})
+&=I-t^nS^n\\
+&=I.
+\end{align*}
+The factors commute because both are polynomials in
+$S$, so the product in the reverse order is also $I$.
+It follows that
+\[
+\boxed{L^{-1}=\frac1d(I-tS).}
+\]
+Substituting $t=1/3$, this is
+\[
+\boxed{
+L^{-1}=\frac1d\begin{pmatrix}
+1&0&\cdots&0\\
+-1/3&1&\ddots&\vdots\\
+0&-1/3&\ddots&0\\
+\vdots&\ddots&\ddots&1
+\end{pmatrix}.
+}
+\]
+Although $L$ has a dense lower triangular part,
+its inverse is lower bidiagonal. The entries of the
+inverse consist of just two nonzero diagonals.
+
+The formula has a simple operation-level interpretation:
+if $Ly=b$, then
+\[
+y=L^{-1}b
+=\frac1d\begin{pmatrix}
+b_1\\
+b_2-tb_1\\
+\vdots\\
+b_n-tb_{n-1}
+\end{pmatrix}.
+\]
+Thus we can solve systems with $L$ in $O(n)$
+operations, rather than performing the usual
+$O(n^2)$ dense triangular substitution.
+
+\textbf{Part (g): Find the Gauss--Seidel spectral radius.}
+
+Let $U=A-L$ denote the strictly upper triangular
+part of $A$. The Gauss--Seidel iteration is
+\[
+Lx^{(k+1)}=b-Ux^{(k)}.
+\]
+Its iteration matrix is therefore
+\[
+G_{\mathrm{GS}}=-L^{-1}U=I-L^{-1}A.
+\]
+We already know that $L^{-1}=d^{-1}(I-tS)$.
+Let $K=A/d$, so $K_{ij}=t^{|i-j|}$. Then
+\[
+L^{-1}A=(I-tS)K.
+\]
+Left multiplication by $S$ shifts the rows of
+$K$ down by one position, inserting a zero first row.
+Therefore for $i=1$,
+\[
+(L^{-1}A)_{1j}=t^{j-1}.
+\]
+For every $i\geq2$,
+\[
+(L^{-1}A)_{ij}=t^{|i-j|}-t\,t^{|i-1-j|}.
+\]
+Consider the possible positions of the entry:
+\begin{enumerate}
+\item If $j<i$, then $t^{|i-j|}=t^{i-j}$ and
+$t\,t^{|i-1-j|}=t^{i-j}$, so the difference is zero.
+\item If $j=i$, then the difference is $1-t^2$.
+\item If $j>i$, then the difference is
+$t^{j-i}-t^{j-i+2}=(1-t^2)t^{j-i}$.
+\end{enumerate}
+Thus $L^{-1}A$ is upper triangular and so is
+$G_{\mathrm{GS}}$. More explicitly,
+\[
+G_{\mathrm{GS}}=
+\begin{pmatrix}
+0&-t&-t^2&\cdots&-t^{n-1}\\
+0&t^2&-(1-t^2)t&\cdots&-(1-t^2)t^{n-2}\\
+0&0&t^2&\ddots&\vdots\\
+\vdots&\vdots&\ddots&\ddots&-(1-t^2)t\\
+0&0&\cdots&0&t^2
+\end{pmatrix}.
+\]
+The eigenvalues of an upper triangular matrix
+are its diagonal entries. Consequently, the
+eigenvalues are zero and $t^2$ with multiplicity
+$n-1$.
+
+For $n\geq2$,
+\[
+\boxed{\rho(G_{\mathrm{GS}})=t^2=\frac19.}
+\]
+When $n=1$, $G_{\mathrm{GS}}=(0)$, so its spectral radius
+is zero. In either case the method converges for
+every initial vector.
+
+The original exam offered a scaled alternative
+inverse if part (f) could not be solved. That
+alternative equals $L^{-1}/3$, rather than $L^{-1}$.
+It would give the different iteration matrix
+$I-\tfrac13L^{-1}A$, with diagonal entries $2/3$ and
+$1-\tfrac13(1-t^2)=19/27$ (when $n\geq2$).
+That is not the Gauss--Seidel iteration for the
+original matrix; the correct spectral radius is
+$1/9$.
+
+\textbf{Remark on the convergence rate.}
+
+The spectral radius governs asymptotic convergence,
+but $G_{\mathrm{GS}}$ is not generally symmetric or
+normal. We should not conclude that the Euclidean
+error decreases by exactly $1/9$ at every step,
+since its norm may exceed its spectral radius.
+Nevertheless, the very small spectral radius
+indicates rapid asymptotic convergence for this
+structured matrix.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+n = 8;
+d = -2;                 % also try d = 2
+t = 1/3;
+A = d*toeplitz(t.^(0:n-1));
+L = tril(A);
+D = diag(diag(A));
+S = diag(ones(n-1,1),-1);
+Linv = (eye(n)-t*S)/d;
+norm(L*Linv-eye(n),'fro')
+GJ = eye(n)-D\A;
+GGS = eye(n)-Linv*A;
+max(abs(eig(GJ)))
+max(abs(eig(GGS)))       % theoretically 1/9
+norm(GJ,inf)
+b = ones(n,1);
+x = zeros(n,1);
+for k = 1:50
+    x = L\(b-(A-L)*x);
+end
+norm(b-A*x)
+norm(x-(A\b))
+\end{verbatim}
+For a nonnormal matrix with repeated eigenvalues,
+computed eigenvalues may differ slightly from the
+exact repeated value. Here the triangular formula
+provides the exact mathematical spectrum.
+\end{solution}
+
+\begin{problem}
+Consider the two-dimensional Helmholtz equation
+\[
+-\nabla^2u-\alpha u=f\quad\text{in }\Omega=(0,1)\times(0,1),
+\qquad
+u=0\quad\text{on }\partial\Omega,
+\]
+where $\alpha>0$ and $f:\Omega\to\R$ is given.
+Using centered finite differences and the diagonalization
+method for the two-dimensional Poisson equation,
+construct a diagonalization method for solving the
+discrete Helmholtz equation.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: From a differential equation
+to a linear system.}
+
+The two-dimensional Laplacian is the differential
+operator
+\[
+\nabla^2u=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2}.
+\]
+Thus the given equation is
+\[
+-u_{xx}-u_{yy}-\alpha u=f.
+\]
+When $\alpha=0$, this is the Poisson equation with
+homogeneous Dirichlet boundary conditions. The
+Helmholtz equation here differs from the Poisson
+equation by a scalar shift of the differential operator.
+
+The problem is to approximate the unknown function
+at a finite set of grid points. This changes a problem
+involving derivatives into a finite-dimensional
+linear algebra problem. We then use the fact that
+the one-dimensional second-difference matrix has a
+particularly simple eigendecomposition.
+
+\textbf{Step 1: Discretize the domain.}
+
+Choose $n$ interior grid points in each coordinate
+direction and set
+\[
+h=\frac1{n+1},\qquad x_i=ih,\quad y_j=jh,
+\qquad i,j=0,1,\ldots,n+1.
+\]
+The unknowns are $u_{ij}\approx u(x_i,y_j)$ for
+$1\leq i,j\leq n$. The values on the boundary are
+known:
+\[
+u_{0j}=u_{n+1,j}=u_{i0}=u_{i,n+1}=0.
+\]
+There are $n^2$ interior unknowns.
+
+For a sufficiently smooth function, centered
+finite differences give
+\begin{align*}
+u_{xx}(x_i,y_j)
+&=\frac{u_{i+1,j}-2u_{ij}+u_{i-1,j}}{h^2}
++O(h^2),\\
+u_{yy}(x_i,y_j)
+&=\frac{u_{i,j+1}-2u_{ij}+u_{i,j-1}}{h^2}
++O(h^2).
+\end{align*}
+These formulas follow from Taylor expansions. For
+example, the expansions around $x_i$ of $u(x_i+h,y_j)$
+and $u(x_i-h,y_j)$ have opposite first-order and
+third-order terms; adding them cancels the odd
+derivatives and gives the second derivative with
+an error of order $h^2$ when sufficiently many
+derivatives exist.
+
+Substituting the finite differences into the equation
+and multiplying by $h^2$, we obtain the discrete equation
+\[
+\boxed{
+(4-\alpha h^2)u_{ij}
+-u_{i-1,j}-u_{i+1,j}-u_{i,j-1}-u_{i,j+1}
+=h^2f_{ij}.
+}
+\]
+Here $f_{ij}=f(x_i,y_j)$.
+This is the familiar five-point finite-difference
+stencil with a modified center coefficient.
+The error order of the stencil does not by itself
+guarantee second-order convergence of the solution:
+we also need the discrete system to be suitably
+stable (in particular, away from resonance).
+
+\textbf{Step 2: Write the equations in matrix form.}
+
+Let $U$ and $F$ be $n\times n$ matrices with
+$U_{ij}=u_{ij}$ and $F_{ij}=f_{ij}$.
+Define
+\[
+T=\begin{pmatrix}
+2&-1&&&0\\
+-1&2&-1&&\\
+&\ddots&\ddots&\ddots&\\
+&&-1&2&-1\\
+0&&&-1&2
+\end{pmatrix}\in\R^{n\times n}.
+\]
+This is the one-dimensional Dirichlet second-difference
+matrix for the negative second derivative, with the
+factor $1/h^2$ omitted.
+
+Multiplying $U$ from the left by $T$ acts in the
+first coordinate:
+\[
+(TU)_{ij}=2u_{ij}-u_{i-1,j}-u_{i+1,j}.
+\]
+Multiplying $U$ from the right by $T$ acts in the
+second coordinate:
+\[
+(UT)_{ij}=2u_{ij}-u_{i,j-1}-u_{i,j+1}.
+\]
+Using the zero boundary values, these formulas
+also apply at the first and last interior grid points.
+
+Adding the two equations shows that the entire
+five-point discretization can be written compactly as
+\[
+\boxed{TU+UT-\alpha h^2 U=h^2F.}
+\]
+This is a Sylvester-type matrix equation. Unlike
+forming all $n^2$ equations individually, the matrix
+representation preserves the separable structure
+in the two coordinate directions.
+
+\textbf{Step 3: Diagonalize the one-dimensional matrix $T$.}
+
+Since $T$ is symmetric, the spectral theorem gives
+an orthogonal eigendecomposition
+\[
+T=Q\Lambda Q^T.
+\]
+In fact, its eigenvalues and eigenvectors are known
+explicitly. Let
+\[
+\theta_p=\frac{p\pi}{n+1},\qquad p=1,\ldots,n,
+\]
+and define a vector $s_p$ by
+\[
+(s_p)_i=\sin(i\theta_p),\qquad i=1,\ldots,n.
+\]
+These vectors satisfy the boundary relations
+$\sin(0)=0$ and $\sin((n+1)\theta_p)=\sin(p\pi)=0$.
+
+For any interior index $i$,
+\begin{align*}
+(Ts_p)_i
+&=2\sin(i\theta_p)
+-\sin((i-1)\theta_p)-\sin((i+1)\theta_p)\\
+&=2\sin(i\theta_p)-2\cos(\theta_p)\sin(i\theta_p)\\
+&=(2-2\cos\theta_p)(s_p)_i.
+\end{align*}
+We used the trigonometric identity
+$\sin(a-b)+\sin(a+b)=2\sin a\cos b$.
+Therefore the eigenvalues are
+\[
+\boxed{
+\lambda_p=2-2\cos\left(\frac{p\pi}{n+1}\right)
+=4\sin^2\left(\frac{p\pi}{2(n+1)}\right).
+}
+\]
+All these eigenvalues are positive and distinct because
+$0<\theta_1<\cdots<\theta_n<\pi$, and $2-2\cos\theta$
+is strictly increasing on this interval.
+
+As $T$ is symmetric, eigenvectors corresponding to
+distinct eigenvalues are orthogonal. To normalize them,
+note that
+\[
+\sum_{i=1}^n\sin^2(i\theta_p)=\frac{n+1}{2}.
+\]
+Indeed, using $\sin^2 a=(1-\cos(2a))/2$, the sum
+reduces to $n/2-\tfrac12\sum_{i=1}^n\cos(2i\theta_p)$.
+The geometric sum $\sum_{i=0}^n e^{2\mathrm{i}i\theta_p}=0$
+shows, by taking real parts, that the cosine sum from
+$i=1$ to $n$ equals $-1$. This proves the norm formula.
+Here $\mathrm{i}$ denotes the imaginary unit.
+
+Consequently, the matrix
+\[
+\boxed{Q_{ip}=\sqrt{\frac2{n+1}}\,
+\sin\left(\frac{ip\pi}{n+1}\right)}
+\]
+is orthogonal and diagonalizes $T$:
+\[
+Q^TTQ=\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).
+\]
+These eigenvectors are discrete sine modes.
+
+\textbf{Step 4: Transform the two-dimensional equation.}
+
+Substitute $T=Q\Lambda Q^T$ into the matrix equation:
+\[
+Q\Lambda Q^TU+UQ\Lambda Q^T-\alpha h^2U=h^2F.
+\]
+Multiply on the left by $Q^T$ and on the right by $Q$.
+Since $Q^TQ=QQ^T=I$, we find
+\[
+\Lambda(Q^TUQ)+(Q^TUQ)\Lambda
+-\alpha h^2(Q^TUQ)=h^2Q^TFQ.
+\]
+Define the transformed unknown and right-hand side by
+\[
+\widehat U=Q^TUQ,qquad
+\widehat F=Q^TFQ.
+\]
+The transformed matrix equation becomes
+\[
+\boxed{\Lambda\widehat U+\widehat U\Lambda
+-\alpha h^2\widehat U=h^2\widehat F.}
+\]
+
+The advantage is that $\Lambda$ is diagonal, which
+completely decouples the equations.
+Taking the $(p,q)$ entry of both sides gives
+\[
+(\lambda_p+\lambda_q-\alpha h^2)\widehat U_{pq}
+=h^2\widehat F_{pq}.
+\]
+Therefore, provided the denominator is nonzero,
+\[
+\boxed{\widehat U_{pq}=
+\frac{h^2\widehat F_{pq}}
+{\lambda_p+\lambda_q-\alpha h^2}.}
+\]
+Finally, multiply by $Q$ on the left and $Q^T$ on
+the right to recover the solution:
+\[
+\boxed{U=Q\widehat UQ^T.}
+\]
+
+\textbf{The diagonalization algorithm.}
+
+Given $\alpha$, the grid, and the sampled right-hand
+side $F$, proceed as follows.
+\begin{enumerate}
+\item Construct the eigenvalues $\lambda_p$ and the
+discrete sine matrix $Q$.
+\item Transform the right-hand side:
+$\widehat F=Q^TFQ$.
+\item Solve the $n^2$ independent scalar equations:
+\[
+\widehat U_{pq}=
+\frac{h^2\widehat F_{pq}}{\lambda_p+\lambda_q-\alpha h^2}.
+\]
+\item Transform back to physical grid coordinates:
+$U=Q\widehat UQ^T$.
+\end{enumerate}
+If the equation were Poisson rather than Helmholtz,
+we would simply set $\alpha=0$. Every denominator
+would then be strictly positive. For the Helmholtz
+equation the shift can make some denominators small,
+negative, or even zero.
+
+\textbf{Step 5: Explain resonance and solvability.}
+
+The discrete operator acting on $U$ has eigenmodes
+$q_pq_q^T$, where $q_p,q_q$ are columns of $Q$.
+Indeed,
+\begin{align*}
+T(q_pq_q^T)+(q_pq_q^T)T
+&=\lambda_pq_pq_q^T+\lambda_qq_pq_q^T\\
+&=(\lambda_p+\lambda_q)q_pq_q^T.
+\end{align*}
+Consequently the eigenvalues of the unscaled
+discrete Helmholtz operator are
+\[
+\frac{\lambda_p+\lambda_q}{h^2}-\alpha,
+\qquad p,q=1,\ldots,n.
+\]
+If
+\[
+\boxed{\alpha=\frac{\lambda_p+\lambda_q}{h^2}}
+\]
+for at least one pair $(p,q)$, the discrete operator is
+singular. The corresponding transformed equation is
+$0\cdot\widehat U_{pq}=h^2\widehat F_{pq}$, so
+there are two possibilities:
+\begin{enumerate}
+\item If $\widehat F_{pq}\ne0$ for any resonant mode,
+the system is inconsistent.
+\item If $\widehat F_{pq}=0$ for every resonant mode,
+the system is consistent but not uniquely solvable.
+The corresponding coefficients are arbitrary;
+setting them to zero gives the minimum-Frobenius-norm
+solution because the transformation by $Q$ preserves
+the Frobenius norm.
+\end{enumerate}
+When a denominator is nonzero but very small, the
+system is ill-conditioned. In that case a small
+perturbation of the right-hand side or rounding
+errors can create a large change in the solution.
+A numerical implementation should check for these
+possibilities rather than silently divide by a
+quantity near zero.
+
+There is a related continuous resonance phenomenon:
+the eigenfunctions of the negative Dirichlet Laplacian
+on $(0,1)^2$ are proportional to
+$\sin(p\pi x)\sin(q\pi y)$, with eigenvalues
+$\pi^2(p^2+q^2)$ for positive integers $p,q$.
+For fixed $p,q$ and $h\to0$,
+\[
+\frac{\lambda_p+\lambda_q}{h^2}
+\longrightarrow\pi^2(p^2+q^2),
+\]
+using $\sin z/z\to1$.
+Thus the discrete resonance values approach the
+continuous ones with mesh refinement. They are
+generally not exactly the same at a fixed grid size.
+
+\textbf{Alternative representation: Kronecker products.}
+
+If we stack the columns of $U$ into a vector
+$u=\operatorname{vec}(U)\in\R^{n^2}$, the matrix
+equation can also be written
+\[
+\left(I_n\otimes T+T\otimes I_n-\alpha h^2I_{n^2}\right)u
+=h^2\operatorname{vec}(F).
+\]
+Here $\otimes$ denotes the Kronecker product, and
+we used the identities
+\[
+\operatorname{vec}(TU)=(I\otimes T)\operatorname{vec}(U),
+\qquad
+\operatorname{vec}(UT)=(T^T\otimes I)\operatorname{vec}(U).
+\]
+Since $T$ is symmetric, $T^T=T$.
+
+The orthogonal diagonalizing matrix of the
+Kronecker-sum operator is $Q\otimes Q$, and its
+diagonal entries are precisely
+$\lambda_p+\lambda_q-\alpha h^2$.
+However, forming the $n^2\times n^2$ matrix $Q\otimes Q$
+would be unnecessarily expensive. Applying the
+one-dimensional transformations separately in
+each coordinate direction is much more efficient.
+
+Using dense multiplication by $Q$, the two-dimensional
+transformations cost $O(n^3)$ operations and require
+$O(n^2)$ storage. Fast discrete sine transforms can
+perform them in $O(n^2\log n)$ operations.
+
+\textbf{MATLAB example: A manufactured solution.}
+
+To test the method, choose the exact continuous solution
+\[
+u(x,y)=\sin(\pi x)\sin(2\pi y).
+\]
+It vanishes on the boundary, and direct differentiation
+gives $-\nabla^2u=5\pi^2u$. Therefore the right-hand side
+for the Helmholtz equation is
+\[
+f(x,y)=(5\pi^2-\alpha)\sin(\pi x)\sin(2\pi y).
+\]
+We choose $\alpha=5$, away from the first continuous
+and discrete resonance values for the grids used below.
+\begin{verbatim}
+alpha = 5;
+for n = [15 31 63 127]
+    h = 1/(n+1);
+    x = (1:n)'*h;
+    [X,Y] = ndgrid(x,x);
+    Uexact = sin(pi*X).*sin(2*pi*Y);
+    F = (5*pi^2-alpha)*Uexact;
+
+    k = (1:n)';
+    Q = sqrt(2/(n+1))*sin(pi*(k*k')/(n+1));
+    lambda = 4*sin(pi*k/(2*(n+1))).^2;
+    Den = lambda+lambda'-alpha*h^2;
+
+    scale = max(1,max(abs(Den(:))));
+    if any(abs(Den(:)) < 100*eps*scale)
+        error('Discrete resonance or near resonance');
+    end
+
+    Fhat = Q'*F*Q;
+    Uhat = h^2*Fhat./Den;
+    U = Q*Uhat*Q';
+
+    err = max(abs(U(:)-Uexact(:)));
+    fprintf('n = %d, max error = %.6e\n',n,err);
+end
+
+% Verify the discrete equation on the last mesh.
+T = 2*eye(n)-diag(ones(n-1,1),1) ...
+            -diag(ones(n-1,1),-1);
+norm(T*U+U*T-alpha*h^2*U-h^2*F,'fro')
+\end{verbatim}
+For this smooth nonresonant example, the maximum grid
+errors are approximately
+\[
+\begin{array}{c|c}
+n&\max_{i,j}|u_{ij}-u(x_i,y_j)|\\ \hline
+15&1.2243\times10^{-2}\\
+31&3.0442\times10^{-3}\\
+63&7.6003\times10^{-4}\\
+127&1.8994\times10^{-4}
+\end{array}
+\]
+Halving $h$ approximately divides the discretization
+error by four, which is consistent with a second-order
+method.
+The final residual verifies the discrete equation,
+while comparison with $U_{\mathrm{exact}}$ measures
+the discretization error. These are different checks.
+\end{solution}
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] Explain what a Krylov subspace is and what
+the Arnoldi process does.
+\end{enumerate}
+Now let $A=I+B\in\R^{n\times n}$, where $B^T=-B$ is
+skew-symmetric.
+\begin{enumerate}
+\item[(b)] Show that the square Hessenberg matrix
+obtained by applying the Arnoldi process to $A$ has the
+tridiagonal form
+\[
+H_m=\begin{pmatrix}
+1&-\beta_2&&&0\\
+\beta_2&1&-\beta_3&&\\
+&\beta_3&1&\ddots&\\
+&&\ddots&\ddots&-\beta_m\\
+0&&&\beta_m&1
+\end{pmatrix}.
+\]
+
+\item[(c)] Show that the Arnoldi process using modified
+Gram--Schmidt simplifies to the following short recurrence,
+in exact arithmetic:
+\begin{align*}
+r_0&=b-Ax_0,\qquad \beta_1=\|r_0\|_2,\quad
+v_1=r_0/\beta_1,\quad v_0=0,\\
+w_j&=Bv_j+\beta_jv_{j-1},\\
+\beta_{j+1}&=\|w_j\|_2,\\
+v_{j+1}&=w_j/\beta_{j+1},
+\qquad j=1,\ldots,m.
+\end{align*}
+Stop if the initial residual is zero or if a new
+normalization coefficient vanishes.
+
+\item[(d)] Suppose $H_m$ is factored as $H_m=L_mU_m$,
+where $L_m$ is unit lower bidiagonal and $U_m$ is upper
+bidiagonal:
+\[
+L_m=\begin{pmatrix}
+1&&&0\\
+\ell_2&1&&\\
+&\ddots&\ddots&\\
+0&&\ell_m&1
+\end{pmatrix},
+\quad
+U_m=\begin{pmatrix}
+\eta_1&-\beta_2&&0\\
+&\eta_2&\ddots&\\
+&&\ddots&-\beta_m\\
+0&&&\eta_m
+\end{pmatrix}.
+\]
+Derive an algorithm analogous to the direct Lanczos
+(D-Lanczos) method, applicable to our nonsymmetric
+system $Ax=b$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Krylov subspaces and the Arnoldi process.}
+
+Let $A\in\R^{n\times n}$ and let $v\ne0$ be an
+initial vector. The Krylov subspace of order $m$ is
+\[
+\boxed{\mathcal K_m(A,v)
+=\operatorname{span}\{v,Av,A^2v,\ldots,A^{m-1}v\}.}
+\]
+These vectors are generated by repeatedly applying
+the linear operator $A$ to the same starting vector.
+
+Equivalently, every vector $w\in\mathcal K_m(A,v)$
+can be expressed as
+\[
+w=p_{m-1}(A)v,
+\]
+where $p_{m-1}(z)=c_0+c_1z+\cdots+c_{m-1}z^{m-1}$
+is a polynomial of degree at most $m-1$. Its constant
+coefficient $c_0$ is arbitrary. The condition
+$p(0)=1$ arises for residual polynomials in
+Krylov solvers, not for general vectors in the
+Krylov subspace.
+
+For solving $Ax=b$, we typically use the initial
+residual $r_0=b-Ax_0$ as the starting vector and
+search for improved approximations in
+\[
+x_0+\mathcal K_m(A,r_0).
+\]
+This is potentially much smaller than the full
+space $\R^n$, allowing us to solve a small projected
+problem instead of the original dense problem.
+
+Unfortunately, the raw vectors $v,Av,A^2v,\ldots$
+can become nearly parallel in floating-point arithmetic.
+The Arnoldi process is designed to generate an
+orthonormal basis for these spaces.
+Starting with $v_1=v/\|v\|_2$, the process multiplies
+each current vector $v_j$ by $A$, orthogonalizes the
+result against $v_1,\ldots,v_j$, and normalizes
+the remaining vector to obtain $v_{j+1}$.
+
+In exact arithmetic, the columns of
+\[
+V_m=\begin{pmatrix}v_1&v_2&\cdots&v_m\end{pmatrix}
+\]
+are orthonormal and span $\mathcal K_m(A,v)$
+provided no earlier breakdown occurs.
+The Arnoldi relation is
+\[
+AV_m=V_mH_m+h_{m+1,m}v_{m+1}e_m^T
+\]
+when the next basis vector exists. The projected
+matrix is
+\[
+\boxed{H_m=V_m^TAV_m,}
+\]
+and is upper Hessenberg: its entries are zero below
+the first subdiagonal. If the next normalization
+coefficient is zero, the last term vanishes and
+the Krylov space is invariant under $A$.
+
+\textbf{Part (b): Exploit the skew-symmetric structure.}
+
+Since $A=I+B$ with $B^T=-B$, we have
+\begin{align*}
+H_m
+&=V_m^T(I+B)V_m\\
+&=V_m^TV_m+V_m^TBV_m\\
+&=I_m+V_m^TBV_m.
+\end{align*}
+Define $C_m=V_m^TBV_m$. Taking the transpose gives
+\[
+C_m^T=V_m^TB^TV_m=-V_m^TBV_m=-C_m.
+\]
+Therefore $C_m$ is skew-symmetric.
+
+But $H_m$ is upper Hessenberg by construction,
+and subtracting the identity does not change its
+off-diagonal sparsity. Hence $C_m=H_m-I_m$ is also
+upper Hessenberg:
+\[
+(C_m)_{ij}=0\quad\text{for }i>j+1.
+\]
+Skew-symmetry implies that when $j>i+1$,
+\[
+(C_m)_{ij}=-(C_m)_{ji}=0.
+\]
+Thus $C_m$ has no nonzeros outside the first subdiagonal
+and first superdiagonal. Its diagonal entries must
+also be zero since $(C_m)_{ii}=-(C_m)_{ii}$.
+
+Let the nonnegative Arnoldi normalization coefficients
+on the subdiagonal be $\beta_2,\ldots,\beta_m$.
+The entries above the diagonal have the opposite sign,
+so
+\[
+C_m=\begin{pmatrix}
+0&-\beta_2&&&0\\
+\beta_2&0&-\beta_3&&\\
+&\beta_3&0&\ddots&\\
+&&\ddots&\ddots&-\beta_m\\
+0&&&\beta_m&0
+\end{pmatrix}.
+\]
+It follows that
+\[
+\boxed{
+H_m=I_m+C_m=
+\begin{pmatrix}
+1&-\beta_2&&&0\\
+\beta_2&1&-\beta_3&&\\
+&\beta_3&1&\ddots&\\
+&&\ddots&\ddots&-\beta_m\\
+0&&&\beta_m&1
+\end{pmatrix}.
+}
+\]
+
+This matrix is tridiagonal, but it is generally not
+symmetric. It has symmetric part $I_m$ and
+skew-symmetric part $C_m$. The original matrix
+$A$ has the same structure, and both matrices
+are nonsingular. Indeed, if $Az=0$ for a real
+vector $z$, then
+\[
+0=z^TAz=\|z\|_2^2+z^TBz=\|z\|_2^2,
+\]
+where $z^TBz=0$ follows from skew-symmetry.
+Similarly, $y^TH_my=\|y\|_2^2$ for every real $y$.
+Therefore
+\[
+\ker(A)=\{0\},\qquad\ker(H_m)=\{0\}.
+\]
+Although their quadratic forms are strictly positive
+on nonzero real vectors, these matrices are not SPD
+unless their skew-symmetric parts vanish. The ordinary
+symmetric conjugate gradient method is not generally
+applicable to them.
+
+\textbf{Part (c): Derive the short recurrence.}
+
+The modified Gram--Schmidt version of Arnoldi
+normally performs these operations at step $j$:
+\begin{align*}
+w&=Av_j,\\
+h_{ij}&=v_i^Tw,\\
+w&\leftarrow w-h_{ij}v_i,
+\qquad i=1,\ldots,j,\\
+h_{j+1,j}&=\|w\|_2,\\
+v_{j+1}&=w/h_{j+1,j}.
+\end{align*}
+For a general matrix, all the coefficients
+$h_{1j},\ldots,h_{jj}$ may be nonzero, so we
+must orthogonalize against all earlier basis vectors.
+
+However, part (b) shows that here every column
+of $H_m$ has at most three nonzero entries.
+In particular, for $j\geq2$,
+\[
+h_{j-1,j}=-\beta_j,\qquad h_{jj}=1,
+\qquad h_{ij}=0\quad(i<j-1).
+\]
+The unnormalized vector after orthogonalization is
+therefore
+\begin{align*}
+w_j
+&=Av_j-h_{j-1,j}v_{j-1}-h_{jj}v_j\\
+&=Av_j+\beta_jv_{j-1}-v_j\\
+&=(I+B)v_j+\beta_jv_{j-1}-v_j\\
+&=Bv_j+\beta_jv_{j-1}.
+\end{align*}
+For $j=1$, there is no preceding basis vector:
+$w_1=Av_1-v_1=Bv_1$. This agrees with the same
+formula if we define $v_0=0$.
+
+The normalization step remains
+\[
+\beta_{j+1}=\|w_j\|_2,
+\qquad v_{j+1}=w_j/\beta_{j+1}.
+\]
+We have thus derived the recurrence
+\[
+\boxed{
+w_j=Bv_j+\beta_jv_{j-1},\qquad
+\beta_{j+1}=\|w_j\|_2,\qquad
+v_{j+1}=\frac{w_j}{\beta_{j+1}}.
+}
+\]
+
+Notice the plus sign in front of $\beta_jv_{j-1}$.
+For an ordinary symmetric Lanczos recurrence the
+preceding component is subtracted. The difference
+comes from the signs in the projected Hessenberg
+matrix.
+
+The resulting Arnoldi relation for an individual
+column is
+\[
+Av_j=-\beta_jv_{j-1}+v_j+\beta_{j+1}v_{j+1}.
+\]
+This is the skew-symmetric counterpart of the
+symmetric Lanczos three-term relation.
+
+One benefit is storage: for generating a new vector,
+we only need $v_j$, $v_{j-1}$, and a matrix-vector
+product with $B$. We no longer need the full basis
+for the recurrence. In exact arithmetic the number
+of vector operations per Arnoldi step is constant.
+In floating-point arithmetic, orthogonality can
+deteriorate, just as in the ordinary Lanczos process.
+Occasional reorthogonalization or more robust
+implementations may be needed for numerical accuracy.
+
+\textbf{Part (d): Derive a direct Lanczos-like method.}
+
+The aim is to convert the projected system into
+a short recurrence for the approximate solution itself.
+We do not wish to recompute a growing projected
+system and store every basis vector after each step.
+
+\textbf{Step 1: Write the Galerkin equations.}
+
+The full orthogonalization method, or FOM, seeks
+\[
+x_m\in x_0+\mathcal K_m(A,r_0),
+\qquad
+b-Ax_m\perp\mathcal K_m(A,r_0).
+\]
+Writing $x_m=x_0+V_my_m$ gives
+\[
+r_m=b-Ax_m=r_0-AV_my_m.
+\]
+Multiplying by $V_m^T$ and using $V_m^Tr_0=\beta_1e_1$,
+we obtain
+\[
+H_my_m=\beta_1e_1.
+\]
+Since $H_m$ is nonsingular by part (b),
+\[
+x_m=x_0+V_mH_m^{-1}\beta_1e_1.
+\]
+We will exploit the special tridiagonal structure
+of $H_m$ rather than solving this system using a
+general dense factorization.
+
+\textbf{Step 2: Derive the bidiagonal LU factors.}
+
+Let
+\[
+H_m=L_mU_m
+\]
+with $L_m$ and $U_m$ as in the problem.
+Comparing the first diagonal entry of the product with
+$H_m$ yields
+\[
+\eta_1=1.
+\]
+The product's entry in position $(j,j-1)$, for $j\geq2$,
+is $\ell_j\eta_{j-1}$. It must equal $\beta_j$.
+Thus
+\[
+\boxed{\ell_j=\frac{\beta_j}{\eta_{j-1}}.}
+\]
+Its diagonal entry in position $(j,j)$ is
+$\eta_j-\ell_j\beta_j$. Equating it with $1$,
+\[
+\eta_j-\ell_j\beta_j=1,
+\]
+and therefore
+\[
+\boxed{
+\eta_j=1+\ell_j\beta_j
+=1+\frac{\beta_j^2}{\eta_{j-1}},
+\qquad j\geq2.
+}
+\]
+The superdiagonal entries of the product are
+already $-\beta_{j+1}$, as required.
+
+An important observation is that every pivot
+$\eta_j$ is positive. Since $\eta_1=1$, if
+$\eta_{j-1}\geq1$, then
+$\eta_j=1+\beta_j^2/\eta_{j-1}\geq1$.
+Thus by induction,
+\[
+\boxed{\eta_j\geq1\quad\text{for every }j.}
+\]
+No zero pivot can occur in this factorization
+in exact arithmetic. Therefore no pivoting is
+needed for this special projected matrix, and
+both $L_m$ and $U_m$ are nonsingular.
+
+\textbf{Step 3: Introduce new search directions.}
+
+Using the LU factorization and reversing the order
+of factors when taking inverses,
+\begin{align*}
+x_m
+&=x_0+V_m(L_mU_m)^{-1}\beta_1e_1\\
+&=x_0+V_mU_m^{-1}L_m^{-1}\beta_1e_1.
+\end{align*}
+Define
+\[
+P_m=V_mU_m^{-1},
+\qquad z^{(m)}=L_m^{-1}\beta_1e_1.
+\]
+Then
+\[
+x_m=x_0+P_mz^{(m)}.
+\]
+Let $P_m=(p_1\;\cdots\;p_m)$, where $p_j$ will be
+our new search directions.
+The equation $P_mU_m=V_m$ implies for the first
+column that
+\[
+\eta_1p_1=v_1.
+\]
+For column $j\geq2$, the only nonzero entries of that
+column of $U_m$ are $-\beta_j$ in row $j-1$
+and $\eta_j$ in row $j$. Therefore
+\[
+-\beta_jp_{j-1}+\eta_jp_j=v_j.
+\]
+Rearranging,
+\[
+\boxed{p_j=\frac{v_j+\beta_jp_{j-1}}{\eta_j}.}
+\]
+Since $\eta_1=1$, choosing $p_0=0$ allows the
+same formula to give $p_1=v_1$.
+
+Notice that $p_j$ depends only on the current
+Arnoldi vector, the previous search direction,
+and two scalar quantities. Hence we need not form
+$P_m$ as a dense matrix.
+
+\textbf{Step 4: Find a scalar recurrence for the coefficients.}
+
+The vector $z^{(m)}$ satisfies
+\[
+L_m z^{(m)}=\beta_1e_1.
+\]
+Write its entries as
+$z^{(m)}=(\zeta_1,\ldots,\zeta_m)^T$.
+The first equation is $\zeta_1=\beta_1$.
+Every subsequent row has the form
+\[
+\ell_j\zeta_{j-1}+\zeta_j=0.
+\]
+Therefore,
+\[
+\boxed{\zeta_1=\beta_1,\qquad
+\zeta_j=-\ell_j\zeta_{j-1}\quad(j\geq2).}
+\]
+
+The coefficients $\zeta_1,\ldots,\zeta_{m-1}$ in
+$z^{(m)}$ coincide with the coefficients in
+$z^{(m-1)}$, because the bidiagonal system is nested
+and solved by forward substitution. Likewise,
+$p_1,\ldots,p_{m-1}$ are unchanged when a new
+search direction is generated.
+
+Consequently,
+\begin{align*}
+x_m
+&=x_0+P_mz^{(m)}\\
+&=x_0+\sum_{j=1}^{m-1}\zeta_jp_j+\zeta_mp_m\\
+&=x_{m-1}+\zeta_mp_m.
+\end{align*}
+This proves the desired update:
+\[
+\boxed{x_m=x_{m-1}+\zeta_mp_m.}
+\]
+
+\textbf{Step 5: Assemble the complete algorithm.}
+
+If $r_0=b-Ax_0=0$, then $x_0$ is already the
+solution. Otherwise initialize
+\[
+\beta_1=\|r_0\|_2,\quad v_1=r_0/\beta_1,
+\quad v_0=p_0=0,\quad\zeta_1=\beta_1,
+\quad\eta_1=1.
+\]
+For $j=1,2,\ldots$, compute
+\begin{align*}
+\ell_j&=\beta_j/\eta_{j-1},\qquad(j\geq2),\\
+\eta_j&=1+\ell_j\beta_j,\qquad(j\geq2),\\
+\zeta_j&=-\ell_j\zeta_{j-1},\qquad(j\geq2),\\
+p_j&=\frac{v_j+\beta_jp_{j-1}}{\eta_j},\\
+x_j&=x_{j-1}+\zeta_jp_j,\\
+w_j&=Bv_j+\beta_jv_{j-1},\\
+\beta_{j+1}&=\|w_j\|_2.
+\end{align*}
+If the stopping criterion is not yet satisfied and
+$\beta_{j+1}>0$, generate
+$v_{j+1}=w_j/\beta_{j+1}$ and continue.
+
+Each step requires one matrix-vector product
+with $B$ (or $Av_j-v_j$), a fixed number of vector
+updates, and scalar arithmetic. Unlike ordinary
+FOM with a long Arnoldi recurrence, the algorithm
+requires only a fixed number of length-$n$ vectors
+in its short-recurrence form.
+
+\textbf{Step 6: Monitor the residual without forming it explicitly.}
+
+When $\beta_{m+1}>0$, the full Arnoldi relation is
+\[
+AV_m=V_mH_m+\beta_{m+1}v_{m+1}e_m^T.
+\]
+Since $H_my_m=\beta_1e_1$,
+\begin{align*}
+r_m
+&=r_0-AV_my_m\\
+&=\beta_1v_1-V_mH_my_m
+-\beta_{m+1}v_{m+1}e_m^Ty_m\\
+&=-\beta_{m+1}(e_m^Ty_m)v_{m+1}.
+\end{align*}
+But $U_my_m=z^{(m)}$. Its last equation is
+$\eta_my_m^{\mathrm{last}}=\zeta_m$, so
+\[
+e_m^Ty_m=\frac{\zeta_m}{\eta_m}.
+\]
+Since $v_{m+1}$ has unit norm,
+\[
+\boxed{\|r_m\|_2=\beta_{m+1}
+\left|\frac{\zeta_m}{\eta_m}\right|.}
+\]
+This is an inexpensive residual norm estimate
+that is exact in exact arithmetic.
+If $\beta_{m+1}=0$, the Krylov subspace is invariant
+and the Arnoldi residual formula has a vanishing
+last term, so the Galerkin approximation is exact.
+Thus this example has no unhappy exact-arithmetic
+Arnoldi breakdown while the projected systems remain
+nonsingular.
+
+In floating-point arithmetic, the short-recurrence
+estimate can differ from the true residual
+$\|b-Ax_m\|_2$. It is good practice to recompute
+the latter before declaring convergence.
+
+\textbf{A small example.}
+
+Let
+\[
+B=\begin{pmatrix}0&-2&0\\2&0&-1\\0&1&0\end{pmatrix},
+\qquad
+A=I+B=\begin{pmatrix}1&-2&0\\2&1&-1\\0&1&1\end{pmatrix},
+\qquad b=e_1,\quad x_0=0.
+\]
+The first residual is $e_1$, so $\beta_1=1$, $v_1=e_1$,
+$\eta_1=1$, and $\zeta_1=1$. We have
+$p_1=e_1$ and $x_1=e_1$.
+The short Arnoldi recurrence gives
+\[
+w_1=Bv_1=2e_2,
+\qquad\beta_2=2,\qquad v_2=e_2.
+\]
+At step two,
+\[
+\ell_2=2,\qquad\eta_2=5,\qquad\zeta_2=-2,
+\qquad p_2=\frac15(2,1,0)^T.
+\]
+Thus
+\[
+x_2=e_1-\frac25(2,1,0)^T
+=\frac15(1,-2,0)^T.
+\]
+Next,
+\[
+w_2=Bv_2+2v_1=(-2e_1+e_3)+2e_1=e_3.
+\]
+Hence $\beta_3=1$, $v_3=e_3$. At step three,
+\[
+\ell_3=\frac15,\qquad\eta_3=\frac65,
+\qquad\zeta_3=\frac25.
+\]
+Then
+\[
+p_3=\frac{v_3+p_2}{6/5}
+=\begin{pmatrix}1/3\\1/6\\5/6\end{pmatrix}.
+\]
+The new approximation is
+\[
+\boxed{x_3=x_2+\frac25p_3
+=\frac13\begin{pmatrix}1\\-1\\1\end{pmatrix}.}
+\]
+A direct multiplication gives $Ax_3=e_1=b$.
+Moreover $w_3=Bv_3+v_2=-e_2+e_2=0$, in agreement
+with exact termination at the third step.
+
+\textbf{MATLAB implementation.}
+
+The following script implements the recurrence for
+this small example and checks the residual of the
+original system after each step.
+\begin{verbatim}
+B = [0 -2 0; 2 0 -1; 0 1 0];
+n = size(B,1);
+A = eye(n)+B;
+b = [1;0;0];
+x = zeros(n,1);
+r = b-A*x;
+r0norm = norm(r);
+tol = 1e-12;
+breaktol = eps*max(1,norm(B,inf));
+if r0norm > 0
+    beta = r0norm;
+    zeta = beta;
+    eta = 1;
+    v = r/beta;
+    vprev = zeros(n,1);
+    pprev = zeros(n,1);
+
+    for j = 1:n
+        if j > 1
+            ell = beta/eta;
+            eta = 1+ell*beta;
+            zeta = -ell*zeta;
+        end
+        p = (v+beta*pprev)/eta;
+        x = x+zeta*p;
+
+        w = B*v+beta*vprev;
+        bnew = norm(w);
+        estimated = bnew*abs(zeta/eta);
+        actual = norm(b-A*x);
+        fprintf('Step %d: residual %.3e, estimate %.3e\n', ...
+            j,actual,estimated);
+
+        if actual <= tol*r0norm
+            break
+        end
+        if bnew <= breaktol
+            warning('Near breakdown: check true residual');
+            break
+        end
+        vprev = v;
+        v = w/bnew;
+        beta = bnew;
+        pprev = p;
+    end
+end
+disp(x)
+norm(x-(A\b))
+\end{verbatim}
+The algorithm is specialized to $A=I+B$ with
+skew-symmetric $B$; it is not a general replacement
+for FOM or GMRES on arbitrary nonsymmetric matrices.
+It shows how exploiting additional matrix structure
+can turn a long-recurrence algorithm into a
+short-recurrence one.
+\end{solution}
+
+\begin{problem}
+Consider the matrix
+\[
+M=\begin{pmatrix}
+48&36&20\\
+36&27&15\\
+20&15&75
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find a singular value decomposition (SVD)
+of $M$. You may use the information that the
+singular values are integers and that the largest
+singular value is twice the middle one.
+
+\item[(b)] Explain the relationship between the
+eigenvalues and singular values of $M$.
+
+\item[(c)] Use the SVD to determine $\rank(M)$.
+
+\item[(d)] Find a rank-one approximation $\widetilde M$
+to $M$ for which $\|M-\widetilde M\|_F$ is minimal.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Compute the singular value decomposition.}
+
+Recall that a real square matrix admits an SVD
+\[
+M=U\Sigma V^T,
+\]
+where $U,V$ are orthogonal and
+$\Sigma=\operatorname{diag}(\sigma_1,\sigma_2,\sigma_3)$
+with $\sigma_1\geq\sigma_2\geq\sigma_3\geq0$.
+
+The singular values are the square roots of the
+eigenvalues of $M^TM$. In this problem, however,
+$M$ is symmetric, which allows us to take
+advantage of its eigendecomposition rather than
+forming the larger numerical entries in $M^TM$.
+
+\textbf{Step 1: Find a vector in the null space.}
+
+Notice that the second column is three quarters
+of the first column:
+\[
+\begin{pmatrix}36\\27\\15\end{pmatrix}
+=\frac34\begin{pmatrix}48\\36\\20\end{pmatrix}.
+\]
+Hence $3$ times the first column minus $4$ times
+the second column equals zero. Therefore
+\[
+M\begin{pmatrix}3\\-4\\0\end{pmatrix}=0.
+\]
+A normalized eigenvector associated with
+eigenvalue zero is
+\[
+q_3=\frac15\begin{pmatrix}3\\-4\\0\end{pmatrix}.
+\]
+The orthogonal complement of $q_3$ is two-dimensional.
+Since $M$ is symmetric, it is invariant under $M$.
+Indeed, if $q_3^Tv=0$, then
+$q_3^TMv=(Mq_3)^Tv=0$.
+
+\textbf{Step 2: Find a convenient basis of the remaining space.}
+
+Choose
+\[
+w=\frac15\begin{pmatrix}4\\3\\0\end{pmatrix},
+\qquad e_3=\begin{pmatrix}0\\0\\1\end{pmatrix}.
+\]
+These vectors are orthogonal to $q_3$, have unit norm,
+and are mutually orthogonal. Hence they form an
+orthonormal basis of its orthogonal complement.
+
+Now compute the action of $M$ on these vectors:
+\begin{align*}
+Mw
+&=\frac15\begin{pmatrix}
+48(4)+36(3)\\
+36(4)+27(3)\\
+20(4)+15(3)
+\end{pmatrix}\\
+&=\begin{pmatrix}60\\45\\25\end{pmatrix}
+=75w+25e_3,
+\end{align*}
+and
+\[
+Me_3=\begin{pmatrix}20\\15\\75\end{pmatrix}
+=25w+75e_3.
+\]
+Thus, relative to the ordered basis $(w,e_3)$, the
+restriction of $M$ to this space is represented by
+\[
+C=\begin{pmatrix}75&25\\25&75\end{pmatrix}.
+\]
+
+This reduction is useful because we have replaced
+a $3\times3$ eigenvalue problem by a much simpler
+$2\times2$ problem. Its characteristic polynomial is
+\[
+(75-\lambda)^2-25^2
+=(\lambda-100)(\lambda-50).
+\]
+The corresponding eigenvalues are $100$ and $50$.
+The associated normalized eigenvectors of $C$ are
+\[
+\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+\frac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+Returning to the original coordinate system,
+\begin{align*}
+q_1&=\frac1{\sqrt2}(w+e_3)
+=\frac1{\sqrt{50}}\begin{pmatrix}4\\3\\5\end{pmatrix},\\
+q_2&=\frac1{\sqrt2}(w-e_3)
+=\frac1{\sqrt{50}}\begin{pmatrix}4\\3\\-5\end{pmatrix}.
+\end{align*}
+We have therefore obtained the three eigenvalues
+and normalized eigenvectors:
+\[
+\boxed{\lambda_1=100,\qquad\lambda_2=50,\qquad\lambda_3=0.}
+\]
+
+This also verifies the hint: the nonzero singular values
+are integers, and the largest is twice the middle one.
+
+\textbf{Step 3: Assemble the SVD.}
+
+Since the eigenvalues are all nonnegative, $M$ is
+positive semidefinite, and its orthogonal
+eigendecomposition is already an SVD.
+Let
+\[
+Q=\begin{pmatrix}
+4/\sqrt{50}&4/\sqrt{50}&3/5\\
+3/\sqrt{50}&3/\sqrt{50}&-4/5\\
+5/\sqrt{50}&-5/\sqrt{50}&0
+\end{pmatrix}.
+\]
+As a check, the first two columns have inner product
+\[
+q_1^Tq_2=\frac{16+9-25}{50}=0,
+\]
+and both are perpendicular to $q_3$ because
+$4(3)+3(-4)=0$. All three columns have unit norm,
+so $Q^TQ=I_3$.
+Hence the full SVD is
+\[
+\boxed{
+M=U\Sigma V^T,qquad U=V=Q,qquad
+\Sigma=\begin{pmatrix}100&0&0\\0&50&0\\0&0&0\end{pmatrix}.
+}
+\]
+Alternatively, the compact rank-two SVD uses
+$\widehat U=\widehat V=(q_1\;q_2)$ and
+$\widehat\Sigma=\operatorname{diag}(100,50)$.
+
+The decomposition can be checked directly using
+two outer products:
+\begin{align*}
+M
+&=100q_1q_1^T+50q_2q_2^T\\
+&=2\begin{pmatrix}16&12&20\\12&9&15\\20&15&25\end{pmatrix}
++\begin{pmatrix}16&12&-20\\12&9&-15\\-20&-15&25\end{pmatrix}\\
+&=\begin{pmatrix}48&36&20\\36&27&15\\20&15&75\end{pmatrix}.
+\end{align*}
+
+\textbf{Part (b): Eigenvalues versus singular values.}
+
+For any real matrix $M$, its singular values satisfy
+\[
+\sigma_i=\sqrt{\lambda_i(M^TM)},
+\]
+with the nonnegative eigenvalues arranged in
+decreasing order. Since $M$ in this problem
+is symmetric, $M^TM=M^2$. If $Mq_i=\lambda_iq_i$,
+then
+\[
+M^TMq_i=M^2q_i=\lambda_i^2q_i.
+\]
+It follows that the singular values of a symmetric
+matrix are the absolute values of its eigenvalues,
+with the ordering adjusted if necessary.
+
+For this particular matrix, $\lambda_1=100$,
+$\lambda_2=50$, and $\lambda_3=0$ are all nonnegative.
+Therefore,
+\[
+\boxed{\sigma_i=\lambda_i\quad(i=1,2,3).}
+\]
+
+A symmetric matrix need not have this property if
+it is indefinite. For example,
+$\operatorname{diag}(3,-2)$ has eigenvalues $3,-2$
+but singular values $3,2$. Here equality is possible
+because $M$ is positive semidefinite, not because
+it is symmetric alone.
+
+\textbf{Part (c): Determine the rank.}
+
+Multiplication by the orthogonal matrices $U,V^T$
+preserves rank, so
+\[
+\rank(M)=\rank(U\Sigma V^T)=\rank(\Sigma).
+\]
+The diagonal matrix $\Sigma$ has exactly two
+nonzero diagonal entries. Therefore,
+\[
+\boxed{\rank(M)=2.}
+\]
+By the rank--nullity theorem, the nullity is one.
+We have already found a basis:
+\[
+\ker(M)=\operatorname{span}\{(3,-4,0)^T\}.
+\]
+The zero singular value corresponds to the right
+singular vector $q_3$ in the null space. Notice that
+the existence of a zero eigenvalue means $M$ is not
+positive definite: it is positive semidefinite and
+singular.
+
+\textbf{Part (d): Best rank-one approximation.}
+
+The Frobenius norm is the Euclidean norm of all
+matrix entries regarded as one long vector:
+\[
+\|C\|_F^2=\sum_i\sum_j|c_{ij}|^2
+=\operatorname{tr}(C^TC).
+\]
+It is also the square root of the sum of squared
+singular values.
+
+The Eckart--Young--Mirsky theorem states that the
+truncated singular value decomposition
+\[
+M_k=\sum_{j=1}^k\sigma_j u_jv_j^T
+\]
+is a best rank-at-most-$k$ approximation with respect
+to the Frobenius norm. Its error satisfies
+\[
+\|M-M_k\|_F^2=\sum_{j=k+1}^r\sigma_j^2,
+\]
+where $r$ is the rank of $M$.
+
+For rank one we retain only the largest singular value
+and its corresponding singular vectors.
+Since $u_1=v_1=q_1$ in this problem,
+\begin{align*}
+\widetilde M
+&=100q_1q_1^T\\
+&=\frac{100}{50}\begin{pmatrix}4\\3\\5\end{pmatrix}
+\begin{pmatrix}4&3&5\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}
+32&24&40\\
+24&18&30\\
+40&30&50
+\end{pmatrix}}.
+\end{align*}
+The matrix is indeed rank one, since it is a nonzero
+outer product.
+
+The discarded singular component is
+\[
+M-\widetilde M=50q_2q_2^T
+=\begin{pmatrix}
+16&12&-20\\
+12&9&-15\\
+-20&-15&25
+\end{pmatrix}.
+\]
+For any unit vector $q$, we have
+$\|qq^T\|_F^2=\sum_{i,j}q_i^2q_j^2=(q^Tq)^2=1$.
+Therefore,
+\[
+\boxed{\|M-\widetilde M\|_F=50.}
+\]
+
+\textbf{Why is this approximation optimal?}
+
+It is instructive to prove the rank-one version of
+the theorem directly. Write an arbitrary rank-one
+matrix as $D=sab^T$, with $s>0$, $\|a\|_2=1$, and
+$\|b\|_2=1$.
+Since $\|ab^T\|_F=1$,
+\begin{align*}
+\|M-D\|_F^2
+&=\|M\|_F^2+s^2-2s\,a^TMb.
+\end{align*}
+By Cauchy--Schwarz,
+\[
+a^TMb\leq\|a\|_2\|Mb\|_2
+\leq\|M\|_2=100.
+\]
+Consequently,
+\begin{align*}
+\|M-D\|_F^2
+&\geq\|M\|_F^2+s^2-200s\\
+&=\|M\|_F^2-100^2+(s-100)^2\\
+&\geq\|M\|_F^2-100^2.
+\end{align*}
+But the squared Frobenius norm of $M$ is
+$100^2+50^2+0^2$. Therefore every rank-one
+approximation has squared error at least $50^2$.
+Our choice $s=100$, $a=b=q_1$ attains the bound.
+This proves the claimed optimality directly.
+
+\textbf{How much information does the approximation retain?}
+
+The total squared Frobenius norm is
+\[
+\|M\|_F^2=100^2+50^2=12500.
+\]
+The rank-one approximation retains $100^2=10000$
+of this quantity, namely
+\[
+\frac{10000}{12500}=0.8=80\%.
+\]
+Its relative Frobenius error is
+\[
+\frac{\|M-\widetilde M\|_F}{\|M\|_F}
+=\frac{50}{\sqrt{12500}}
+=\frac1{\sqrt5}\approx0.4472.
+\]
+The retained squared norm fraction and the relative
+norm error must not be confused. This is the same
+distinction between explained energy and reconstruction
+error that appears in applications such as PCA and
+image compression. Although the matrix has rank two,
+one singular component accounts for most of its squared norm.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+M = [48 36 20; 36 27 15; 20 15 75];
+q1 = [4;3;5]/sqrt(50);
+q2 = [4;3;-5]/sqrt(50);
+q3 = [3;-4;0]/5;
+Q = [q1 q2 q3];
+S = diag([100 50 0]);
+norm(Q'*Q-eye(3),'fro')
+norm(M-Q*S*Q','fro')
+eig(M)
+svd(M)
+rank(M)
+
+Mtilde = 100*q1*q1';
+disp(Mtilde)
+norm(M-Mtilde,'fro')
+norm(Mtilde,'fro')^2/norm(M,'fro')^2
+\end{verbatim}
+The exact singular values are $100,50,0$, the rank
+is two, and the optimal rank-one approximation has
+Frobenius error $50$. Floating-point computations
+may represent the zero singular value by a very small
+positive number.
+\end{solution}

@@ -491,51 +491,117 @@ A=\begin{pmatrix}
 \]
 Find $\det A$ and $A^{-1}$.
 \end{problem}
+
 \begin{solution}
-The key observation is that $A$ is a rank-one perturbation of a scalar multiple of the identity:
-\[
-A=xI_4+uv^T,\qquad u=\begin{pmatrix}4\\3\\2\\1\end{pmatrix},\quad v=\begin{pmatrix}1\\1\\1\\1\end{pmatrix},\qquad v^Tu=10.
-\]
-Recall two useful matrix identities for compatible $M\in\R^{m\times n}$ and $N\in\R^{n\times m}$:
-\begin{enumerate}
-\item If $I_m-MN$ is invertible, then $I_n-NM$ is invertible and
-\[
-(I_n-NM)^{-1}=I_n+N(I_m-MN)^{-1}M.
-\]
-\item Sylvester's determinant identity in polynomial form is
-\[
-\lambda^n\det(\lambda I_m-MN)=\lambda^m\det(\lambda I_n-NM).
-\]
-Replacing $M$ by $-M$ gives the corresponding identities with plus signs.
-\end{enumerate}
+We will find $\det A$ using elementary row operations, and then find $A^{-1}$ directly by exploiting the simple structure of $A$.
 
-\medskip\noindent\textbf{(1) Determinant.} Apply the second identity with $M=-u$ and $N=v^T$. Then
+\medskip
+\noindent\textbf{(1) Finding $\det A$.}
+Notice that in every column of $A$, the four entries sum to $4+3+2+1+x = x+10$. This suggests adding rows $2$, $3$, and $4$ to row $1$ ($R_1 \leftarrow R_1 + R_2 + R_3 + R_4$), which does not change the determinant:
 \[
-x\det(A)=x^4\det(x+v^Tu)=x^4(x+10).
+\det A
+= \det\begin{pmatrix}
+x+10 & x+10 & x+10 & x+10 \\
+3 & 3+x & 3 & 3 \\
+2 & 2 & 2+x & 2 \\
+1 & 1 & 1 & 1+x
+\end{pmatrix}.
 \]
-Since $x>0$, we obtain
+Factoring the common term $(x+10)$ out of the first row gives
 \[
-\boxed{\det A=x^3(x+10)}.
+\det A
+= (x+10)\det\begin{pmatrix}
+1 & 1 & 1 & 1 \\
+3 & 3+x & 3 & 3 \\
+2 & 2 & 2+x & 2 \\
+1 & 1 & 1 & 1+x
+\end{pmatrix}.
 \]
-In particular, $A$ is invertible.
+Now clear the first column below the leading $1$ by performing $R_2 \leftarrow R_2 - 3R_1$, $R_3 \leftarrow R_3 - 2R_1$, and $R_4 \leftarrow R_4 - R_1$:
+\[
+\det A
+= (x+10)\det\begin{pmatrix}
+1 & 1 & 1 & 1 \\
+0 & x & 0 & 0 \\
+0 & 0 & x & 0 \\
+0 & 0 & 0 & x
+\end{pmatrix}.
+\]
+The resulting matrix is upper triangular, so its determinant is the product of its diagonal entries, $1 \cdot x \cdot x \cdot x = x^3$. Therefore,
+\[
+\boxed{\det A = x^3(x+10).}
+\]
+Since $x > 0$, we have $\det A > 0$, which guarantees that $A$ is invertible.
 
-\medskip\noindent\textbf{(2) Inverse.} Factoring out $x$ and using the first identity in its rank-one form gives
+\medskip
+\noindent\textbf{(2) Finding $A^{-1}$.}
+Write $A$ as a sum of a scalar matrix and a very simple matrix $B$:
+\[
+A = xI_4 + B, \qquad \text{where }
+B = \begin{pmatrix}
+4 & 4 & 4 & 4 \\
+3 & 3 & 3 & 3 \\
+2 & 2 & 2 & 2 \\
+1 & 1 & 1 & 1
+\end{pmatrix}.
+\]
+Observe that $B$ is a rank-one matrix: it can be written as the outer product
+\[
+B = uv^T, \qquad
+u = \begin{pmatrix}4\\3\\2\\1\end{pmatrix}, \qquad
+v = \begin{pmatrix}1\\1\\1\\1\end{pmatrix}.
+\]
+This makes $B^2$ effortless to compute. By associativity of matrix multiplication,
+\[
+B^2 = (uv^T)(uv^T) = u(v^T u)v^T.
+\]
+Since the inner product $v^T u = 4+3+2+1 = 10$ is just a scalar, it pulls out in front:
+\[
+B^2 = 10\,uv^T = 10B.
+\]
+Because $A = xI_4 + B$ and any product of $I_4$ and $B$ produces only combinations of $I_4$ and $B$, it is natural to look for an inverse of the same form:
+\[
+A^{-1} = \alpha I_4 + \beta B
+\]
+for some scalars $\alpha, \beta \in \R$. Multiplying out $A(\alpha I_4 + \beta B)$ and using $B^2 = 10B$ gives
 \begin{align*}
-A^{-1}&=\frac1x\left(I_4+\frac1x uv^T\right)^{-1}\\
-&=\frac1x\left(I_4-\frac{uv^T}{x+v^Tu}\right)\\
-&=\frac1x I_4-\frac{uv^T}{x(x+10)}.
+(xI_4 + B)(\alpha I_4 + \beta B)
+&= x\alpha I_4 + (x\beta + \alpha)B + \beta B^2 \\
+&= x\alpha I_4 + (x\beta + \alpha + 10\beta)B \\
+&= x\alpha I_4 + \bigl(\alpha + (x+10)\beta\bigr)B.
 \end{align*}
-This formula can also be verified directly: $(uv^T)^2=u(v^Tu)v^T=10uv^T$, so multiplication by $A=xI_4+uv^T$ gives the identity.
-
-Writing out the entries, we obtain
+For this product to equal $I_4 = 1\cdot I_4 + 0\cdot B$, we simply match the coefficients:
 \[
-\boxed{A^{-1}=\frac1{x(x+10)}
-\begin{pmatrix}x+6&-4&-4&-4\\-3&x+7&-3&-3\\-2&-2&x+8&-2\\-1&-1&-1&x+9\end{pmatrix}}.
+\begin{cases}
+x\alpha = 1, \\
+\alpha + (x+10)\beta = 0.
+\end{cases}
 \]
-The inverse formula is a special case of the Sherman--Morrison identity.
-
+Since $x > 0$ (and hence $x+10 > 0$), we solve immediately to get
+\[
+\alpha = \frac{1}{x}, \qquad
+\beta = -\frac{\alpha}{x+10} = -\frac{1}{x(x+10)}.
+\]
+Thus,
+\[
+A^{-1}
+= \frac{1}{x}I_4 - \frac{1}{x(x+10)}B
+= \frac{1}{x(x+10)}\bigl((x+10)I_4 - B\bigr).
+\]
+Computing $(x+10)I_4 - B$ entry by entry yields
+\[
+\boxed{
+A^{-1} = \frac{1}{x(x+10)}
+\begin{pmatrix}
+x+6 & -4 & -4 & -4 \\
+-3 & x+7 & -3 & -3 \\
+-2 & -2 & x+8 & -2 \\
+-1 & -1 & -1 & x+9
+\end{pmatrix}.
+}
+\]
+\emph{Remark:} This formula for $(xI_4 + uv^T)^{-1}$ is a special case of the \emph{Sherman--Morrison formula}, which gives the inverse of a rank-one update to an invertible matrix.
 \end{solution}
-
 \begin{problem}[Original Question V; 13 points]
 Let $P_{2n-1}[x]$ be the real vector space of all real polynomials of degree at most $2n-1$. Given distinct real numbers $x_1<x_2<\cdots<x_n$, it can be shown that, for each $1\le k\le n$, there exist polynomials $f_k,g_k\in P_{2n-1}[x]$ satisfying
 \[
