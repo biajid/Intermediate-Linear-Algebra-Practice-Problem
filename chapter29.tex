@@ -1,0 +1,1369 @@
+% !TeX root = main.tex
+\chapter{Advanced Topics}
+\label{chap:advanced-topics}
+
+\noindent\textit{Source: Additional practice problems for a Numerical
+Linear Algebra examination, supplied in \texttt{nlaprob\_11\_15.pdf}.
+The problems are presented in their original order, with clarified
+hypotheses and detailed proofs.}
+
+\section{Numerical Linear Algebra}
+
+The problems in this chapter establish important properties of
+matrix factorizations, least squares, eigenvalue algorithms, and
+Krylov subspace methods. Throughout, $A^*$ denotes the conjugate
+transpose, which reduces to $A^T$ for real matrices. The notation
+$\|\cdot\|_2$ denotes the Euclidean vector norm or its induced
+matrix norm, depending on the context.
+
+\begin{problem}
+Let $A\in\C^{m\times m}$, where $m\geq2$.
+\begin{enumerate}
+\item[(a)] Define the spectral radius $\rho(A)$.
+\item[(b)] Prove that $\rho(A^k)=\rho(A)^k$ for positive integers $k$.
+\item[(c)] If $A$ is invertible, prove that
+\[
+\rho(A^{-1})=\frac1{\min_{\lambda\in\Lambda(A)}|\lambda|}.
+\]
+\item[(d)] Prove that $\rho(A)\leq\|A\|$ for any induced matrix norm.
+\item[(e)] Prove that the spectral radius is not a matrix norm.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} The spectrum $\Lambda(A)$ is the set of eigenvalues
+of $A$. The spectral radius is defined by
+\[
+\boxed{\rho(A)=\max_{\lambda\in\Lambda(A)}|\lambda|.}
+\]
+Geometrically, it is the distance from the origin to the
+farthest eigenvalue in the complex plane.
+
+\textbf{(b)} Suppose $Av=\lambda v$ for $v\neq0$.
+Applying $A$ repeatedly gives
+\[
+A^2v=A(\lambda v)=\lambda^2v,
+\qquad A^kv=\lambda^kv.
+\]
+Thus each $\lambda^k$ is an eigenvalue of $A^k$.
+But how do we know that $A^k$ does not have other eigenvalues?
+
+Let $\mu$ be any eigenvalue of $A^k$. The matrix $A^k-\mu I$
+is singular. Over $\C$, factor the polynomial
+\[
+z^k-\mu=\prod_{j=1}^k(z-r_j),\qquad r_j^k=\mu.
+\]
+Substitute $A$ into this polynomial identity:
+\[
+A^k-\mu I=\prod_{j=1}^k(A-r_j I).
+\]
+A product of invertible matrices is invertible, so at least
+one factor must be singular. Thus some $r_j$ is an eigenvalue
+of $A$ and $\mu=r_j^k$. Consequently,
+\[
+\Lambda(A^k)=\{\lambda^k:\lambda\in\Lambda(A)\}.
+\]
+Taking absolute values and maximizing,
+\[
+\boxed{\rho(A^k)=\max_{\lambda\in\Lambda(A)}|\lambda|^k
+=\rho(A)^k.}
+\]
+No assumption of diagonalizability was needed.
+
+\textbf{(c)} If $Av=\lambda v$, invertibility implies
+$\lambda\neq0$. Multiplying by $A^{-1}$ yields
+\[
+v=\lambda A^{-1}v\quad\Longrightarrow\quad A^{-1}v=\lambda^{-1}v.
+\]
+The converse follows by applying the same argument to $A^{-1}$.
+Hence the eigenvalues of $A^{-1}$ are precisely the reciprocals
+of those of $A$, so
+\[
+\boxed{\rho(A^{-1})=\max_{\lambda\in\Lambda(A)}\frac1{|\lambda|}
+=\frac1{\min_{\lambda\in\Lambda(A)}|\lambda|}.}
+\]
+
+\textbf{(d)} A vector norm on $\C^m$ induces the matrix norm
+\[
+\|A\|=\sup_{x\neq0}\frac{\|Ax\|}{\|x\|}.
+\]
+In particular, $\|Ax\|\leq\|A\|\,\|x\|$ for every $x$.
+Choose an eigenvalue with $|\lambda|=\rho(A)$ and corresponding
+nonzero eigenvector $v$. Absolute homogeneity gives
+\[
+\|Av\|=\|\lambda v\|=|\lambda|\,\|v\|.
+\]
+Dividing by $\|v\|$ proves
+\[
+\boxed{\rho(A)=\frac{\|Av\|}{\|v\|}\leq\|A\|.}
+\]
+
+If $A$ is real and the given vector norm is defined only
+on $\R^m$, a complex eigenvector may not belong to its
+domain. To handle this case, extend the norm to
+$z\in\C^m$ by
+\[
+\|z\|_c=\max_{0\leq\theta\leq2\pi}
+\|\operatorname{Re}(e^{i\theta}z)\|.
+\]
+This is positive for nonzero $z$, satisfies the triangle
+inequality by that of the real norm, and is absolutely
+homogeneous: multiplying $z$ by a complex scalar multiplies
+the maximum by its modulus, since its phase simply shifts
+$\theta$. Since $A$ is real, it commutes with taking real
+parts, giving
+\[
+\|Az\|_c=\max_\theta\|A\operatorname{Re}(e^{i\theta}z)\|
+\leq\|A\|\,\|z\|_c.
+\]
+Applying this inequality to a complex eigenvector proves
+the same bound for any real induced norm.
+
+\textbf{(e)} A norm must satisfy positive definiteness:
+$\|A\|=0$ if and only if $A=0$. Consider
+\[
+N=\begin{pmatrix}0&1\\0&0\end{pmatrix}.
+\]
+Both eigenvalues are zero, and hence $\rho(N)=0$ even though
+$N\neq0$. This already disproves the norm property.
+
+The triangle inequality can also fail. Set
+\[
+M=\begin{pmatrix}0&0\\1&0\end{pmatrix},
+\qquad N+M=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Then $\rho(N)=\rho(M)=0$, but $N+M$ has eigenvalues $1$ and
+$-1$, so $\rho(N+M)=1>\rho(N)+\rho(M)$. These examples can be
+embedded as diagonal blocks in larger matrices.
+For $m=1$ the spectral radius does reduce to the absolute
+value of a scalar and is a norm.
+\end{solution}
+
+\begin{problem}
+Let $A\in\C^{m\times n}$, where $m\geq n$. Prove that
+$A^*A$ is invertible if and only if $\rank(A)=n$.
+\end{problem}
+\begin{solution}
+Since $A$ is $m\times n$, the matrix $A^*A$ is $n\times n$.
+For any $x\in\C^n$, observe that
+\[
+x^*A^*Ax=(Ax)^*(Ax)=\|Ax\|_2^2.
+\]
+This is nonnegative and equals zero precisely when $Ax=0$.
+
+We will prove that the two matrices have the same kernel.
+If $Ax=0$, then $A^*Ax=0$. Conversely, if $A^*Ax=0$, then
+\[
+0=x^*A^*Ax=\|Ax\|_2^2\quad\Longrightarrow\quad Ax=0.
+\]
+Therefore
+\[
+\boxed{\ker(A^*A)=\ker(A).}
+\]
+By rank--nullity, $\dim\ker(A)=n-\rank(A)$. Since $A^*A$
+is square, it is invertible precisely when its kernel is trivial.
+It follows that
+\begin{align*}
+A^*A\text{ is invertible}
+&\iff\ker(A^*A)=\{0\}\\
+&\iff\ker(A)=\{0\}\\
+&\iff\rank(A)=n.
+\end{align*}
+
+In fact, if $A$ has full column rank, then $Ax\neq0$ for
+every nonzero $x$, so $x^*A^*Ax>0$. Thus $A^*A$ is Hermitian
+positive definite, not merely invertible. This explains the
+importance of full column rank in least-squares problems.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{m\times n}$ with $m\geq n$ and $\rank(A)=n$,
+and let $b\in\R^m$.
+\begin{enumerate}
+\item[(a)] Define the least-squares solution of $Ax=b$.
+\item[(b)] Derive the normal equations.
+\item[(c)] Prove that the unique least-squares solution is
+$(A^TA)^{-1}A^Tb$.
+\item[(d)] Explain how to solve the problem using the QR
+factorization of $A$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} An overdetermined system may not have an exact
+solution. Instead, we seek a vector $\widehat x$ whose image
+$A\widehat x$ is as close as possible to $b$:
+\[
+\boxed{\widehat x\in\operatorname*{arg\,min}_{x\in\R^n}
+\|Ax-b\|_2^2.}
+\]
+The vector $b-A\widehat x$ is the residual. The term
+least squares refers to minimizing the sum of squares of
+its entries.
+
+\textbf{(b)} Let $\phi(x)=\|Ax-b\|_2^2$. Expanding,
+\begin{align*}
+\phi(x)
+&=(Ax-b)^T(Ax-b)\\
+&=x^TA^TAx-2x^TA^Tb+b^Tb.
+\end{align*}
+The two cross terms agree because they are real scalars.
+Since $A^TA$ is symmetric, differentiating gives
+\[
+\nabla\phi(x)=2A^TAx-2A^Tb.
+\]
+For clarity, one can obtain the same result componentwise:
+\[
+\frac{\partial\phi}{\partial x_j}
+=2\sum_{i=1}^m a_{ij}
+\left(\sum_{\ell=1}^n a_{i\ell}x_\ell-b_i\right).
+\]
+Setting the gradient equal to zero gives the normal equations
+\[
+\boxed{A^TA\widehat x=A^Tb.}
+\]
+Geometrically, $A^T(b-A\widehat x)=0$ means the residual
+is orthogonal to every column of $A$. Therefore $A\widehat x$
+is the orthogonal projection of $b$ onto the column space of $A$.
+
+\textbf{(c)} Since $A$ has full column rank, the preceding
+problem shows that $A^TA$ is invertible. The unique solution
+of the normal equations is
+\[
+\boxed{\widehat x=(A^TA)^{-1}A^Tb.}
+\]
+We still need to show that this point minimizes $\phi$.
+For any $x=\widehat x+z$, expand
+\begin{align*}
+\|Ax-b\|_2^2
+&=\|A\widehat x-b+Az\|_2^2\\
+&=\|A\widehat x-b\|_2^2+\|Az\|_2^2
++2z^TA^T(A\widehat x-b)\\
+&=\|A\widehat x-b\|_2^2+\|Az\|_2^2.
+\end{align*}
+The last cross term vanishes by the normal equations.
+Thus the minimum is attained at $z=0$. Equality requires
+$Az=0$, which, by full column rank, implies $z=0$.
+So the minimizer is unique.
+
+\textbf{(d)} Let $A=QR$ be a reduced QR factorization,
+with $Q\in\R^{m\times n}$, $Q^TQ=I_n$, and $R$ an invertible
+$n\times n$ upper triangular matrix.
+Substituting into the normal equations,
+\[
+R^TQ^TQR\widehat x=R^TQ^Tb.
+\]
+Since $Q^TQ=I_n$, this becomes $R^TR\widehat x=R^TQ^Tb$.
+Multiplying by $(R^T)^{-1}$ gives
+\[
+\boxed{R\widehat x=Q^Tb.}
+\]
+The algorithm therefore consists of three steps:
+\begin{enumerate}
+\item Compute a reduced QR factorization of $A$.
+\item Calculate $c=Q^Tb$.
+\item Solve $R\widehat x=c$ by back substitution.
+\end{enumerate}
+
+In numerical computations, forming $A^TA$ can be disadvantageous.
+Writing $\kappa_2(A)$ for the ratio of the largest to smallest
+singular values of the full-column-rank matrix, we have
+\[
+\kappa_2(A^TA)=\kappa_2(A)^2.
+\]
+This follows because the eigenvalues of $A^TA$ are the squares
+of the singular values of $A$. A stable QR factorization, such
+as one computed by Householder reflections, avoids this squaring.
+\end{solution}
+
+\begin{problem}
+Define a normal matrix and prove the equivalence of the
+following statements for $A\in\C^{m\times m}$:
+\begin{enumerate}
+\item[(a)] $A$ is normal.
+\item[(b)] $\|Ax\|_2=\|A^*x\|_2$ for every $x\in\C^m$.
+\item[(c)] $A$ is unitarily diagonalizable.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+A matrix is normal if $\boxed{A^*A=AA^*}$. Hermitian,
+skew-Hermitian, and unitary matrices are all normal.
+A matrix is unitarily diagonalizable if $A=UDU^*$, where
+$D$ is diagonal and $U^*U=UU^*=I$.
+
+\textbf{(a) implies (b).} If $A^*A=AA^*$, then
+\[
+\|Ax\|_2^2=x^*A^*Ax=x^*AA^*x=\|A^*x\|_2^2.
+\]
+Taking square roots proves (b).
+
+\textbf{(b) implies (a).} Squaring the norm equality,
+\[
+x^*(A^*A-AA^*)x=0\qquad\text{for every }x.
+\]
+Set $H=A^*A-AA^*$. This matrix is Hermitian. We show
+that the displayed equality forces $H=0$.
+
+Taking $x=e_j$ gives $h_{jj}=0$. For distinct indices
+$j,k$, choose $x=e_j+e_k$. Since $h_{kj}=\overline{h_{jk}}$,
+\[
+0=h_{jk}+h_{kj}=2\operatorname{Re}(h_{jk}).
+\]
+Next choose $x=e_j+ie_k$, where $i$ is the imaginary unit.
+Then
+\[
+0=ih_{jk}-ih_{kj}=-2\operatorname{Im}(h_{jk}).
+\]
+Both parts of $h_{jk}$ vanish. Hence $H=0$, giving
+$A^*A=AA^*$.
+
+\textbf{(c) implies (a).} If $A=UDU^*$, then $A^*=UD^*U^*$.
+Using $U^*U=I$, we obtain
+\[
+A^*A=UD^*DU^*,\qquad AA^*=UDD^*U^*.
+\]
+Since diagonal matrices commute, $D^*D=DD^*$ and $A$ is normal.
+
+\textbf{(a) implies (c).} By the Schur factorization
+(proved later in this chapter), $A=UTU^*$, with $U$ unitary
+and $T$ upper triangular. Note that
+\[
+T^*T=U^*A^*AU,\qquad TT^*=U^*AA^*U.
+\]
+Thus $T$ is normal. The next problem proves that every normal
+triangular matrix is diagonal. Consequently $T=D$ is diagonal
+and $A=UDU^*$ is a unitary diagonalization.
+
+We have established the equivalence of all three statements.
+This is the spectral theorem for complex normal matrices.
+\end{solution}
+
+\begin{problem}
+Prove that a normal triangular matrix is diagonal.
+\end{problem}
+\begin{solution}
+It suffices to prove the result for upper triangular $T$,
+since the conjugate transpose of a lower triangular normal
+matrix is upper triangular and normal.
+
+Normality means $TT^*=T^*T$. Compare their $(1,1)$ entries:
+\[
+(TT^*)_{11}=\sum_{j=1}^m|t_{1j}|^2,
+\qquad
+(T^*T)_{11}=\sum_{j=1}^m|t_{j1}|^2.
+\]
+The first expression is the squared norm of the first row;
+the second is the squared norm of the first column.
+Since $T$ is upper triangular, the second sum is just
+$|t_{11}|^2$. Hence
+\[
+|t_{11}|^2+\sum_{j=2}^m|t_{1j}|^2=|t_{11}|^2.
+\]
+All terms in the remaining sum are nonnegative, so
+$t_{12}=\cdots=t_{1m}=0$.
+
+Thus
+\[
+T=\begin{pmatrix}t_{11}&0\\0&T_1\end{pmatrix},
+\]
+where $T_1$ is upper triangular of order $m-1$.
+The block equality $TT^*=T^*T$ implies
+$T_1T_1^*=T_1^*T_1$. Repeating the same argument for
+$T_1$, or using induction with the trivial base case $m=1$,
+shows that all off-diagonal entries of $T$ vanish.
+Therefore $T$ is diagonal.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{m\times m}$.
+\begin{enumerate}
+\item[(a)] Prove that $\langle x,y\rangle_A=x^TAy$
+defines an inner product on $\R^m$ if and only if $A$
+is symmetric positive definite.
+\item[(b)] Suppose $A$ is symmetric positive definite,
+$x_*$ solves $Ax=b$, and $\{p_1,\ldots,p_m\}$ is an
+orthonormal basis with respect to this inner product.
+If $x_*=\sum_{i=1}^m c_ip_i$, find $c_i$.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a)} A real inner product must be bilinear,
+symmetric, and positive definite.
+
+Suppose $A$ is symmetric positive definite. Bilinearity
+follows from matrix multiplication; for instance,
+\[
+\langle\alpha x+\beta y,z\rangle_A
+=\alpha x^TAz+\beta y^TAz.
+\]
+Linearity in the second argument is analogous.
+Symmetry follows because
+\[
+\langle x,y\rangle_A=x^TAy
+=(x^TAy)^T=y^TA^Tx=y^TAx=\langle y,x\rangle_A.
+\]
+Finally, $\langle x,x\rangle_A=x^TAx>0$ for every
+nonzero $x$, and $\langle0,0\rangle_A=0$. Thus all the
+inner product axioms hold.
+
+Conversely, suppose $\langle x,y\rangle_A$ is an inner
+product. Symmetry implies
+\[
+x^TAy=y^TAx=x^TA^Ty
+\quad\Longrightarrow\quad x^T(A-A^T)y=0.
+\]
+Taking $x=e_i$ and $y=e_j$ shows that every entry of
+$A-A^T$ is zero, so $A$ is symmetric.
+The positivity axiom gives $x^TAx>0$ for every nonzero $x$.
+Thus $A$ is also positive definite, proving the equivalence.
+
+\textbf{(b)} Orthonormality with respect to this inner product
+means
+\[
+p_j^TAp_i=\langle p_j,p_i\rangle_A
+=\begin{cases}1,&i=j,\\0,&i\neq j.\end{cases}
+\]
+This need not be Euclidean orthonormality.
+
+Taking the $A$-inner product of $p_j$ with the expansion of
+$x_*$ gives
+\[
+\langle p_j,x_*\rangle_A
+=\sum_{i=1}^m c_i\langle p_j,p_i\rangle_A=c_j.
+\]
+Since $Ax_*=b$,
+\[
+c_j=p_j^TAx_*=p_j^Tb.
+\]
+Therefore
+\[
+\boxed{c_i=p_i^Tb,\qquad
+x_*=\sum_{i=1}^m(p_i^Tb)p_i.}
+\]
+This is an important identity underlying methods that
+solve symmetric positive definite linear systems using
+mutually $A$-orthogonal (conjugate) directions.
+\end{solution}
+
+\begin{problem}
+Let $A\in\C^{m\times m}$ be nonsingular, with singular values
+$\sigma_1\geq\cdots\geq\sigma_m>0$. Prove that
+\[
+\kappa_2(A)=\frac{\sigma_1}{\sigma_m}.
+\]
+\end{problem}
+\begin{solution}
+The normwise condition number of an invertible matrix is
+\[
+\kappa_2(A)=\|A\|_2\,\|A^{-1}\|_2.
+\]
+It measures the potential amplification of relative
+perturbations. For example, for a perturbation solely in
+the right-hand side of $Ax=b$,
+\[
+\frac{\|\delta x\|_2}{\|x\|_2}
+\leq\kappa_2(A)\frac{\|\delta b\|_2}{\|b\|_2}
+\qquad(b\neq0).
+\]
+This follows from $\delta x=A^{-1}\delta b$ and
+$\|b\|_2\leq\|A\|_2\|x\|_2$.
+
+Let $A=U\Sigma V^*$ be an SVD, where $U,V$ are unitary and
+$\Sigma=\operatorname{diag}(\sigma_1,\ldots,\sigma_m)$.
+Unitary matrices preserve Euclidean lengths because
+$\|Uy\|_2^2=y^*U^*Uy=y^*y$.
+
+For a unit vector $x$, set $y=V^*x$, so $\|y\|_2=1$.
+Then
+\[
+\|Ax\|_2^2=\|\Sigma y\|_2^2
+=\sum_{j=1}^m\sigma_j^2|y_j|^2\leq\sigma_1^2.
+\]
+Equality holds when $y=e_1$, so $\|A\|_2=\sigma_1$.
+Furthermore,
+\[
+A^{-1}=V\Sigma^{-1}U^*,
+\qquad\Sigma^{-1}=\operatorname{diag}(1/\sigma_1,\ldots,1/\sigma_m).
+\]
+The same argument gives $\|A^{-1}\|_2=1/\sigma_m$.
+Therefore
+\[
+\boxed{\kappa_2(A)=\frac{\sigma_1}{\sigma_m}.}
+\]
+A small smallest singular value relative to the largest
+one results in a large condition number.
+\end{solution}
+
+\begin{problem}
+Let $A,U\in\C^{m\times m}$, where $U$ is unitary.
+Prove that $\|UA\|_2=\|A\|_2$ and $\|UA\|_F=\|A\|_F$.
+\end{problem}
+\begin{solution}
+The key property of a unitary matrix is that it preserves
+Euclidean lengths:
+\[
+\|Uy\|_2^2=y^*U^*Uy=y^*y=\|y\|_2^2.
+\]
+
+\textbf{The induced two-norm.}
+By definition,
+\[
+\|UA\|_2=\max_{\|x\|_2=1}\|UAx\|_2
+=\max_{\|x\|_2=1}\|Ax\|_2=\boxed{\|A\|_2}.
+\]
+
+\textbf{The Frobenius norm.}
+Let $a_j$ denote column $j$ of $A$. The columns of
+$UA$ are $Ua_j$. Since
+\[
+\|A\|_F^2=\sum_{i=1}^m\sum_{j=1}^m|a_{ij}|^2
+=\sum_{j=1}^m\|a_j\|_2^2,
+\]
+we obtain
+\[
+\|UA\|_F^2=\sum_{j=1}^m\|Ua_j\|_2^2
+=\sum_{j=1}^m\|a_j\|_2^2=\|A\|_F^2.
+\]
+Thus $\boxed{\|UA\|_F=\|A\|_F}$.
+
+Alternatively, using the trace,
+\[
+\|UA\|_F^2=\operatorname{tr}(A^*U^*UA)
+=\operatorname{tr}(A^*A)=\|A\|_F^2.
+\]
+The same invariance holds for rectangular $A$ whenever
+the dimensions are compatible, and both norms are also
+invariant under right multiplication by a compatible
+unitary matrix.
+\end{solution}
+
+\begin{problem}
+Let $A\in\C^{m\times n}$. Prove that
+\[
+\|A\|_2=\sqrt{\rho(A^*A)}=\sigma_1,
+\]
+where $\sigma_1$ is the largest singular value of $A$.
+\end{problem}
+\begin{solution}
+Set $B=A^*A$. The matrix $B$ is Hermitian positive
+semidefinite since $x^*Bx=\|Ax\|_2^2\geq0$.
+By the spectral theorem, there exists a unitary matrix $V$
+such that
+\[
+B=V\operatorname{diag}(\lambda_1,\ldots,\lambda_n)V^*,
+\qquad \lambda_1\geq\cdots\geq\lambda_n\geq0.
+\]
+In particular, $\rho(B)=\lambda_1$.
+
+For an arbitrary unit vector $x$, set $y=V^*x$. Since
+$V$ is unitary, $\|y\|_2=1$. Therefore,
+\begin{align*}
+\|Ax\|_2^2
+&=x^*Bx\\
+&=y^*\operatorname{diag}(\lambda_1,\ldots,\lambda_n)y\\
+&=\sum_{j=1}^n\lambda_j|y_j|^2\\
+&\leq\lambda_1\sum_{j=1}^n|y_j|^2=\lambda_1.
+\end{align*}
+Equality is attained by choosing $y=e_1$, or equivalently
+$x=Ve_1$. Consequently,
+\[
+\|A\|_2^2=\max_{\|x\|_2=1}\|Ax\|_2^2=\lambda_1=\rho(A^*A).
+\]
+By definition, the singular values of $A$ are the nonnegative
+square roots of the eigenvalues of $A^*A$, omitting any extra
+zeros when $A$ is wide. In particular,
+$\sigma_1=\sqrt{\lambda_1}$. Taking square roots,
+\[
+\boxed{\|A\|_2=\sqrt{\rho(A^*A)}=\sigma_1.}
+\]
+Geometrically, the largest singular value is the largest
+factor by which $A$ stretches a unit vector.
+\end{solution}
+
+\begin{problem}
+If $A$ is Hermitian positive definite, prove that its singular
+values coincide with its eigenvalues, including multiplicities.
+\end{problem}
+\begin{solution}
+Since $A$ is Hermitian, $A^*=A$. The spectral theorem gives
+\[
+A=U\Lambda U^*,\qquad
+\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_m),
+\]
+where $U$ is unitary and the eigenvalues $\lambda_j$ are real.
+
+For any eigenpair $Av=\lambda v$, $v\neq0$, positive
+definiteness implies
+\[
+0<v^*Av=\lambda v^*v=\lambda\|v\|_2^2.
+\]
+Since $\|v\|_2^2>0$, we obtain $\lambda>0$.
+Thus all eigenvalues of $A$ are strictly positive.
+
+Now
+\[
+A^*A=A^2=U\Lambda^2U^*.
+\]
+Its eigenvalues are $\lambda_1^2,\ldots,\lambda_m^2$.
+The singular values of $A$ are their nonnegative square roots,
+so, ordering both sets in decreasing order,
+\[
+\boxed{\sigma_j=\sqrt{\lambda_j^2}=|\lambda_j|
+=\lambda_j,\qquad j=1,\ldots,m.}
+\]
+More generally, for a Hermitian matrix the singular values
+are the absolute values of the eigenvalues, counted with
+multiplicity and arranged in decreasing order. Positive
+definiteness allows us to remove the absolute value.
+\end{solution}
+
+\begin{problem}
+Let $w\in\C^m$, $\lambda\in\C$, and $I_m$ be the identity
+matrix. Compute $\det(\lambda I_m-ww^*)$.
+\end{problem}
+\begin{solution}
+First suppose $w\neq0$. The outer product $ww^*$ acts on $w$
+as follows:
+\[
+(ww^*)w=w(w^*w)=\|w\|_2^2w.
+\]
+Hence $w$ is an eigenvector of $ww^*$ with eigenvalue
+$\|w\|_2^2$.
+
+For every vector $x$ orthogonal to $w$, we have
+$w^*x=0$ and so $(ww^*)x=w(w^*x)=0$.
+The orthogonal complement of $\operatorname{span}\{w\}$
+has dimension $m-1$. Therefore the eigenvalues of $ww^*$
+are $\|w\|_2^2$ once and zero $m-1$ times.
+
+The matrix $\lambda I_m-ww^*$ has the same eigenvectors,
+with corresponding eigenvalues $\lambda-\|w\|_2^2$ and
+$\lambda$. Taking their product,
+\[
+\boxed{\det(\lambda I_m-ww^*)=
+\lambda^{m-1}(\lambda-\|w\|_2^2).}
+\]
+If $w=0$, this reduces to $\lambda^m$, which is the
+determinant of $\lambda I_m$. For $m=1$, the factor
+$\lambda^0$ is interpreted as the constant polynomial one.
+
+\textbf{The matrix determinant lemma.}
+A related and useful identity is
+\[
+\boxed{\det(B+uv^*)=\det(B)(1+v^*B^{-1}u)}
+\]
+for an invertible matrix $B$ and vectors $u,v$.
+
+To prove it, write $B+uv^*=B(I+B^{-1}uv^*)$.
+For arbitrary vectors $a,b$, column $j$ of $I+ab^*$ is
+$e_j+a\overline{b_j}$. In the multilinear determinant
+expansion, every term containing $a$ in two or more columns
+vanishes because those columns are proportional.
+The term containing only identity columns contributes $1$.
+The term containing $a$ only in column $j$ contributes
+$\overline{b_j}a_j$. Thus
+\[
+\det(I+ab^*)=1+\sum_{j=1}^m\overline{b_j}a_j=1+b^*a.
+\]
+Taking $a=B^{-1}u$ and $b=v$ proves the lemma.
+We will use it in the rank-one eigenvalue problem below.
+\end{solution}
+
+\begin{problem}
+Let $P$ be a projector, meaning $P^2=P$. Prove that
+\[
+\ker(P)\cap\operatorname{range}(P)=\{0\}.
+\]
+\end{problem}
+\begin{solution}
+First observe that $P$ acts as the identity on its range.
+Indeed, if $y\in\operatorname{range}(P)$, there is a vector
+$x$ such that $y=Px$. Hence
+\[
+Py=P(Px)=P^2x=Px=y.
+\]
+Now suppose $y$ belongs to both the range and the kernel.
+Since $y\in\ker(P)$, we have $Py=0$. Since it is in
+the range, we also know $Py=y$. Therefore $y=0$.
+Conversely, zero belongs to both subspaces because $P0=0$.
+Thus
+\[
+\boxed{\ker(P)\cap\operatorname{range}(P)=\{0\}.}
+\]
+
+There is also a useful geometric interpretation. Every
+vector $x$ can be written as
+\[
+x=Px+(I-P)x.
+\]
+The first term is in the range, and the second belongs to the
+kernel since $P(I-P)x=Px-P^2x=0$. The trivial intersection
+makes the decomposition unique. The ambient space is thus
+the direct sum of the range and kernel.
+
+An arbitrary projector need not be orthogonal; the two
+subspaces are orthogonal precisely when the projector is
+orthogonal.
+\end{solution}
+
+\begin{problem}
+Let $q_1,\ldots,q_n$ be an orthonormal basis for a subspace
+$V\subseteq\C^m$, where $m>n$. Let
+$Q=\begin{pmatrix}q_1&\cdots&q_n\end{pmatrix}$.
+Prove that the orthogonal projector onto $V$ is $QQ^*$.
+\end{problem}
+\begin{solution}
+The columns of $Q$ are orthonormal, so
+\[
+q_i^*q_j=\begin{cases}1,&i=j,\\0,&i\neq j,\end{cases}
+\qquad Q^*Q=I_n.
+\]
+But $QQ^*$ is an $m\times m$ matrix; since $m>n$, it has
+rank $n$ and is not the identity.
+
+Given $x\in\C^m$, write its orthogonal projection as
+$p=Qc$, where $c\in\C^n$ is unknown.
+The residual $x-p$ must be orthogonal to each column of $Q$.
+Equivalently,
+\[
+Q^*(x-Qc)=0.
+\]
+Using $Q^*Q=I_n$, we obtain $c=Q^*x$. Substituting
+into $p=Qc$ gives
+\[
+p=QQ^*x,
+\qquad\boxed{P=QQ^*.}
+\]
+We can verify the result directly. The vector $Px$ belongs
+to $V$, and
+\[
+Q^*(x-Px)=Q^*x-Q^*QQ^*x=0,
+\]
+so $x-Px\in V^\perp$. These properties characterize the
+orthogonal projection.
+
+Furthermore,
+\[
+P^2=Q(Q^*Q)Q^*=QQ^*=P,
+\qquad P^*=(QQ^*)^*=QQ^*=P.
+\]
+Hence $P$ is both idempotent and Hermitian, as expected.
+\end{solution}
+
+\begin{problem}
+Let $D=\operatorname{diag}(d_1,\ldots,d_m)$ have distinct
+real diagonal entries, and let $w=(w_1,\ldots,w_m)^T\in\R^m$.
+Set $A=D+ww^T$.
+Prove that for $\lambda\notin\{d_1,\ldots,d_m\}$,
+$\lambda$ is an eigenvalue of $A$ if and only if
+\[
+f(\lambda)=1+\sum_{j=1}^m\frac{w_j^2}{d_j-\lambda}=0.
+\]
+Show that if every $w_j\neq0$, the equation accounts for
+all eigenvalues of $A$, and explain the case of zero entries.
+\end{problem}
+\begin{solution}
+This is a rank-one modification of a diagonal matrix.
+The rational equation $f(\lambda)=0$ is called the
+\emph{secular equation}.
+
+\textbf{Step 1: Derive the equation.}
+For $\lambda$ different from all the $d_j$, the matrix
+$D-\lambda I$ is invertible, and
+\[
+(D-\lambda I)^{-1}=\operatorname{diag}\left(
+\frac1{d_1-\lambda},\ldots,\frac1{d_m-\lambda}\right).
+\]
+Using the determinant lemma proved earlier,
+\begin{align*}
+\det(A-\lambda I)
+&=\det(D-\lambda I+ww^T)\\
+&=\det(D-\lambda I)\left(1+w^T(D-\lambda I)^{-1}w\right)\\
+&=\prod_{j=1}^m(d_j-\lambda)
+\left(1+\sum_{j=1}^m\frac{w_j^2}{d_j-\lambda}\right).
+\end{align*}
+Since the product is nonzero under our hypothesis, we have
+$\det(A-\lambda I)=0$ if and only if $f(\lambda)=0$.
+
+\textbf{Step 2: What happens at the poles?}
+Expanding the preceding determinant formula gives
+\[
+\boxed{
+\det(A-\lambda I)
+=\prod_{j=1}^m(d_j-\lambda)
++\sum_{j=1}^m w_j^2\prod_{\ell\neq j}(d_\ell-\lambda).
+}
+\]
+Both sides are polynomials agreeing away from finitely many
+points; hence they agree everywhere.
+
+Taking $\lambda=d_i$ makes the first product and every
+summand except the $i$th vanish. Thus
+\[
+\det(A-d_iI)=w_i^2\prod_{\ell\neq i}(d_\ell-d_i).
+\]
+The $d_j$ are distinct, so this expression is nonzero
+exactly when $w_i\neq0$. Consequently if every $w_i\neq0$,
+no $d_i$ is an eigenvalue; the secular equation then
+accounts for all eigenvalues.
+
+If $w_i=0$, notice directly that
+\[
+Ae_i=De_i+w(w^Te_i)=d_ie_i.
+\]
+Thus $d_i$ is an eigenvalue. It must be included separately.
+
+More precisely, let $J=\{j:w_j\neq0\}$. By permuting
+coordinates we can split $A$ into the unchanged diagonal
+entries $d_i$ for $i\notin J$ and the rank-one updated
+block indexed by $J$. The latter block has eigenvalues
+given by
+\[
+1+\sum_{j\in J}\frac{w_j^2}{d_j-\lambda}=0,
+\qquad \lambda\neq d_j\text{ for }j\in J.
+\]
+An eigenvalue of this block may coincide with an unchanged
+$d_i$, contributing additional multiplicity. If $J$ is empty,
+the matrix is simply $D$.
+
+\textbf{Step 3: An important additional observation.}
+Assume all $w_j\neq0$, and reorder the diagonal entries as
+$d_1<\cdots<d_m$. Differentiating away from the poles gives
+\[
+f'(\lambda)=\sum_{j=1}^m\frac{w_j^2}{(d_j-\lambda)^2}>0.
+\]
+Thus $f$ is strictly increasing on each interval between
+successive poles. On $(d_j,d_{j+1})$, the left limit is
+$-\infty$ and the right limit is $+\infty$. By continuity
+and strict monotonicity there is exactly one root in each
+such interval. On $(d_m,\infty)$, the left limit is
+$-\infty$ and the limit at infinity is $1$, so there is
+exactly one more root. There are no roots below $d_1$,
+because all terms in the sum are positive there.
+
+Therefore the ordered eigenvalues satisfy
+\[
+\boxed{d_1<\lambda_1<d_2<\lambda_2<
+\cdots<d_m<\lambda_m.}
+\]
+This strict interlacing is useful for locating the updated
+eigenvalues numerically.
+\end{solution}
+
+\begin{problem}
+Suppose $A$ is Hermitian positive definite and $A=R^*R$
+is its Cholesky factorization. Prove that
+\[
+\|R\|_2=\|R^*\|_2=\|A\|_2^{1/2}.
+\]
+\end{problem}
+\begin{solution}
+A matrix and its conjugate transpose have the same singular
+values. Indeed, if $R=U\Sigma V^*$ is an SVD, then
+$R^*=V\Sigma U^*$ is an SVD of the conjugate transpose.
+As the induced two-norm equals the largest singular value,
+$\|R\|_2=\|R^*\|_2$.
+
+For any unit vector $x$, we have
+\[
+\|Rx\|_2^2=x^*R^*Rx=x^*Ax.
+\]
+Maximizing over unit vectors,
+\[
+\|R\|_2^2=\max_{\|x\|_2=1}x^*Ax.
+\]
+Since $A$ is Hermitian positive definite, expansion in its
+orthonormal eigenbasis shows that the maximum of this
+quadratic form is its largest eigenvalue. Moreover, its
+largest eigenvalue equals its largest singular value.
+Thus
+\[
+\|R\|_2^2=\lambda_{\max}(A)=\|A\|_2.
+\]
+Taking square roots yields
+\[
+\boxed{\|R\|_2=\|R^*\|_2=\sqrt{\|A\|_2}.}
+\]
+In fact, $\|R^*R\|_2=\|R\|_2^2$ holds for every matrix $R$,
+not only a Cholesky factor.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{m\times m}$ be symmetric. Define its Rayleigh
+quotient $R(x)$ and show that if $Av=\lambda v$, $v\neq0$,
+then $R(v)=\lambda$ and $\nabla R(v)=0$.
+\end{problem}
+\begin{solution}
+The Rayleigh quotient of $A$ at a nonzero vector $x$ is
+\[
+\boxed{R(x)=\frac{x^TAx}{x^Tx},\qquad x\neq0.}
+\]
+The denominator makes this quotient independent of the
+length of $x$, since $R(cx)=R(x)$ for every nonzero scalar
+$c$. For a unit vector it reduces to $x^TAx$.
+
+\textbf{Step 1: Evaluate at an eigenvector.}
+If $Av=\lambda v$, then
+\[
+R(v)=\frac{v^TAv}{v^Tv}=\frac{\lambda v^Tv}{v^Tv}
+=\boxed{\lambda}.
+\]
+
+\textbf{Step 2: Compute the gradient.}
+Let $g(x)=x^TAx$ and $h(x)=x^Tx$. Since $A$ is symmetric,
+\[
+\nabla g(x)=(A+A^T)x=2Ax,\qquad \nabla h(x)=2x.
+\]
+To see the first identity explicitly, write
+$g(x)=\sum_{i,j}a_{ij}x_ix_j$. Then
+\[
+\frac{\partial g}{\partial x_k}
+=\sum_j a_{kj}x_j+\sum_i a_{ik}x_i=2(Ax)_k.
+\]
+Using the quotient rule,
+\begin{align*}
+\nabla R(x)
+&=\frac{h(x)\nabla g(x)-g(x)\nabla h(x)}{h(x)^2}\\
+&=\frac{2(x^Tx)Ax-2(x^TAx)x}{(x^Tx)^2}\\
+&=\frac{2}{x^Tx}(Ax-R(x)x).
+\end{align*}
+Thus
+\[
+\boxed{\nabla R(x)=\frac{2}{x^Tx}(Ax-R(x)x).}
+\]
+
+\textbf{Step 3: Substitute the eigenvector.}
+Since $Av=\lambda v$ and $R(v)=\lambda$,
+\[
+\nabla R(v)=\frac{2}{v^Tv}(\lambda v-\lambda v)=0.
+\]
+The converse holds as well: if a nonzero vector $x$
+satisfies $\nabla R(x)=0$, then $Ax=R(x)x$.
+Thus nonzero stationary points of the Rayleigh quotient
+are exactly the eigenvectors.
+
+This explains the close connection between eigenvalue
+problems, optimization, and the Rayleigh quotient.
+\end{solution}
+
+\begin{problem}
+Let $T$ be a real symmetric tridiagonal matrix with
+diagonal entries $a_1,\ldots,a_m$ and subdiagonal and
+superdiagonal entries $b_1,\ldots,b_{m-1}$:
+\[
+T=\begin{pmatrix}
+a_1&b_1&0&\cdots&0\\
+b_1&a_2&b_2&\ddots&\vdots\\
+0&b_2&a_3&\ddots&0\\
+\vdots&\ddots&\ddots&\ddots&b_{m-1}\\
+0&\cdots&0&b_{m-1}&a_m
+\end{pmatrix}.
+\]
+Let $T_k$ be its leading $k\times k$ principal submatrix.
+Define $p_k(x)=\det(T_k-xI_k)$ and $p_0(x)=1$.
+Prove that for $k=2,\ldots,m$,
+\[
+p_k(x)=(a_k-x)p_{k-1}(x)-b_{k-1}^2p_{k-2}(x).
+\]
+\end{problem}
+\begin{solution}
+The leading principal submatrix $T_k$ consists of the
+first $k$ rows and the first $k$ columns. Our convention
+in this problem is $p_k(x)=\det(T_k-xI_k)$, hence
+\[
+p_0(x)=1,\qquad p_1(x)=a_1-x.
+\]
+For $k=2$ we can calculate directly:
+\[
+p_2(x)=\begin{vmatrix}a_1-x&b_1\\b_1&a_2-x\end{vmatrix}
+=(a_2-x)p_1(x)-b_1^2p_0(x).
+\]
+
+Now consider $k\geq3$. The only possibly nonzero entries
+of the last row of $T_k-xI_k$ are $b_{k-1}$ and $a_k-x$.
+Expanding along that row,
+\[
+p_k(x)=(a_k-x)p_{k-1}(x)-b_{k-1}\det(M),
+\]
+where $M$ is obtained by deleting row $k$ and column
+$k-1$. The sign of this cofactor is
+$(-1)^{k+(k-1)}=-1$.
+
+The last column of $M$ is the last column of $T_k-xI_k$
+with its final entry removed. It has only one possibly
+nonzero entry, namely $b_{k-1}$ in its final position.
+More explicitly, $M$ has the block form
+\[
+M=\begin{pmatrix}T_{k-2}-xI_{k-2}&0\\
+r^T&b_{k-1}\end{pmatrix},
+\]
+where $r^T$ is the part of the original $(k-1)$st row
+that lies in the first $k-2$ columns.
+Since this is block lower triangular,
+\[
+\det(M)=b_{k-1}\det(T_{k-2}-xI_{k-2})
+=b_{k-1}p_{k-2}(x).
+\]
+Substituting into the last-row expansion yields
+\[
+\boxed{p_k(x)=(a_k-x)p_{k-1}(x)-b_{k-1}^2p_{k-2}(x).}
+\]
+
+\textbf{Why is the recurrence useful?}
+Once $p_0(x)$ and $p_1(x)$ have been evaluated, only
+a constant number of arithmetic operations is needed
+to obtain each successive value. Evaluating $p_m(x)$
+therefore takes a number of operations proportional to
+$m$, rather than requiring a dense determinant calculation.
+
+If we use the alternative monic convention
+$\widetilde p_k(x)=\det(xI_k-T_k)$, then
+$\widetilde p_k(x)=(-1)^kp_k(x)$ and the recurrence is
+\[
+\widetilde p_k(x)=(x-a_k)\widetilde p_{k-1}(x)
+-b_{k-1}^2\widetilde p_{k-2}(x).
+\]
+These identities are the starting point for Sturm
+sequence techniques for locating eigenvalues of symmetric
+tridiagonal matrices.
+\end{solution}
+
+\begin{problem}
+Arnoldi iteration constructs an orthonormal sequence
+$q_1,q_2,\ldots$ for a square matrix $A\in\C^{m\times m}$.
+\begin{enumerate}
+\item[(a)] If the iteration has computed $q_1,\ldots,q_n$
+and does not break down at step $n$, where $n<m$, prove that
+\[
+Aq_n=h_{1,n}q_1+\cdots+h_{n,n}q_n+h_{n+1,n}q_{n+1}.
+\]
+\item[(b)] If the iteration starts with $q_1=b/\|b\|_2$ for
+$b\neq0$, prove that, after producing $n$ vectors without
+breakdown,
+\[
+\operatorname{span}\{q_1,\ldots,q_n\}
+=\operatorname{span}\{b,Ab,\ldots,A^{n-1}b\}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Background.} The Krylov subspace of order $n$
+generated by $A$ and $b$ is defined by
+\[
+\mathcal K_n(A,b)=\operatorname{span}\{b,Ab,\ldots,A^{n-1}b\}.
+\]
+These successive matrix-vector products may become nearly
+linearly dependent in numerical computations. Arnoldi
+iteration constructs an orthonormal basis of this subspace
+instead.
+
+\textbf{(a)} At step $n$, Arnoldi first forms the vector
+$Aq_n$. It then removes the components along the already
+computed orthonormal vectors $q_1,\ldots,q_n$.
+In exact arithmetic, define
+\[
+h_{j,n}=q_j^*Aq_n,\qquad j=1,\ldots,n.
+\]
+The remaining vector after orthogonalization is
+\[
+r=Aq_n-\sum_{j=1}^n h_{j,n}q_j.
+\]
+We check its orthogonality to the existing basis:
+\[
+q_i^*r=q_i^*Aq_n-\sum_{j=1}^n h_{j,n}q_i^*q_j
+=h_{i,n}-h_{i,n}=0.
+\]
+Set $h_{n+1,n}=\|r\|_2$. If this quantity is zero,
+Arnoldi cannot normalize $r$ and has a breakdown.
+Otherwise take
+\[
+q_{n+1}=\frac{r}{h_{n+1,n}}.
+\]
+This is a new unit vector orthogonal to every previous
+basis vector. Rearranging the definition of $r$ gives
+the Arnoldi relation
+\[
+\boxed{Aq_n=\sum_{j=1}^n h_{j,n}q_j+h_{n+1,n}q_{n+1}.}
+\]
+
+To understand the matrix form, let $Q_n=(q_1,\ldots,q_n)$
+and $Q_{n+1}=(q_1,\ldots,q_{n+1})$. Collecting the
+relations for the first $n$ steps,
+\[
+AQ_n=Q_{n+1}\overline H_n,
+\]
+where $\overline H_n\in\C^{(n+1)\times n}$ has entries
+$h_{ij}=0$ whenever $i>j+1$. Such a matrix has upper
+Hessenberg structure: entries below the first subdiagonal
+are zero. If $H_n$ consists of its first $n$ rows, then
+\[
+AQ_n=Q_nH_n+h_{n+1,n}q_{n+1}e_n^T.
+\]
+Here $e_n$ is the last coordinate vector in $\C^n$.
+Multiplication by $Q_n^*$ gives $H_n=Q_n^*AQ_n$.
+
+If Arnoldi reaches a full orthonormal basis of $\C^m$,
+the final relation is $AQ_m=Q_mH_m$ with $Q_m$ unitary.
+Multiplying by $Q_m^*$ gives the Hessenberg factorization
+$A=Q_mH_mQ_m^*$.
+
+\textbf{(b)} We show by induction that the Arnoldi vectors
+span the Krylov subspace.
+
+For $n=1$, $q_1=b/\|b\|_2$ is a nonzero scalar multiple
+of $b$, so
+\[
+\operatorname{span}\{q_1\}=\mathcal K_1(A,b).
+\]
+Suppose the result holds for some $n$. In particular,
+$q_n\in\mathcal K_n(A,b)$, so
+\[
+q_n=\sum_{j=0}^{n-1}\alpha_jA^jb
+\]
+for suitable coefficients. Multiplying by $A$,
+\[
+Aq_n=\sum_{j=0}^{n-1}\alpha_jA^{j+1}b
+\in\mathcal K_{n+1}(A,b).
+\]
+The earlier basis vectors also belong to
+$\mathcal K_{n+1}(A,b)$ because Krylov subspaces are nested.
+By part (a), when there is no breakdown,
+\[
+q_{n+1}
+=\frac{Aq_n-\sum_{j=1}^n h_{j,n}q_j}{h_{n+1,n}}.
+\]
+Every term on the right lies in $\mathcal K_{n+1}(A,b)$,
+and the denominator is nonzero. Hence
+\[
+\operatorname{span}\{q_1,\ldots,q_{n+1}\}
+\subseteq\mathcal K_{n+1}(A,b).
+\]
+The left-hand side has dimension $n+1$ because its
+vectors are orthonormal. The right-hand side is spanned
+by $n+1$ vectors and therefore cannot have dimension
+greater than $n+1$. Thus the spaces are equal.
+By induction,
+\[
+\boxed{\operatorname{span}\{q_1,\ldots,q_n\}
+=\mathcal K_n(A,b).}
+\]
+
+\textbf{Remark on breakdown.}
+If $h_{n+1,n}=0$ in exact arithmetic, then $Aq_n$ already
+belongs to $\mathcal K_n$. The earlier Arnoldi relations
+also imply $Aq_j\in\mathcal K_n$ for $j<n$.
+Thus $A\mathcal K_n\subseteq\mathcal K_n$; the Krylov
+subspace has become invariant under $A$. This is often
+called a happy breakdown.
+\end{solution}
+
+\begin{problem}
+Prove that every complex square matrix $A\in\C^{m\times m}$
+has a Schur factorization
+\[
+A=UTU^*,
+\]
+where $U$ is unitary and $T$ is upper triangular.
+\end{problem}
+\begin{solution}
+Unlike diagonalization, Schur factorization exists even
+when the matrix does not possess a basis of eigenvectors.
+We prove the theorem by induction on the order $m$.
+
+\textbf{Base case.} For $m=1$, the matrix $A$ is already
+triangular, so choosing $U=(1)$ gives the result.
+
+\textbf{Induction step.} Assume the result is valid
+for all complex matrices of order $m-1$.
+
+By the fundamental theorem of algebra, the characteristic
+polynomial of $A$ has a complex root $\lambda_1$.
+Choose a corresponding unit eigenvector $q_1$:
+\[
+Aq_1=\lambda_1q_1,\qquad \|q_1\|_2=1.
+\]
+Complete $q_1$ to an orthonormal basis
+$q_1,\ldots,q_m$ of $\C^m$ by extending it to a basis
+and applying Gram--Schmidt. Then
+$Q=\begin{pmatrix}q_1&\cdots&q_m\end{pmatrix}$ is unitary.
+
+Compute the first column of $Q^*AQ$:
+\[
+Q^*Aq_1=\lambda_1 Q^*q_1=\lambda_1 e_1.
+\]
+Therefore $Q^*AQ$ has block upper triangular form
+\[
+Q^*AQ=\begin{pmatrix}\lambda_1&r^*\\0&B\end{pmatrix},
+\]
+where $B$ is a square matrix of order $m-1$.
+The induction hypothesis provides $B=WT_1W^*$, with $W$
+unitary and $T_1$ upper triangular.
+
+Define the unitary block diagonal matrix
+\[
+Z=\begin{pmatrix}1&0\\0&W\end{pmatrix}.
+\]
+We can now triangularize the remaining block:
+\begin{align*}
+Z^*Q^*AQZ
+&=\begin{pmatrix}1&0\\0&W^*\end{pmatrix}
+\begin{pmatrix}\lambda_1&r^*\\0&B\end{pmatrix}
+\begin{pmatrix}1&0\\0&W\end{pmatrix}\\
+&=\begin{pmatrix}\lambda_1&r^*W\\0&W^*BW\end{pmatrix}\\
+&=\begin{pmatrix}\lambda_1&r^*W\\0&T_1\end{pmatrix}
+=:T.
+\end{align*}
+Since $T_1$ is upper triangular, $T$ is upper triangular.
+
+Now let $U=QZ$. A product of unitary matrices is unitary,
+and $U^*AU=T$. Multiplying by $U$ on the left and $U^*$
+on the right gives
+\[
+\boxed{A=UTU^*.}
+\]
+This completes the induction.
+
+Because $A$ and $T$ are similar, they have the same
+eigenvalues. Since $T$ is triangular, its diagonal entries
+are the eigenvalues of $A$, including their algebraic
+multiplicities.
+
+\textbf{Remark.} The complex field is important here.
+A real matrix may have nonreal eigenvalues and cannot
+always be triangularized by a real orthogonal similarity.
+The real Schur form permits $2\times2$ diagonal blocks
+corresponding to complex-conjugate pairs of eigenvalues.
+\end{solution}
+
+\begin{problem}
+Assume $A\in\R^{m\times m}$ is symmetric. Consider
+the shifted QR algorithm, with $A^{(0)}=A$, and for each
+$k\geq1$ choose a real shift $\mu^{(k)}$ and compute
+\[
+A^{(k-1)}-\mu^{(k)}I=Q^{(k)}R^{(k)},
+\qquad
+A^{(k)}=R^{(k)}Q^{(k)}+\mu^{(k)}I.
+\]
+Let
+\[
+Q_k=Q^{(1)}\cdots Q^{(k)},
+\qquad R_k=R^{(k)}\cdots R^{(1)}.
+\]
+Show that
+\[
+A^{(k)}=Q_k^TAQ_k
+\]
+and
+\[
+(A-\mu^{(k)}I)\cdots(A-\mu^{(1)}I)=Q_kR_k.
+\]
+\end{problem}
+\begin{solution}
+The shifted QR algorithm is fundamental to numerical
+eigenvalue computation. The superscript $(k)$ labels
+the iteration number; it does not denote a matrix power.
+Each $Q^{(k)}$ is square orthogonal, and each $R^{(k)}$
+is upper triangular.
+
+\textbf{Step 1: One QR step is an orthogonal similarity.}
+Start with
+\[
+A^{(k-1)}-\mu^{(k)}I=Q^{(k)}R^{(k)}.
+\]
+Multiply on the left by $(Q^{(k)})^T$ and on the right
+by $Q^{(k)}$. Orthogonality gives
+\begin{align*}
+&(Q^{(k)})^T(A^{(k-1)}-\mu^{(k)}I)Q^{(k)}\\
+&\qquad=(Q^{(k)})^TQ^{(k)}R^{(k)}Q^{(k)}
+=R^{(k)}Q^{(k)}.
+\end{align*}
+Since $(Q^{(k)})^T\mu^{(k)}IQ^{(k)}=\mu^{(k)}I$,
+rearrangement yields
+\[
+\boxed{A^{(k)}=(Q^{(k)})^TA^{(k-1)}Q^{(k)}.}
+\]
+Thus each iteration preserves the eigenvalues of the
+previous matrix, and each $A^{(k)}$ remains symmetric.
+No inverse of $R^{(k)}$ is involved.
+
+\textbf{Step 2: Combine the successive transformations.}
+For $k=1$,
+\[
+A^{(1)}=(Q^{(1)})^TAQ^{(1)}=Q_1^TAQ_1.
+\]
+For the second step,
+\begin{align*}
+A^{(2)}
+&=(Q^{(2)})^TA^{(1)}Q^{(2)}\\
+&=(Q^{(2)})^T(Q^{(1)})^TAQ^{(1)}Q^{(2)}\\
+&=(Q^{(1)}Q^{(2)})^TA(Q^{(1)}Q^{(2)}).
+\end{align*}
+This suggests the cumulative identity.
+Assuming $A^{(k-1)}=Q_{k-1}^TAQ_{k-1}$, we have
+\begin{align*}
+A^{(k)}
+&=(Q^{(k)})^TQ_{k-1}^TAQ_{k-1}Q^{(k)}\\
+&=(Q_{k-1}Q^{(k)})^TA(Q_{k-1}Q^{(k)})\\
+&=Q_k^TAQ_k.
+\end{align*}
+Induction therefore proves
+\[
+\boxed{A^{(k)}=Q_k^TAQ_k.}
+\]
+
+\textbf{Step 3: Derive the cumulative QR factorization.}
+Define the matrix polynomial
+\[
+P_k(A)=(A-\mu^{(k)}I)\cdots(A-\mu^{(1)}I).
+\]
+For $k=1$, the statement $P_1(A)=Q_1R_1$ is simply the
+first shifted QR factorization.
+
+Assume $P_{k-1}(A)=Q_{k-1}R_{k-1}$. Then
+\[
+P_k(A)=(A-\mu^{(k)}I)Q_{k-1}R_{k-1}.
+\]
+We need to move the factor $Q_{k-1}$ to the left.
+From Step 2,
+\[
+A^{(k-1)}=Q_{k-1}^TAQ_{k-1}.
+\]
+Multiplying by $Q_{k-1}$ on the left yields
+$Q_{k-1}A^{(k-1)}=AQ_{k-1}$, since $Q_{k-1}$ is orthogonal.
+Consequently,
+\begin{align*}
+(A-\mu^{(k)}I)Q_{k-1}
+&=Q_{k-1}(A^{(k-1)}-\mu^{(k)}I)\\
+&=Q_{k-1}Q^{(k)}R^{(k)}.
+\end{align*}
+Using this in the expression for $P_k(A)$ gives
+\begin{align*}
+P_k(A)
+&=Q_{k-1}Q^{(k)}R^{(k)}R_{k-1}\\
+&=Q_kR_k.
+\end{align*}
+This proves by induction that
+\[
+\boxed{(A-\mu^{(k)}I)\cdots(A-\mu^{(1)}I)=Q_kR_k.}
+\]
+Observe that $Q_k$ is a product of orthogonal matrices, so
+is itself orthogonal, and $R_k$ is upper triangular as a
+product of upper triangular matrices. Thus the result is
+indeed a QR factorization of the shifted matrix polynomial.
+
+\textbf{What do these identities tell us?}
+If all the shifts are zero, then $P_k(A)=A^k$ and
+\[
+A^k=Q_kR_k.
+\]
+Therefore the unshifted QR algorithm is closely related to
+taking repeated powers of $A$ while maintaining an
+orthogonal basis.
+
+For general shifts, if $Av=\lambda v$, then
+\[
+P_k(A)v=\left(\prod_{j=1}^k(\lambda-\mu^{(j)})\right)v.
+\]
+A shift near an eigenvalue makes the corresponding factor
+small. Suitable shifts exploit this property to accelerate
+convergence. The algebraic identities hold for any real
+shifts; convergence depends on the matrix and shift strategy.
+\end{solution}
