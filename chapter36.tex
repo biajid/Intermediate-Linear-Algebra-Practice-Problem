@@ -1,0 +1,1411 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics VIII: QR, SVD, and Saddle Points]{Advanced Topics VIII: Spectral Algorithms and Saddle-Point Systems}
+\label{chap:advanced-topics-viii}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 15, 2018, supplied in \texttt{tma4205\_h18.pdf}.
+All five problems, including the optional final problem, are
+presented in their original order, with detailed derivations
+and corrected mathematical statements.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+This chapter studies the relationship between the spectrum
+of a matrix and the behavior of iterative algorithms. We
+also introduce Schur complement reduction for saddle-point
+systems, orthogonal bidiagonalization, and finite termination
+of Krylov subspace methods.
+
+\begin{problem}
+Let $n\geq2$ and consider the symmetric matrix
+\[
+A=\begin{pmatrix}
+1&a&\cdots&a\\
+a&1&\cdots&a\\
+\vdots&\vdots&\ddots&\vdots\\
+a&a&\cdots&1
+\end{pmatrix}\in\R^{n\times n}.
+\]
+Prove that $A$ is positive definite if and only if
+\[
+-\frac1{n-1}<a<1.
+\]
+Also prove that the Jacobi iteration for $Ax=b$
+converges to the unique solution for every initial guess
+if and only if
+\[
+-\frac1{n-1}<a<\frac1{n-1}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Recognize the matrix structure.}
+
+Let $e=(1,1,\ldots,1)^T\in\R^n$. The matrix $ee^T$
+has every entry equal to one, so
+\[
+\boxed{A=(1-a)I+aee^T.}
+\]
+Instead of computing a large characteristic polynomial,
+we can use this simple rank-one structure to find the
+entire spectrum.
+
+The action of $ee^T$ on any vector $x$ is
+\[
+ee^Tx=(e^Tx)e.
+\]
+In particular, since $e^Te=n$,
+\[
+ee^Te=ne.
+\]
+Thus $e$ is an eigenvector of $ee^T$ associated with
+eigenvalue $n$.
+
+Now suppose $x\perp e$. Then $e^Tx=0$, so
+$ee^Tx=0$. Every nonzero vector in the orthogonal
+complement of $e$ is therefore an eigenvector of $ee^T$
+associated with eigenvalue zero. This complement has
+dimension $n-1$. We have thus accounted for a full
+basis of eigenvectors.
+
+\textbf{Step 2: Find the eigenvalues of $A$.}
+
+For the direction $e$,
+\[
+Ae=(1-a)e+aee^Te=(1-a+na)e
+=\bigl(1+(n-1)a\bigr)e.
+\]
+For $x\perp e$,
+\[
+Ax=(1-a)x+aee^Tx=(1-a)x.
+\]
+Consequently, the eigenvalues, counted with
+multiplicities, are
+\[
+\boxed{
+\begin{array}{ll}
+\lambda_{\parallel}=1+(n-1)a
+&\text{(one dimension)},\\
+\lambda_{\perp}=1-a
+&\text{($n-1$ dimensions)}.
+\end{array}
+}
+\]
+When $a=0$, both values coincide and $A=I$. The
+eigenspace is then the whole of $\R^n$.
+
+Since $A$ is symmetric, it is positive definite if and
+only if all its eigenvalues are strictly positive.
+Thus
+\[
+1+(n-1)a>0,\qquad 1-a>0.
+\]
+Solving both inequalities gives
+\[
+\boxed{A\text{ is SPD}\iff -\frac1{n-1}<a<1.}
+\]
+
+An alternative interpretation is obtained by decomposing
+$x$ into parallel and perpendicular components:
+\[
+x=x_{\parallel}+x_{\perp},\qquad
+x_{\parallel}=\frac{e^Tx}{n}e,\quad x_{\perp}\perp e.
+\]
+Then
+\[
+x^TAx=\bigl(1+(n-1)a\bigr)\|x_{\parallel}\|_2^2
++(1-a)\|x_{\perp}\|_2^2.
+\]
+This gives the same positivity condition directly from
+the quadratic form.
+
+\textbf{Step 3: Construct the Jacobi iteration matrix.}
+
+For a general matrix $A$, let $D$ denote its diagonal
+part. The Jacobi method is
+\[
+x^{(k+1)}=D^{-1}\bigl(b-(A-D)x^{(k)}\bigr).
+\]
+Equivalently,
+\[
+x^{(k+1)}=(I-D^{-1}A)x^{(k)}+D^{-1}b.
+\]
+In our problem all diagonal entries are one, so $D=I$.
+Therefore
+\[
+x^{(k+1)}=G_Jx^{(k)}+b,\qquad G_J=I-A.
+\]
+
+A stationary iteration converges to the unique fixed point
+for every initial guess if and only if its iteration
+matrix has spectral radius less than one. Indeed,
+if $x_*$ is the fixed point and $d^{(k)}=x_*-x^{(k)}$,
+then
+\[
+d^{(k+1)}=G_Jd^{(k)},\qquad d^{(k)}=G_J^kd^{(0)}.
+\]
+Convergence for every initial error is equivalent to
+$G_J^k\to0$, or $\rho(G_J)<1$.
+
+The eigenvectors of $G_J=I-A$ are exactly those of
+$A$ (with the eigenvalues transformed by $1-\lambda$).
+Thus the eigenvalues of $G_J$ are
+\[
+\mu_{\parallel}=1-\bigl(1+(n-1)a\bigr)=-(n-1)a,
+\qquad
+\mu_{\perp}=1-(1-a)=a.
+\]
+Since $n\geq2$,
+\[
+\rho(G_J)=\max\{(n-1)|a|,|a|\}=(n-1)|a|.
+\]
+Therefore
+\[
+\boxed{\text{Jacobi converges from every initial guess}
+\iff |a|<\frac1{n-1}.}
+\]
+This condition also ensures that $A$ is nonsingular.
+
+\textbf{An important observation.}
+
+Positive definiteness of a matrix by itself does not
+guarantee convergence of the ordinary Jacobi method.
+For example, take $n=3$ and $a=3/4$. Then
+\[
+A=\begin{pmatrix}
+1&3/4&3/4\\3/4&1&3/4\\3/4&3/4&1
+\end{pmatrix}
+\]
+has positive eigenvalues $5/2,1/4,1/4$, so it is SPD.
+Nevertheless, Jacobi's spectral radius is $3/2>1$.
+An initial error with a nonzero component along $e$
+grows in magnitude by a factor $3/2$ in each iteration.
+
+Thus each iterative method has its own convergence
+requirements. The fact that CG converges for SPD
+systems does not imply that every other iterative
+method does as well.
+\end{solution}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}2&\varepsilon\\\varepsilon&1\end{pmatrix},
+\qquad \varepsilon>0.
+\]
+\begin{enumerate}
+\item[(a)] Perform one shifted QR iteration using the shift
+$\mu=1$, and use a Givens rotation to compute the QR
+factorization. Explain why this is a reasonable shift.
+\item[(b)] The unshifted QR iteration produces
+\[
+T_1=\frac1{4+\varepsilon^2}
+\begin{pmatrix}
+8+5\varepsilon^2&2\varepsilon-\varepsilon^3\\
+2\varepsilon-\varepsilon^3&4-2\varepsilon^2
+\end{pmatrix}.
+\]
+Use Taylor expansions around $\varepsilon=0$ to compare
+the accuracy of the shifted and unshifted iterates.
+Discuss the respective rates at which the off-diagonal
+entries approach zero and the diagonal entries approximate
+the eigenvalues.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Recall the shifted QR iteration.}
+
+Given a symmetric matrix $T$, choose a shift $\mu$ and
+compute
+\[
+T-\mu I=QR,\qquad T_{\mathrm{new}}=RQ+\mu I.
+\]
+As we have seen in previous chapters,
+\[
+T_{\mathrm{new}}
+=Q^T(T-\mu I)Q+\mu I=Q^TTQ.
+\]
+Thus the shifted iterate has exactly the same eigenvalues
+as $T$ in exact arithmetic.
+
+When $\varepsilon$ is small, the matrix in this problem
+is nearly diagonal, with diagonal entries two and one.
+The bottom-right entry $\mu=1$ is therefore a reasonable
+approximation to its smaller eigenvalue. It is the
+Rayleigh quotient of $A$ evaluated at $e_2=(0,1)^T$.
+Choosing this shift can substantially accelerate the
+reduction of the off-diagonal entry.
+
+Subtracting the shift,
+\[
+T_0-\mu I=\begin{pmatrix}1&\varepsilon\\\varepsilon&0\end{pmatrix}.
+\]
+Let $\gamma=\sqrt{1+\varepsilon^2}$ and choose a
+Givens rotation
+\[
+G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},\qquad
+c=\frac1\gamma,\quad s=\frac{\varepsilon}{\gamma}.
+\]
+Since $c^2+s^2=1$, this is an orthogonal matrix that
+annihilates the subdiagonal entry:
+\begin{align*}
+R&=G(T_0-I)\\
+&=\frac1\gamma
+\begin{pmatrix}1&\varepsilon\\-\varepsilon&1\end{pmatrix}
+\begin{pmatrix}1&\varepsilon\\\varepsilon&0\end{pmatrix}\\
+&=\frac1\gamma\begin{pmatrix}
+1+\varepsilon^2&\varepsilon\\
+0&-\varepsilon^2
+\end{pmatrix}.
+\end{align*}
+Thus $Q=G^T$, so
+\[
+Q=\frac1\gamma\begin{pmatrix}1&-\varepsilon\\
+\varepsilon&1\end{pmatrix},\qquad
+R=\frac1\gamma\begin{pmatrix}
+1+\varepsilon^2&\varepsilon\\0&-\varepsilon^2
+\end{pmatrix}.
+\]
+Now reverse the factors:
+\begin{align*}
+RQ&=\frac1{1+\varepsilon^2}
+\begin{pmatrix}
+1+\varepsilon^2&\varepsilon\\
+0&-\varepsilon^2
+\end{pmatrix}
+\begin{pmatrix}1&-\varepsilon\\\varepsilon&1\end{pmatrix}\\
+&=\frac1{1+\varepsilon^2}
+\begin{pmatrix}
+1+2\varepsilon^2&-\varepsilon^3\\
+-\varepsilon^3&-\varepsilon^2
+\end{pmatrix}.
+\end{align*}
+Finally, add the shift back:
+\[
+\boxed{
+\widehat T_1=RQ+I=\frac1{1+\varepsilon^2}
+\begin{pmatrix}
+2+3\varepsilon^2&-\varepsilon^3\\
+-\varepsilon^3&1
+\end{pmatrix}.}
+\]
+We can already observe that the new off-diagonal
+magnitude is $\varepsilon^3/(1+\varepsilon^2)$,
+which is much smaller than the original value
+$\varepsilon$ when $\varepsilon\ll1$.
+
+\textbf{(b) Compare the two iterations quantitatively.}
+
+First, find the exact eigenvalues of the original matrix.
+The characteristic polynomial is
+\[
+\det(\lambda I-A)=(\lambda-2)(\lambda-1)-\varepsilon^2
+=\lambda^2-3\lambda+2-\varepsilon^2.
+\]
+Thus
+\[
+\lambda_1=\frac{3+\sqrt{1+4\varepsilon^2}}2,\qquad
+\lambda_2=\frac{3-\sqrt{1+4\varepsilon^2}}2.
+\]
+Using the Taylor expansion
+\[
+(1+t)^{1/2}=1+\frac{t}{2}-\frac{t^2}{8}
++\frac{t^3}{16}+O(t^4),
+\]
+with $t=4\varepsilon^2$, we obtain
+\begin{align*}
+\lambda_1&=2+\varepsilon^2-\varepsilon^4
++2\varepsilon^6+O(\varepsilon^8),\\
+\lambda_2&=1-\varepsilon^2+\varepsilon^4
+-2\varepsilon^6+O(\varepsilon^8).
+\end{align*}
+We compare these expansions with the diagonal entries
+of each QR iterate.
+
+\textbf{Unshifted QR.}
+
+For completeness, the unshifted factorization uses
+$c=2/\sqrt{4+\varepsilon^2}$ and
+$s=\varepsilon/\sqrt{4+\varepsilon^2}$. Hence
+\[
+Q_0=\frac1{\sqrt{4+\varepsilon^2}}
+\begin{pmatrix}2&-\varepsilon\\\varepsilon&2\end{pmatrix},
+\quad
+R_0=\frac1{\sqrt{4+\varepsilon^2}}
+\begin{pmatrix}4+\varepsilon^2&3\varepsilon\\
+0&2-\varepsilon^2\end{pmatrix}.
+\]
+Multiplication gives the matrix $T_1=R_0Q_0$ stated
+in the question.
+
+Expanding the lower diagonal entry,
+\begin{align*}
+(T_1)_{22}
+&=\frac{4-2\varepsilon^2}{4+\varepsilon^2}\\
+&=\left(1-\frac{\varepsilon^2}{2}\right)
+\left(1-\frac{\varepsilon^2}{4}
++\frac{\varepsilon^4}{16}+O(\varepsilon^6)\right)\\
+&=1-\frac34\varepsilon^2+\frac3{16}\varepsilon^4
++O(\varepsilon^6).
+\end{align*}
+Thus
+\[
+(T_1)_{22}-\lambda_2
+=\frac14\varepsilon^2-\frac{13}{16}\varepsilon^4
++O(\varepsilon^6)=O(\varepsilon^2).
+\]
+Since trace is preserved by similarity, the error
+in $(T_1)_{11}$ is the negative of the error in
+$(T_1)_{22}$. The off-diagonal entry satisfies
+\[
+(T_1)_{21}=\frac{2\varepsilon-\varepsilon^3}{4+\varepsilon^2}
+=\frac12\varepsilon-\frac38\varepsilon^3+O(\varepsilon^5).
+\]
+Thus the unshifted step reduces the off-diagonal entry
+approximately by a factor of one half for small
+$\varepsilon$, but its order remains $O(\varepsilon)$.
+
+\textbf{Shifted QR.}
+
+From part (a),
+\begin{align*}
+(\widehat T_1)_{22}
+&=\frac1{1+\varepsilon^2}\\
+&=1-\varepsilon^2+\varepsilon^4-\varepsilon^6
++O(\varepsilon^8).
+\end{align*}
+Comparing with the expansion of $\lambda_2$ gives
+\[
+(\widehat T_1)_{22}-\lambda_2
+=\varepsilon^6+O(\varepsilon^8).
+\]
+Again the opposite diagonal error follows from trace
+preservation. The off-diagonal entry is
+\[
+(\widehat T_1)_{21}
+=-\frac{\varepsilon^3}{1+\varepsilon^2}
+=-\varepsilon^3+O(\varepsilon^5).
+\]
+
+We can therefore summarize the one-step comparison
+by the following estimates:
+\[
+\begin{array}{c|cc}
+\text{Method}&\text{Off-diagonal magnitude}&
+\text{Diagonal eigenvalue error}\\ \hline
+\text{Unshifted}&O(\varepsilon)&O(\varepsilon^2)\\
+\text{Shifted}&O(\varepsilon^3)&O(\varepsilon^6)
+\end{array}
+\]
+The shifted step produces a matrix much closer to
+diagonal form.
+
+\textbf{Why does the diagonal error have twice the order?}
+
+Consider a symmetric $2\times2$ matrix
+$T=\begin{pmatrix}a&b\\b&d\end{pmatrix}$ with $a>d$.
+Its smaller eigenvalue is
+\[
+\lambda_-=\frac{a+d-\sqrt{(a-d)^2+4b^2}}2.
+\]
+Rearranging and rationalizing gives
+\[
+d-\lambda_-=
+\frac{2b^2}{\sqrt{(a-d)^2+4b^2}+(a-d)}.
+\]
+If the diagonal gap $a-d$ stays bounded away from zero,
+this error is $O(b^2)$. Consequently, reducing
+$b$ from $O(\varepsilon)$ to $O(\varepsilon^3)$
+reduces the diagonal eigenvalue error from
+$O(\varepsilon^2)$ to $O(\varepsilon^6)$.
+This explains the result geometrically rather than
+just through formal Taylor expansions.
+
+\textbf{One-step improvement versus asymptotic convergence.}
+
+We should be careful about the meaning of cubic
+convergence. For fixed $\varepsilon$, if we continue
+to use the same shift $\mu=1$ in every iteration, the
+usual asymptotic contraction factor for the off-diagonal
+entry, under the usual eigenvector alignment conditions,
+is approximately
+\[
+\left|\frac{\lambda_2-1}{\lambda_1-1}\right|.
+\]
+This is of order $\varepsilon^2$ for the given original
+matrix. It is a very favorable \emph{linear} contraction
+factor, but it is fixed if the shift is never updated.
+
+Cubic convergence is obtained locally when the shift is
+chosen anew as the current bottom-right diagonal entry
+at each iteration. Indeed, as derived in an earlier
+chapter, for a current iterate
+\[
+T=\begin{pmatrix}z+w&b\\b&z\end{pmatrix},
+\]
+a QR step with shift $z$ gives an off-diagonal entry of
+magnitude
+\[
+|\widehat b|=\frac{|b|^3}{w^2+b^2}.
+\]
+As the iterate approaches diagonal form with distinct
+eigenvalues, $|w|$ stays bounded away from zero. It
+follows that $|\widehat b|=O(|b|^3)$ per iteration.
+This is the cubic convergence of the adaptive Rayleigh
+quotient shift in the present separated symmetric
+two-dimensional setting.
+
+In contrast, unshifted QR converges linearly in this
+example, with asymptotic factor
+$|\lambda_2/\lambda_1|$, approximately $1/2$.
+
+The following MATLAB example compares the first steps:
+\begin{verbatim}
+eps0 = 0.1;
+A = [2 eps0; eps0 1];
+[Q,R] = qr(A);
+T1 = R*Q;
+mu = A(2,2);
+[Q,R] = qr(A-mu*eye(2));
+Ts = R*Q+mu*eye(2);
+fprintf('Unshifted off-diagonal: %.6e\n',abs(T1(2,1)));
+fprintf('Shifted off-diagonal: %.6e\n',abs(Ts(2,1)));
+\end{verbatim}
+Different QR sign conventions may reverse the sign of
+the off-diagonal entry, so its magnitude is the
+appropriate quantity to compare.
+\end{solution}
+
+\begin{problem}
+Consider the saddle-point system
+\[
+\begin{pmatrix}A&B\\B^T&0\end{pmatrix}
+\begin{pmatrix}x\\y\end{pmatrix}
+=\begin{pmatrix}b\\c\end{pmatrix},
+\]
+where $A\in\R^{n\times n}$ is SPD, $B\in\R^{n\times k}$,
+and $1\leq k\leq n$. Suppose
+\[
+A=X^T\Lambda X,\qquad B=X^T\Gamma Q,
+\]
+where $X\in\R^{n\times n}$ and $Q\in\R^{k\times k}$
+are orthogonal, $\Lambda$ is diagonal, and
+$\Gamma\in\R^{n\times k}$ is rectangular diagonal with
+entries $\gamma_{ii}$ satisfying
+\[
+\frac12\leq\gamma_{ii}^2\leq1,\qquad i=1,\ldots,k.
+\]
+Assume the eigenvalues of $A^{-1}$ lie in $[1,4]$.
+
+Eliminate $x$ to obtain a system involving only $y$.
+Explain why conjugate gradients may be applied to the
+reduced system. Find an upper bound for the relative
+energy error after three CG iterations, using the energy
+norm induced by the coefficient matrix of the reduced
+system.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Saddle-point problems.}
+
+A saddle-point matrix often arises when solving a
+constrained optimization problem or a differential
+equation with a constraint. For example, consider
+minimizing the strictly convex quadratic function
+\[
+f(x)=\frac12x^TAx-b^Tx
+\]
+subject to the linear constraint $B^Tx=c$. Introducing
+a vector of Lagrange multipliers $y$, we form the
+Lagrangian
+\[
+\mathcal L(x,y)=\frac12x^TAx-b^Tx+y^T(B^Tx-c).
+\]
+The stationarity conditions are
+\[
+\nabla_x\mathcal L=Ax-b+By=0,\qquad
+\nabla_y\mathcal L=B^Tx-c=0.
+\]
+These equations produce exactly the block system
+in the problem.
+
+Despite $A$ being SPD, the full saddle-point coefficient
+matrix is symmetric but not positive definite. Indeed,
+for any nonzero $v\in\R^k$,
+\[
+\begin{pmatrix}0\\v\end{pmatrix}^T
+\begin{pmatrix}A&B\\B^T&0\end{pmatrix}
+\begin{pmatrix}0\\v\end{pmatrix}=0.
+\]
+It is actually indefinite when $B$ has full column
+rank. We therefore cannot simply apply ordinary CG to
+the full block matrix. Instead, we will reduce the
+problem to a smaller SPD system.
+
+\textbf{Step 1: Eliminate the first unknown vector.}
+
+The two block equations are
+\[
+Ax+By=b,\qquad B^Tx=c.
+\]
+Since $A$ is invertible, the first equation gives
+\[
+x=A^{-1}(b-By).
+\]
+Substituting this expression into the second equation,
+\begin{align*}
+B^TA^{-1}(b-By)&=c,\\
+B^TA^{-1}b-B^TA^{-1}By&=c.
+\end{align*}
+Hence
+\[
+\boxed{Sy=g,\quad S=B^TA^{-1}B,\quad
+g=B^TA^{-1}b-c.}
+\]
+The matrix $S$ is the \emph{negative} of the ordinary
+Schur complement of the leading block $A$ in the
+original saddle-point matrix, because the trailing
+block is zero. Having multiplied the reduced equation
+by minus one, we obtain the positive Schur complement
+system with coefficient $S$.
+
+Once $y$ is determined, we recover $x$ by solving
+$Ax=b-By$.
+
+\textbf{Step 2: Establish that $S$ is SPD.}
+
+Because $A^{-1}$ is SPD,
+\[
+S^T=(B^TA^{-1}B)^T=B^T(A^{-1})^TB=S.
+\]
+Also, for $z\in\R^k$,
+\[
+z^TSz=(Bz)^TA^{-1}(Bz).
+\]
+The given matrix $\Gamma$ has $k$ nonzero diagonal
+entries, so it has full column rank. Multiplication
+on both sides by invertible matrices preserves rank,
+hence $B=X^T\Gamma Q$ also has full column rank $k$.
+Consequently $Bz\ne0$ whenever $z\ne0$, and
+\[
+z^TSz>0\qquad(z\ne0).
+\]
+Thus $\boxed{S\text{ is SPD}.}$ Ordinary conjugate
+gradients can therefore solve the reduced system.
+This also shows the saddle-point problem has a unique
+solution, since both $A$ and $S$ are nonsingular.
+
+\textbf{Step 3: Compute spectral bounds using the given
+factorizations.}
+
+We know
+\[
+A^{-1}=X^T\Lambda^{-1}X,\qquad
+B^T=Q^T\Gamma^TX.
+\]
+Substituting into $S$ and carefully canceling the
+orthogonal factors gives
+\begin{align*}
+S
+&=(Q^T\Gamma^TX)(X^T\Lambda^{-1}X)
+(X^T\Gamma Q)\\
+&=Q^T\Gamma^T(XX^T)\Lambda^{-1}
+(XX^T)\Gamma Q\\
+&=Q^T\Gamma^T\Lambda^{-1}\Gamma Q.
+\end{align*}
+The matrix $\Gamma^T\Lambda^{-1}\Gamma$ is diagonal
+of size $k\times k$, with entries
+$\gamma_{ii}^2(\Lambda^{-1})_{ii}$.
+Because $Q$ is orthogonal, these are also the
+eigenvalues of $S$.
+
+The assumptions give
+\[
+1\leq(\Lambda^{-1})_{ii}\leq4,\qquad
+\frac12\leq\gamma_{ii}^2\leq1.
+\]
+Consequently,
+\[
+\frac12\leq
+\gamma_{ii}^2(\Lambda^{-1})_{ii}
+\leq4.
+\]
+Hence
+\[
+\lambda_{\min}(S)\geq\frac12,\qquad
+\lambda_{\max}(S)\leq4.
+\]
+The SPD condition number satisfies
+\[
+\boxed{\kappa_2(S)=
+\frac{\lambda_{\max}(S)}{\lambda_{\min}(S)}\leq8.}
+\]
+
+\textbf{Step 4: Use the CG error estimate.}
+
+For any SPD coefficient matrix $S$, define the energy norm
+\[
+\|z\|_S=\sqrt{z^TSz}.
+\]
+The classical CG convergence theorem states that
+\[
+\|y-y_m\|_S\leq
+2\left(\frac{\sqrt{\kappa_2(S)}-1}
+{\sqrt{\kappa_2(S)}+1}\right)^m\|y-y_0\|_S,
+\]
+where $y$ is the exact reduced solution. This estimate
+follows from the minimization of the energy error over
+Krylov subspaces and the construction of a scaled
+Chebyshev error polynomial.
+
+It is important that the norm here is induced by $S$,
+not by the original $n\times n$ matrix $A$, because $y$
+is a vector in $\R^k$. Even when $n=k$, the CG theorem
+for the reduced system directly controls the $S$-norm,
+not the $A$-norm in general.
+
+For $K\geq1$, the function
+\[
+\phi(K)=\frac{\sqrt K-1}{\sqrt K+1}
+=1-\frac2{\sqrt K+1}
+\]
+is increasing. Therefore we may replace $\kappa_2(S)$
+by its upper bound eight. For $m=3$ and $y\ne y_0$,
+\[
+\boxed{
+\frac{\|y-y_3\|_S}{\|y-y_0\|_S}
+\leq 2\left(\frac{\sqrt8-1}{\sqrt8+1}\right)^3
+\approx0.2179.
+}
+\]
+If $y_0=y$, no iteration is needed and the error is
+already zero. If the method terminates before three
+iterations, its exact solution can be regarded as the
+third iterate.
+
+Thus, after three iterations the relative energy error
+is at most approximately $21.79\%$ of the initial
+energy error in this worst-case estimate. Actual
+convergence may be faster, especially if the eigenvalues
+of $S$ are clustered.
+
+\textbf{An exact relation to the error in $x$.}
+
+There is a useful interpretation of the $S$-norm.
+Suppose after an approximate multiplier $y_m$ we recover
+$x_m=A^{-1}(b-By_m)$. Then
+\[
+x-x_m=-A^{-1}B(y-y_m).
+\]
+Consequently,
+\begin{align*}
+\|x-x_m\|_A^2
+&=(y-y_m)^TB^TA^{-1}AA^{-1}B(y-y_m)\\
+&=(y-y_m)^TS(y-y_m)\\
+&=\|y-y_m\|_S^2.
+\end{align*}
+The CG estimate for the reduced variable therefore also
+controls the energy error of the reconstructed original
+variable $x$, when the applications of $A^{-1}$ are
+exact.
+
+\textbf{How would we implement this in practice?}
+
+We do not need to form the inverse of $A$ explicitly.
+To compute $Sv$, first solve $Az=Bv$, then compute
+$B^Tz$. A factorization of $A$ can be reused in all
+such applications. If $A$ is very large, an approximate
+inner solution may be used, although varying inexact
+inner solves require appropriate iterative algorithms
+and error control to preserve convergence.
+
+The following MATLAB example constructs an instance
+satisfying the assumptions:
+\begin{verbatim}
+n = 12; k = 6;
+[X,~] = qr(randn(n));
+[Q,~] = qr(randn(k));
+D = diag(linspace(1,4,n)); % eigenvalues of inv(A)
+A = X'*(D\X);
+Gamma = [diag(sqrt(linspace(0.5,1,k)));
+         zeros(n-k,k)];
+B = X'*Gamma*Q;
+b = ones(n,1); c = ones(k,1);
+
+S = B'*(A\B);
+g = B'*(A\b)-c;
+ytrue = S\g;
+y0 = zeros(k,1);
+[y3,~] = pcg(S,g,1e-14,3,[],[],y0);
+d = ytrue-y3;
+d0 = ytrue-y0;
+ratio = sqrt((d'*S*d)/(d0'*S*d0))
+bound = 2*((sqrt(8)-1)/(sqrt(8)+1))^3
+x3 = A\(b-B*y3);
+\end{verbatim}
+The measured ratio should be no greater than the bound,
+up to numerical errors. In this small illustration we
+form $S$ for simplicity, but a matrix-free version can
+instead pass the function handle
+\verb|@(v) B'*(A\(B*v))| to \texttt{pcg}.
+\end{solution}
+
+\begin{problem}
+Consider the $4\times3$ matrix
+\[
+A=\begin{pmatrix}
+100&31&17\\
+-100&161&-73\\
+100&119&-217\\
+100&-73&-161
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Find orthogonal matrices $U_B\in\R^{4\times4}$
+and $V_B\in\R^{3\times3}$ such that
+\[
+B=U_B^TAV_B
+\]
+is upper bidiagonal with the sparsity pattern
+\[
+B=\begin{pmatrix}
+*&*&0\\
+0&*&*\\
+0&0&*\\
+0&0&0
+\end{pmatrix}.
+\]
+Use Householder transformations and choose the sign that
+maps the vectors being reduced to a positive multiple
+of the relevant standard basis vector.
+\item[(b)] Explain how bidiagonalization can be used
+to compute the singular values and singular vectors of
+$A$ efficiently.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Why bidiagonalize a matrix?}
+
+We have previously studied the QR factorization,
+which uses orthogonal transformations from the left
+to reduce a matrix to triangular or upper trapezoidal form.
+For singular value computations, we can use orthogonal
+transformations from both the left and the right to
+reduce the matrix further, to bidiagonal form.
+
+For a tall matrix, the structure of an upper bidiagonal
+matrix is
+\[
+\begin{pmatrix}
+d_1&e_1&0&\cdots\\
+0&d_2&e_2&\cdots\\
+0&0&d_3&\ddots\\
+\vdots&\vdots&\ddots&\ddots\\
+0&0&\cdots&0
+\end{pmatrix}.
+\]
+Only the main diagonal and the diagonal immediately
+above it may be nonzero. This reduction is especially
+useful because orthogonal multiplication on either side
+preserves singular values, whereas an arbitrary
+elementary row operation does not.
+
+\textbf{(a) Step 1: Construct the first left reflector.}
+
+Let $a_1$ be the first column of $A$:
+\[
+a_1=\begin{pmatrix}100\\-100\\100\\100\end{pmatrix},
+\qquad \|a_1\|_2=200.
+\]
+We seek a Householder reflector $P_1$ such that
+$P_1a_1=200e_1$. Recall that if $x$ and $y$ have
+equal Euclidean norms and $x\ne y$, then
+\[
+P=I-2ww^T,\qquad w=\frac{x-y}{\|x-y\|_2},
+\]
+maps $x$ onto $y$.
+
+In this example,
+\[
+d=a_1-200e_1=
+\begin{pmatrix}-100\\-100\\100\\100\end{pmatrix},
+\qquad \|d\|_2=200.
+\]
+Thus
+\[
+w=\frac12\begin{pmatrix}-1\\-1\\1\\1\end{pmatrix}.
+\]
+Notice that choosing the target $+200e_1$ makes the
+hand calculation especially simple. In general numerical
+computations the sign choice is usually made to avoid
+cancellation when forming the reflecting vector.
+
+The reflector is
+\[
+P_1=I-2ww^T
+=\frac12\begin{pmatrix}
+1&-1&1&1\\
+-1&1&1&1\\
+1&1&1&-1\\
+1&1&-1&1
+\end{pmatrix}.
+\]
+One can calculate its action on all columns without
+explicitly performing a $4\times4$ matrix multiplication:
+\[
+P_1A=A-2w(w^TA).
+\]
+Here
+\[
+w^TA=\begin{pmatrix}100&-73&-161\end{pmatrix}.
+\]
+Therefore,
+\[
+P_1A=
+\begin{pmatrix}
+200&-42&-144\\
+0&88&-234\\
+0&192&-56\\
+0&0&0
+\end{pmatrix}.
+\]
+The first column has been reduced to the desired form.
+
+\textbf{Step 2: Construct a right reflector.}
+
+We now wish to eliminate the entry in position $(1,3)$
+while preserving the first column. To do this, we use
+a reflector acting on columns two and three only.
+
+The trailing part of the first row is
+\[
+z=\begin{pmatrix}-42\\-144\end{pmatrix},
+\qquad
+\|z\|_2=\sqrt{42^2+144^2}=\sqrt{22500}=150.
+\]
+Choose the target $150e_1$ in $\R^2$. Then
+\[
+d_z=z-150e_1=\begin{pmatrix}-192\\-144\end{pmatrix},
+\qquad \|d_z\|_2=240.
+\]
+Thus the unit reflecting vector is
+\[
+\widehat u=\begin{pmatrix}-4/5\\-3/5\end{pmatrix}.
+\]
+Embedding it in $\R^3$, set
+\[
+u=\begin{pmatrix}0\\-4/5\\-3/5\end{pmatrix},
+\qquad Q_1=I-2uu^T.
+\]
+Then
+\[
+Q_1=\begin{pmatrix}
+1&0&0\\
+0&-7/25&-24/25\\
+0&-24/25&7/25
+\end{pmatrix}.
+\]
+Since the first coordinate is unchanged, multiplying
+$P_1A$ on the right by $Q_1$ leaves its first column
+unchanged. The reflector is symmetric, so applying it
+to the trailing row is the transpose of applying it to
+the trailing column vector $z$.
+
+\textbf{Step 3: Complete the computation.}
+
+Multiplying gives
+\[
+P_1AQ_1=
+\begin{pmatrix}
+200&-42&-144\\
+0&88&-234\\
+0&192&-56\\
+0&0&0
+\end{pmatrix}
+\begin{pmatrix}
+1&0&0\\
+0&-7/25&-24/25\\
+0&-24/25&7/25
+\end{pmatrix}.
+\]
+For instance, the new first row has trailing entries
+\[
+\frac{294+3456}{25}=150,\qquad
+\frac{1008-1008}{25}=0.
+\]
+The new second row has trailing entries
+\[
+\frac{-616+5616}{25}=200,\qquad
+\frac{-2112-1638}{25}=-150.
+\]
+The new third row has trailing entries
+\[
+\frac{-1344+1344}{25}=0,\qquad
+\frac{-4608-392}{25}=-200.
+\]
+Consequently,
+\[
+\boxed{B=P_1AQ_1=
+\begin{pmatrix}
+200&150&0\\
+0&200&-150\\
+0&0&-200\\
+0&0&0
+\end{pmatrix}.}
+\]
+Remarkably, no additional reflectors are necessary for
+this particular matrix, because the remaining entries
+already have the desired sparsity pattern.
+
+Since $P_1^T=P_1$ and $Q_1^T=Q_1$, and both are
+orthogonal Householder reflectors, we may take
+\[
+\boxed{U_B=P_1,\qquad V_B=Q_1.}
+\]
+Then $U_B^TAV_B=B$, as required. The negative diagonal
+entry in $B$ is perfectly acceptable: singular values
+are nonnegative, but the entries of a bidiagonal
+intermediate matrix need not be.
+
+\textbf{(b) How does bidiagonalization help us compute the SVD?}
+
+Recall that singular values of a real matrix $A$ are
+the nonnegative square roots of the eigenvalues of
+$A^TA$. Because $B=U_B^TAV_B$ and both transformations
+are orthogonal,
+\begin{align*}
+B^TB
+&=V_B^TA^TU_BU_B^TAV_B\\
+&=V_B^T(A^TA)V_B.
+\end{align*}
+Thus $B^TB$ is orthogonally similar to $A^TA$. They
+have the same eigenvalues, so
+\[
+\boxed{\sigma_i(B)=\sigma_i(A).}
+\]
+
+The main advantage is the structured intermediate
+matrix $B$. To see this, write the square leading
+upper bidiagonal block of a tall bidiagonal matrix as
+\[
+B_0=\begin{pmatrix}
+d_1&e_1&&0\\
+&d_2&\ddots&\\
+&&\ddots&e_{n-1}\\
+0&&&d_n
+\end{pmatrix}.
+\]
+Its Gram matrix is symmetric tridiagonal:
+\[
+B_0^TB_0=
+\begin{pmatrix}
+d_1^2&d_1e_1&&0\\
+d_1e_1&d_2^2+e_1^2&\ddots&\\
+&\ddots&\ddots&d_{n-1}e_{n-1}\\
+0&&d_{n-1}e_{n-1}&d_n^2+e_{n-1}^2
+\end{pmatrix}.
+\]
+For our particular example,
+\[
+B^TB=\begin{pmatrix}
+40000&30000&0\\
+30000&62500&-30000\\
+0&-30000&62500
+\end{pmatrix}.
+\]
+Tridiagonal eigenvalue algorithms can exploit this much
+simpler structure instead of operating on a general
+dense Gram matrix.
+
+However, we must make a numerical distinction. Directly
+forming $B^TB$ may square the condition number and
+reduce the relative accuracy of small singular values.
+A traditional Golub--Reinsch SVD algorithm first uses
+Golub--Kahan bidiagonalization and then applies an
+implicit QR iteration to the bidiagonal matrix itself
+using left and right Givens rotations. Its relation
+to shifted QR on $B^TB$ explains the underlying
+convergence, but explicitly forming the squared matrix
+is generally unnecessary.
+
+In particular, one does not diagonalize a general
+bidiagonal matrix using only right orthogonal
+transformations. Right multiplication preserves
+$BB^T$, which need not already be diagonal. Both
+left and right transformations are generally required.
+
+\textbf{Recover the singular vectors of the original matrix.}
+
+Suppose we have computed an SVD of the bidiagonal matrix,
+\[
+B=\widetilde U\Sigma\widetilde V^T,
+\]
+with the appropriate full or reduced dimensions.
+From $B=U_B^TAV_B$ we obtain
+\[
+A=U_BBV_B^T
+=U_B\widetilde U\Sigma\widetilde V^TV_B^T.
+\]
+Therefore
+\[
+\boxed{
+U=U_B\widetilde U,\qquad V=V_B\widetilde V,
+\qquad A=U\Sigma V^T.
+}
+\]
+The singular vectors of the original matrix are
+recovered by accumulating the orthogonal transformations
+used in the bidiagonalization.
+
+The following MATLAB example verifies the construction:
+\begin{verbatim}
+A = [100 31 17; -100 161 -73; ...
+     100 119 -217; 100 -73 -161];
+w = [-1;-1;1;1]/2;
+u = [0;-4;-3]/5;
+UB = eye(4)-2*w*w';
+VB = eye(3)-2*u*u';
+B = UB'*A*VB;
+[Ut,S,Vt] = svd(B,'econ');
+U = UB*Ut;
+V = VB*Vt;
+norm(A-U*S*V','fro')
+norm(svd(A)-svd(B))
+\end{verbatim}
+Both quantities should be close to zero up to
+floating-point roundoff.
+\end{solution}
+
+\begin{problem}
+\emph{(Optional problem in the original examination.)}
+Let $A$ be a nonsingular block upper triangular matrix
+of the form
+\[
+A=\begin{pmatrix}I&Y\\0&S\end{pmatrix},
+\]
+where $S$ is square and nonsingular, and the blocks have
+compatible dimensions. Let the initial residual of a
+linear system with coefficient matrix $A$ be
+\[
+r_0=\begin{pmatrix}r_0^{(1)}\\r_0^{(2)}\end{pmatrix}.
+\]
+Assume that the grade of $r_0^{(2)}$ with respect to $S$
+is $k$, meaning that its vector minimal polynomial
+$p(t)=\sum_{i=0}^k\beta_i t^i$ has degree $k$.
+Find an upper bound on the number of iterations
+required by unrestarted GMRES to solve the system
+in exact arithmetic. Explain the corresponding result
+for FOM and the conditions under which its iterates
+are well-defined.
+
+\emph{Hint:} Evaluate
+$\sum_{i=0}^k\beta_i(A^{i+1}-A^i)r_0$.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Vector minimal polynomials
+and the grade of a vector.}
+
+For a square matrix $M$ and a nonzero vector $v$,
+consider the sequence
+\[
+v,\ Mv,\ M^2v,\ldots.
+\]
+These vectors cannot remain linearly independent forever
+in a finite-dimensional space. Let $d$ be the smallest
+integer for which $M^dv$ belongs to the span of the
+previous vectors. Then there exist coefficients
+$c_0,\ldots,c_{d-1}$ such that
+\[
+M^dv+c_{d-1}M^{d-1}v+\cdots+c_0v=0.
+\]
+Equivalently,
+\[
+p_v(M)v=0,\qquad
+p_v(t)=t^d+c_{d-1}t^{d-1}+\cdots+c_0.
+\]
+The polynomial $p_v$ is the monic polynomial of lowest
+degree that annihilates $v$ when evaluated at $M$. We
+call it the vector minimal polynomial of $v$ with
+respect to $M$. Its degree $d$ is called the \emph{grade}
+of $v$.
+
+In particular,
+\[
+\dim\mathcal K_d(M,v)=d,\qquad
+\mathcal K_{d+1}(M,v)=\mathcal K_d(M,v).
+\]
+Once this equality occurs, the Krylov space is invariant
+under $M$, and no further Krylov vector enlarges it.
+For the zero vector, we may adopt the convention that
+its grade is zero and its annihilating monic polynomial
+is the constant polynomial $1$.
+
+For a nonsingular system, the grade of the initial
+residual controls the number of iterations required
+for an unrestarted Krylov method to recover the solution
+in exact arithmetic. The purpose of the present problem
+is to use the block structure to bound this grade
+without having to compute the entire matrix polynomial.
+
+\textbf{Step 1: Compute the powers of the block matrix.}
+
+We are given
+\[
+A=\begin{pmatrix}I&Y\\0&S\end{pmatrix}.
+\]
+Multiplying directly,
+\[
+A^2=\begin{pmatrix}I&Y\\0&S\end{pmatrix}
+\begin{pmatrix}I&Y\\0&S\end{pmatrix}
+=\begin{pmatrix}I&Y+YS\\0&S^2\end{pmatrix}.
+\]
+Similarly,
+\[
+A^3=\begin{pmatrix}
+I&Y(I+S+S^2)\\0&S^3
+\end{pmatrix}.
+\]
+These calculations suggest that for $i\geq1$,
+\[
+\boxed{A^i=
+\begin{pmatrix}
+I&Y\displaystyle\sum_{j=0}^{i-1}S^j\\
+0&S^i
+\end{pmatrix}.}
+\]
+This identity holds for $i=0$ as well if we interpret
+the empty sum as zero, because $A^0=I$.
+
+Let us verify it inductively. Assuming the formula is true
+for some $i$, multiply by $A$:
+\begin{align*}
+A^{i+1}
+&=\begin{pmatrix}
+I&Y\sum_{j=0}^{i-1}S^j\\0&S^i
+\end{pmatrix}
+\begin{pmatrix}I&Y\\0&S\end{pmatrix}\\
+&=\begin{pmatrix}
+I&Y+Y\sum_{j=0}^{i-1}S^{j+1}\\
+0&S^{i+1}
+\end{pmatrix}\\
+&=\begin{pmatrix}
+I&Y\sum_{j=0}^{i}S^j\\0&S^{i+1}
+\end{pmatrix}.
+\end{align*}
+The result follows by induction.
+
+Subtracting consecutive powers yields
+\begin{align*}
+A^{i+1}-A^i
+&=\begin{pmatrix}0&YS^i\\0&S^{i+1}-S^i\end{pmatrix}\\
+&=\begin{pmatrix}0&YS^i\\0&(S-I)S^i\end{pmatrix}.
+\end{align*}
+Multiplying by the initial residual gives
+\[
+(A^{i+1}-A^i)r_0
+=\begin{pmatrix}YS^ir_0^{(2)}\\
+(S-I)S^ir_0^{(2)}\end{pmatrix}.
+\]
+Notice that the upper component $r_0^{(1)}$ disappears
+from this difference. The identity block is responsible
+for this simplification.
+
+\textbf{Step 2: Use the minimal polynomial of the lower
+component.}
+
+By definition,
+\[
+p(S)r_0^{(2)}
+=\sum_{i=0}^k\beta_iS^ir_0^{(2)}=0,\qquad\beta_k=1.
+\]
+Now evaluate the expression suggested in the hint:
+\begin{align*}
+\sum_{i=0}^k\beta_i(A^{i+1}-A^i)r_0
+&=\sum_{i=0}^k\beta_i
+\begin{pmatrix}
+YS^ir_0^{(2)}\\
+(S-I)S^ir_0^{(2)}
+\end{pmatrix}\\
+&=\begin{pmatrix}
+Yp(S)r_0^{(2)}\\
+(S-I)p(S)r_0^{(2)}
+\end{pmatrix}\\
+&=\begin{pmatrix}0\\0\end{pmatrix}.
+\end{align*}
+On the other hand,
+\[
+\sum_{i=0}^k\beta_i(A^{i+1}-A^i)
+=(A-I)\sum_{i=0}^k\beta_i A^i=(A-I)p(A).
+\]
+Hence
+\[
+\boxed{(A-I)p(A)r_0=0.}
+\]
+The polynomial $q(t)=(t-1)p(t)$ has degree $k+1$.
+Since it annihilates $r_0$, we have proved
+\[
+\operatorname{grade}(A,r_0)\leq k+1.
+\]
+
+In fact, if $r_0^{(2)}\ne0$, the grade of $r_0$
+with respect to $A$ must be at least $k$. Indeed, if
+$a(A)r_0=0$ for any polynomial $a$, its lower component
+is $a(S)r_0^{(2)}=0$. By minimality of $p$, the
+polynomial $a$ must have degree at least $k$. Thus
+\[
+k\leq\operatorname{grade}(A,r_0)\leq k+1.
+\]
+It is not necessarily equal to $k+1$. Since
+$(A-I)p(A)r_0=0$, either $p(A)r_0=0$, in which case
+the grade is $k$, or the grade is $k+1$.
+
+\textbf{Step 3: Establish finite termination of GMRES.}
+
+Recall that unrestarted GMRES searches for an approximation
+in
+\[
+x_m\in x_0+\mathcal K_m(A,r_0)
+\]
+which minimizes the Euclidean norm of the residual.
+To prove exact termination, it suffices to show that
+the exact solution is in this affine space for $m=k+1$.
+
+Since $S$ is nonsingular, its vector minimal polynomial
+has nonzero constant term. To see this, if $p(0)=0$,
+we could write $p(t)=t\widehat p(t)$, giving
+\[
+S\widehat p(S)r_0^{(2)}=0.
+\]
+Nonsingularity of $S$ would imply
+$\widehat p(S)r_0^{(2)}=0$, contradicting the minimality
+of $p$. In the zero-residual-component case $p=1$,
+which also has nonzero constant term.
+
+Thus $q(0)=-p(0)\ne0$. Define a normalized polynomial
+\[
+\pi(t)=\frac{q(t)}{q(0)}.
+\]
+It satisfies $\pi(0)=1$ and $\pi(A)r_0=0$.
+As a result, $1-\pi(t)$ has zero constant term, so we
+can write
+\[
+1-\pi(t)=t s(t)
+\]
+for some polynomial $s$ of degree at most $k$.
+Now
+\[
+As(A)r_0=(I-\pi(A))r_0=r_0.
+\]
+Since $A$ is nonsingular,
+\[
+s(A)r_0=A^{-1}r_0=x_*-x_0.
+\]
+But $s(A)r_0$ is a linear combination of
+$r_0,Ar_0,\ldots,A^kr_0$, so
+\[
+x_*\in x_0+\mathcal K_{k+1}(A,r_0).
+\]
+GMRES minimizes the residual over this affine space.
+Because the exact solution is available there, the
+minimizing residual is zero:
+\[
+\boxed{\text{Unrestarted GMRES converges in at most }
+k+1\text{ iterations in exact arithmetic}.}
+\]
+Of course, if the initial residual is already zero,
+no iteration is necessary.
+
+\textbf{Step 4: The corresponding FOM result.}
+
+Let $d=\operatorname{grade}(A,r_0)$. For a nonzero
+initial residual, Arnoldi produces an orthonormal basis
+$V_d$ for an invariant Krylov space. At that dimension,
+the Arnoldi relation becomes
+\[
+AV_d=V_dH_d,
+\]
+because the next subdiagonal coefficient $h_{d+1,d}$
+vanishes. Be careful with the indices: if the grade
+is $k+1$, the vanishing coefficient is $h_{k+2,k+1}$.
+
+The projected matrix $H_d$ is nonsingular. Indeed, if
+$H_dz=0$, then $AV_dz=0$. Since $A$ is nonsingular
+and $V_d$ has independent columns, $z=0$.
+
+Thus the FOM approximation at dimension $d$ is
+well-defined, and its projected equation is
+\[
+H_dy_d=\beta e_1,\qquad\beta=\|r_0\|_2.
+\]
+Using the Arnoldi relation,
+\[
+r_d=r_0-AV_dy_d
+=V_d(\beta e_1-H_dy_d)=0.
+\]
+Therefore FOM reaches the exact solution at dimension
+$d\leq k+1$, provided the method is able to proceed
+to that dimension.
+
+There is a subtle qualification. For nonsymmetric
+matrices, nonsingularity of $A$ does not imply that
+$H_j$ is nonsingular at every earlier step $j<d$.
+Standard FOM can encounter a breakdown if an intermediate
+projected system is singular. The final Galerkin problem
+at dimension $d$ is certainly nonsingular, but an
+implementation may need to skip an undefined intermediate
+iterate or use an appropriate breakdown-handling strategy.
+
+For example, let
+\[
+A=\begin{pmatrix}
+1&0&0\\0&0&-1\\0&1&0
+\end{pmatrix},\qquad r_0=\begin{pmatrix}0\\1\\0\end{pmatrix}.
+\]
+This has the required block form with $Y=0$ and a
+nonsingular $2\times2$ matrix $S$. At the first step,
+$v_1=r_0$, and
+$H_1=v_1^TAv_1=0$. The FOM equation
+$H_1y_1=\|r_0\|_2$ is inconsistent.
+Nevertheless the Krylov space becomes invariant at
+dimension two, and GMRES reaches the exact solution there.
+
+\textbf{Is the upper bound sharp?}
+
+Yes. For example, take $Y=0$, choose $S$ diagonal with
+$k$ distinct nonzero diagonal entries, none equal to
+one, and choose $r_0^{(2)}$ with all $k$ components
+nonzero. If the upper component $r_0^{(1)}$ is also
+nonzero, any polynomial annihilating $r_0$ must vanish
+at all $k$ diagonal entries of $S$ and at one.
+Therefore the grade is exactly $k+1$.
+
+For the particularly simple case
+\[
+A=\operatorname{diag}(1,2,3),\qquad r_0=(1,1,1)^T,
+\]
+the lower block has grade $k=2$, and the entire
+residual has grade three. In exact arithmetic,
+GMRES cannot obtain a zero residual in fewer than three
+iterations. Hence the bound $k+1$ cannot in general be
+improved.
+
+\textbf{Interpretation for block preconditioning.}
+
+This result is useful in understanding why block
+preconditioners can be powerful. If a preconditioner
+produces an operator of the form
+\[
+\begin{pmatrix}I&Y\\0&S\end{pmatrix},
+\]
+then the complexity of its Krylov subspace method can
+be governed by the grade of the smaller trailing block,
+plus at most one additional dimension. In particular,
+if $S=I$ and $r_0^{(2)}\ne0$, then $k=1$ and
+unrestarted GMRES terminates in at most two exact
+iterations, regardless of the size or magnitude of $Y$.
+This can also be seen immediately from $(A-I)^2=0$.
+
+Finite termination is a statement about exact arithmetic.
+In numerical practice, imperfect preconditioners,
+roundoff, and restarting can prevent this exact behavior,
+although the underlying structure may still provide
+very fast convergence.
+\end{solution}
