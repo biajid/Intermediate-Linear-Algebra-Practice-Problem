@@ -1,0 +1,1749 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics X: Block Systems and SVD]{Advanced Topics X: Block Systems, Krylov Methods, and Singular Values}
+\label{chap:advanced-topics-x}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+November 29, 2016, supplied in \texttt{tma4205\_h16.pdf}.
+All six examination problems are presented in order, with
+expanded proofs and appropriate mathematical clarifications.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+\begin{problem}
+Let
+\[
+A=\begin{pmatrix}6&3\\3&4\end{pmatrix}.
+\]
+Perform one step of the shifted QR algorithm for computing
+eigenvalues, using the shift parameter $\mu=2$.
+\end{problem}
+\begin{solution}
+Recall that the shifted QR iteration consists of two steps:
+\[
+A-\mu I=QR,qquad A_1=RQ+\mu I.
+\]
+Here $Q$ is orthogonal and $R$ is upper triangular.
+The new matrix has exactly the same eigenvalues as $A$,
+because
+\[
+RQ+\mu I=Q^T(A-\mu I)Q+\mu I=Q^TAQ.
+\]
+This is an orthogonal similarity transformation.
+
+\textbf{Step 1: Subtract the shift.}
+
+\[
+A-2I=\begin{pmatrix}4&3\\3&2\end{pmatrix}.
+\]
+Let $a_1=(4,3)^T$ and $a_2=(3,2)^T$ be the columns
+of this matrix.
+
+\textbf{Step 2: Construct the QR factorization.}
+
+Since $\|a_1\|_2=5$, our first orthonormal vector is
+\[
+q_1=\frac15\begin{pmatrix}4\\3\end{pmatrix}.
+\]
+Next compute
+\[
+r_{12}=q_1^Ta_2=\frac{12+6}{5}=\frac{18}{5}.
+\]
+Subtracting the projection of $a_2$ onto $q_1$ gives
+\begin{align*}
+w_2
+&=a_2-r_{12}q_1\\
+&=\begin{pmatrix}3\\2\end{pmatrix}
+-\frac{18}{25}\begin{pmatrix}4\\3\end{pmatrix}
+=\frac1{25}\begin{pmatrix}3\\-4\end{pmatrix}.
+\end{align*}
+Thus $\|w_2\|_2=1/5$. We choose
+\[
+q_2=\frac15\begin{pmatrix}-3\\4\end{pmatrix},
+\]
+which is the negative of the normalized residual.
+This is permissible, provided the sign of the corresponding
+entry of $R$ is chosen consistently.
+
+The orthogonal matrix $Q$ and upper triangular matrix $R$
+are
+\[
+Q=\frac15\begin{pmatrix}4&-3\\3&4\end{pmatrix},
+\qquad
+R=Q^T(A-2I)=\frac15\begin{pmatrix}25&18\\0&-1\end{pmatrix}.
+\]
+For verification,
+\[
+QR=\frac1{25}\begin{pmatrix}100&75\\75&50\end{pmatrix}
+=\begin{pmatrix}4&3\\3&2\end{pmatrix}.
+\]
+
+\textbf{Step 3: Reverse the order of multiplication.}
+
+\begin{align*}
+RQ
+&=\frac1{25}\begin{pmatrix}25&18\\0&-1\end{pmatrix}
+\begin{pmatrix}4&-3\\3&4\end{pmatrix}\\
+&=\frac1{25}\begin{pmatrix}
+100+54&-75+72\\-3&-4
+\end{pmatrix}\\
+&=\frac1{25}\begin{pmatrix}154&-3\\-3&-4\end{pmatrix}.
+\end{align*}
+Adding back the shift, we obtain
+\[
+\boxed{A_1=\frac1{25}\begin{pmatrix}204&-3\\-3&46\end{pmatrix}.}
+\]
+If we require $R$ to have positive diagonal entries, the
+other sign choice for $q_2$ gives the alternative answer
+\[
+\widetilde A_1
+=\frac1{25}\begin{pmatrix}204&3\\3&46\end{pmatrix}.
+\]
+This matrix is orthogonally similar to $A_1$ through
+$\operatorname{diag}(1,-1)$, so the two answers are
+equally valid.
+
+\textbf{Step 4: Compare the diagonal entries with the exact
+eigenvalues.}
+
+The characteristic polynomial of $A$ is
+\[
+(\lambda-6)(\lambda-4)-9
+=\lambda^2-10\lambda+15.
+\]
+Therefore,
+\[
+\lambda_{\max}=5+\sqrt{10}\approx8.16227766,
+\qquad
+\lambda_{\min}=5-\sqrt{10}\approx1.83772234.
+\]
+The diagonal entries of $A_1$ are
+\[
+\frac{204}{25}=8.16,\qquad \frac{46}{25}=1.84.
+\]
+The magnitude of the off-diagonal entry has decreased
+from $3$ to $3/25=0.12$.
+In this example the shift $2$ is already close to the
+smaller eigenvalue, which explains why one iteration
+gives such a good diagonal approximation.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [6 3; 3 4];
+mu = 2;
+[Q,R] = qr(A-mu*eye(2));
+A1 = R*Q+mu*eye(2);
+disp(A1)
+eig(A)
+eig(A1)
+norm(A1-Q'*A*Q,'fro')
+\end{verbatim}
+Different QR sign conventions may change the sign of
+the off-diagonal entries, but not the eigenvalues.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{m\times n}$, where $1\leq m<n$, have full row
+rank, with positive singular values
+$\sigma_1\geq\cdots\geq\sigma_m>0$.
+
+\begin{enumerate}
+\item[(a)] For $\lambda\geq0$ define
+\[
+G_\lambda=\begin{pmatrix}\lambda I_m&A\\A^T&-\lambda I_n\end{pmatrix},
+\qquad
+H_\lambda=\begin{pmatrix}\lambda I_m&A\\-A^T&\lambda I_n\end{pmatrix}.
+\]
+Find all the singular values, counted with multiplicities,
+of $G_\lambda$ and $H_\lambda$. Determine when these
+matrices are invertible, and determine whether they are
+positive definite or positive semidefinite in the
+quadratic-form sense.
+
+\item[(b)] Given $a\in\R^m$ and $b\in\R^n$, consider the
+coupled system
+\[
+u-Av=a,\qquad A^Tu+v=b.
+\]
+Show that Jacobi iteration converges for every initial
+pair $u^{(0)},v^{(0)}$ if $\|A\|_2<1$.
+
+\item[(c)] For $\mu>0$, consider the iteration
+\begin{align*}
+u^{(k+1)}&=\frac1\mu\bigl(a+(\mu-1)u^{(k)}+Av^{(k)}\bigr),\\
+v^{(k+1)}&=\frac1\mu\bigl(b+(\mu-1)v^{(k)}-A^Tu^{(k)}\bigr).
+\end{align*}
+Determine the range of $\mu$ for which convergence is
+guaranteed for every initial pair, and determine the
+optimal parameter giving the fastest worst-case
+convergence.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Block matrix dimensions.}
+
+A useful feature of this problem is that $A$ need not
+be square. Since $A$ is $m\times n$, the identity
+in the upper left block must be $m\times m$, and the
+identity in the lower right block must be $n\times n$.
+Both $G_\lambda$ and $H_\lambda$ are square matrices of
+order $m+n$.
+
+The purpose of using block matrices is to combine
+two related systems into a single system, allowing us
+to use familiar linear algebra tools for matrices of
+larger dimension.
+
+\textbf{Part (a): Find the singular values.}
+
+Recall that the singular values of any real square
+matrix $C$ are the nonnegative square roots of the
+eigenvalues of $CC^T$ (or equivalently, $C^TC$).
+We will therefore compute these two block products.
+
+Since $G_\lambda$ is symmetric,
+\begin{align*}
+G_\lambda G_\lambda^T
+&=\begin{pmatrix}\lambda I_m&A\\A^T&-\lambda I_n\end{pmatrix}
+\begin{pmatrix}\lambda I_m&A\\A^T&-\lambda I_n\end{pmatrix}\\
+&=\begin{pmatrix}
+\lambda^2I_m+AA^T&\lambda A-\lambda A\\
+\lambda A^T-\lambda A^T&A^TA+\lambda^2 I_n
+\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}
+AA^T+\lambda^2I_m&0\\
+0&A^TA+\lambda^2I_n
+\end{pmatrix}.}
+\end{align*}
+
+For $H_\lambda$, notice that
+\[
+H_\lambda^T=\begin{pmatrix}\lambda I_m&-A\\A^T&\lambda I_n\end{pmatrix}.
+\]
+Hence
+\begin{align*}
+H_\lambda H_\lambda^T
+&=\begin{pmatrix}\lambda I_m&A\\-A^T&\lambda I_n\end{pmatrix}
+\begin{pmatrix}\lambda I_m&-A\\A^T&\lambda I_n\end{pmatrix}\\
+&=\begin{pmatrix}
+\lambda^2I_m+AA^T&-\lambda A+\lambda A\\
+-\lambda A^T+\lambda A^T&A^TA+\lambda^2I_n
+\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}
+AA^T+\lambda^2I_m&0\\
+0&A^TA+\lambda^2I_n
+\end{pmatrix}.}
+\end{align*}
+
+Thus, although the two block matrices have quite
+different symmetry properties, they have the same
+singular values.
+
+\textbf{Step 1: Keep track of the multiplicities.}
+
+Let $A=U\Sigma V^T$ be a reduced SVD. Since $A$ has
+full row rank, $U\in\R^{m\times m}$ is orthogonal,
+$V\in\R^{n\times m}$ has orthonormal columns, and
+$\Sigma=\operatorname{diag}(\sigma_1,\ldots,\sigma_m)$.
+In particular,
+\[
+AA^T=U\Sigma^2U^T,\qquad A^TA=V\Sigma^2V^T.
+\]
+Consequently $AA^T$ has $m$ positive eigenvalues
+$\sigma_1^2,\ldots,\sigma_m^2$. On the other hand,
+$A^TA$ is $n\times n$ and has rank $m$. Its eigenvalues
+are the same $m$ positive eigenvalues together with
+$n-m$ zeros.
+
+Adding $\lambda^2 I$ shifts every eigenvalue by
+$\lambda^2$. Since the eigenvalues of a block diagonal
+matrix are obtained by collecting the eigenvalues of
+its diagonal blocks, each $\sigma_j^2+\lambda^2$
+appears twice in the spectrum of the calculated product,
+and $\lambda^2$ appears $n-m$ times.
+
+Taking nonnegative square roots, the singular values
+of both block matrices are
+\[
+\boxed{
+\begin{array}{ll}
+\sqrt{\sigma_j^2+\lambda^2},&j=1,\ldots,m
+\quad\text{(each listed twice)},\\[2pt]
+\lambda,&\text{(listed $n-m$ times)}.
+\end{array}
+}
+\]
+If some singular values of $A$ coincide, their
+multiplicities add in the usual way. Notice that the
+total number is $2m+(n-m)=m+n$, as expected.
+
+For $\lambda>0$, every singular value is strictly
+positive, so both matrices are nonsingular. For
+$\lambda=0$, there are $n-m>0$ zero singular values,
+and both matrices are singular. Hence
+\[
+\boxed{G_\lambda,H_\lambda\text{ are invertible}
+\iff\lambda>0\quad(\lambda\geq0).}
+\]
+
+\textbf{Step 2: Determine definiteness.}
+
+Let $z=(x^T,y^T)^T$ with $x\in\R^m$ and $y\in\R^n$.
+Expanding the quadratic form of $G_\lambda$ gives
+\[
+z^TG_\lambda z
+=\lambda\|x\|_2^2+2x^TAy-\lambda\|y\|_2^2.
+\]
+If $\lambda>0$, choose $x\ne0$, $y=0$ to get a positive
+value, and choose $x=0$, $y\ne0$ to get a negative value.
+Thus $G_\lambda$ is indefinite.
+
+For $\lambda=0$, choose any pair of left and right
+singular vectors $u_j,v_j$ satisfying $Av_j=\sigma_j u_j$.
+For $z_+=(u_j^T,v_j^T)^T$, the quadratic form is
+$2\sigma_j>0$. For $z_-=(u_j^T,-v_j^T)^T$, it is
+$-2\sigma_j<0$. Therefore
+\[
+\boxed{G_\lambda\text{ is symmetric indefinite
+for every }\lambda\geq0.}
+\]
+
+For $H_\lambda$, the mixed terms cancel:
+\begin{align*}
+z^TH_\lambda z
+&=\lambda\|x\|_2^2+x^TAy-y^TA^Tx+\lambda\|y\|_2^2\\
+&=\lambda(\|x\|_2^2+\|y\|_2^2)
+=\lambda\|z\|_2^2.
+\end{align*}
+Indeed, $x^TAy$ and $y^TA^Tx$ are the transpose of the
+same scalar and are equal. Hence in the quadratic-form sense,
+\[
+\boxed{
+\begin{array}{ll}
+H_\lambda\text{ is positive definite},&\lambda>0,\\
+H_0\text{ is positive semidefinite},&\lambda=0.
+\end{array}
+}
+\]
+In the second case the quadratic form is identically
+zero, although $H_0$ itself is nonzero.
+
+\textbf{Important terminology.}
+Many linear algebra textbooks reserve the terms
+positive definite and positive semidefinite for
+symmetric (or Hermitian) matrices. Under that convention,
+$H_\lambda$ is not SPD or symmetric positive semidefinite,
+because $A\ne0$ and the off-diagonal blocks have opposite
+signs. The precise statement is that its symmetric part
+\[
+\frac{H_\lambda+H_\lambda^T}{2}=\lambda I_{m+n}
+\]
+is positive definite for $\lambda>0$ and positive
+semidefinite for $\lambda=0$. Its quadratic form is
+strictly positive for nonzero real $z$ when $\lambda>0$,
+but this alone does not justify applying the ordinary
+SPD conjugate gradient method to $H_\lambda$.
+
+\textbf{Step 3: Understand the eigenvalues using singular vectors.}
+
+The singular values of a matrix do not generally
+coincide with its eigenvalues. To see this explicitly,
+let $u_j,v_j$ be singular vectors of $A$, so that
+\[
+Av_j=\sigma_j u_j,\qquad A^Tu_j=\sigma_j v_j.
+\]
+Define two vectors in $\R^{m+n}$ by
+\[
+f_j=\begin{pmatrix}u_j\\0\end{pmatrix},
+\qquad
+g_j=\begin{pmatrix}0\\v_j\end{pmatrix}.
+\]
+Both block matrices map the space
+$\operatorname{span}\{f_j,g_j\}$ into itself. For example,
+\begin{align*}
+G_\lambda f_j&=\lambda f_j+\sigma_j g_j,\\
+G_\lambda g_j&=\sigma_j f_j-\lambda g_j.
+\end{align*}
+The corresponding matrix in this ordered basis is
+\[
+\begin{pmatrix}\lambda&\sigma_j\\\sigma_j&-\lambda\end{pmatrix}.
+\]
+Its characteristic polynomial is
+$t^2-\lambda^2-\sigma_j^2$. The eigenvalues are
+$\pm\sqrt{\lambda^2+\sigma_j^2}$.
+
+Similarly, the restriction of $H_\lambda$ to the same
+space is represented by
+\[
+\begin{pmatrix}\lambda&\sigma_j\\-\sigma_j&\lambda\end{pmatrix}.
+\]
+Its eigenvalues are
+$\lambda\pm i\sigma_j$.
+Finally, if $w\in\ker(A)$, then
+\[
+G_\lambda\begin{pmatrix}0\\w\end{pmatrix}
+=-\lambda\begin{pmatrix}0\\w\end{pmatrix},
+\qquad
+H_\lambda\begin{pmatrix}0\\w\end{pmatrix}
+=\lambda\begin{pmatrix}0\\w\end{pmatrix}.
+\]
+Since the singular vectors and an orthonormal basis
+of $\ker(A)$ together account for all dimensions,
+we have found the complete spectra:
+\[
+\begin{array}{c|c|c}
+&\text{$m$ pairs of eigenvalues}&
+\text{$n-m$ additional eigenvalues}\\ \hline
+G_\lambda&\pm\sqrt{\lambda^2+\sigma_j^2}&-\lambda\\
+H_\lambda&\lambda\pm i\sigma_j&\lambda
+\end{array}
+\]
+These formulas will help us understand the iterative
+methods in the next two parts.
+
+\textbf{Part (b): Jacobi convergence.}
+
+First write the coupled equations as a single
+block linear system:
+\[
+\underbrace{\begin{pmatrix}I_m&-A\\A^T&I_n\end{pmatrix}}_{C}
+\underbrace{\begin{pmatrix}u\\v\end{pmatrix}}_{z}
+=\underbrace{\begin{pmatrix}a\\b\end{pmatrix}}_{d}.
+\]
+Notice that $C=I_{m+n}-H_0$.
+This is a nonsingular matrix: for any real $z$,
+$z^TCz=\|z\|_2^2$. If $Cz=0$, then
+$\|z\|_2^2=0$ and hence $z=0$.
+
+The solution can also be found by block elimination.
+Since $v=b-A^Tu$, substitution into the first
+equation gives
+\[
+u-A(b-A^Tu)=a,
+\]
+or
+\[
+(I_m+AA^T)u=a+Ab.
+\]
+The matrix $I_m+AA^T$ is SPD, because for nonzero $x$,
+\[
+x^T(I_m+AA^T)x=\|x\|_2^2+\|A^Tx\|_2^2>0.
+\]
+Thus the unique solution is
+\[
+u_*=(I_m+AA^T)^{-1}(a+Ab),
+\qquad v_*=b-A^Tu_*.
+\]
+This gives a way of checking iterative approximations.
+
+Jacobi uses the diagonal of $C$, which here consists
+entirely of ones. The update is therefore
+\[
+u^{(k+1)}=a+Av^{(k)},\qquad
+v^{(k+1)}=b-A^Tu^{(k)}.
+\]
+Both right-hand sides use the old iterate. This is
+important: using $u^{(k+1)}$ in the second equation
+instead would produce a different iteration.
+
+In block form,
+\[
+z^{(k+1)}=H_0z^{(k)}+d,
+\qquad H_0=\begin{pmatrix}0&A\\-A^T&0\end{pmatrix}.
+\]
+Let $e^{(k)}=z_*-z^{(k)}$. Subtracting the update from
+the fixed-point equation $z_*=H_0z_*+d$ gives
+\[
+e^{(k+1)}=H_0e^{(k)},\qquad e^{(k)}=H_0^ke^{(0)}.
+\]
+By part (a), the eigenvalues of $H_0$ are $\pm i\sigma_j$
+and $n-m$ zeros, and its largest singular value is
+$\sigma_1=\|A\|_2$. In particular,
+\[
+\rho(H_0)=\|H_0\|_2=\|A\|_2.
+\]
+Therefore,
+\[
+\|e^{(k)}\|_2\leq\|A\|_2^k\|e^{(0)}\|_2.
+\]
+If $\|A\|_2<1$, this bound tends to zero.
+
+In fact, a stationary iteration converges for every
+initial vector if and only if the spectral radius of
+its iteration matrix is less than one. We have proved
+the stronger necessary and sufficient criterion:
+\[
+\boxed{\text{Jacobi converges for all initial pairs}
+\iff\|A\|_2<1.}
+\]
+When $\|A\|_2\geq1$, some special initial errors may still
+converge, but not every initial error.
+
+\textbf{Part (c): Analyze the relaxed iteration.}
+
+Let $z^{(k)}=(u^{(k)T},v^{(k)T})^T$. The proposed
+iteration can be written as
+\[
+z^{(k+1)}=J_\mu z^{(k)}+\frac1\mu d,
+\]
+where
+\[
+J_\mu=\frac1\mu
+\begin{pmatrix}(\mu-1)I_m&A\\-A^T&(\mu-1)I_n\end{pmatrix}
+=\frac{\mu-1}{\mu}I+\frac1\mu H_0.
+\]
+Equivalently,
+\[
+\boxed{z^{(k+1)}=z^{(k)}+\frac1\mu(d-Cz^{(k)}).}
+\]
+This is Richardson iteration, which here is also
+weighted Jacobi with weight $\omega=1/\mu$. Because the
+diagonal of $C$ is $I$, the two methods coincide.
+At a fixed point, the residual $d-Cz$ must be zero,
+so the intended fixed point is exactly the solution
+of the original system.
+
+\textbf{Step 1: Obtain the spectral radius.}
+
+Since $H_0$ has eigenvalues $\pm i\sigma_j$ and $0$,
+the eigenvalues of $J_\mu$ are
+\[
+\frac{\mu-1\pm i\sigma_j}{\mu},
+\qquad j=1,\ldots,m,
+\qquad\text{and}\qquad
+\frac{\mu-1}{\mu}
+\quad(n-m\text{ times}).
+\]
+Their moduli are
+\[
+\frac{\sqrt{(\mu-1)^2+\sigma_j^2}}{\mu},
+\qquad
+\frac{|\mu-1|}{\mu}.
+\]
+Notice the absolute value in the second expression:
+singular values and eigenvalue moduli cannot be negative,
+even if $0<\mu<1$.
+
+Because $\sigma_1>0$ is the largest singular value,
+\[
+\boxed{\rho(J_\mu)
+=\frac{\sqrt{(\mu-1)^2+\sigma_1^2}}{\mu}.}
+\]
+Moreover, $H_0^T=-H_0$ implies $H_0$ is normal,
+and $J_\mu$ is a scalar multiple of $H_0$ plus a
+multiple of the identity, so $J_\mu$ is normal as well.
+For a normal matrix, its spectral radius equals its
+Euclidean operator norm. Thus
+$\|J_\mu\|_2=\rho(J_\mu)$ exactly.
+
+\textbf{Step 2: Find the convergence interval.}
+
+We require
+\[
+\frac{\sqrt{(\mu-1)^2+\sigma_1^2}}{\mu}<1.
+\]
+Since $\mu>0$, we can multiply by $\mu$ and square
+without changing the inequality:
+\begin{align*}
+(\mu-1)^2+\sigma_1^2&<\mu^2\\
+\mu^2-2\mu+1+\sigma_1^2&<\mu^2\\
+2\mu&>1+\sigma_1^2.
+\end{align*}
+Therefore the necessary and sufficient condition is
+\[
+\boxed{\mu>\frac{1+\|A\|_2^2}{2}.}
+\]
+The inequality is strict. At equality the largest
+eigenvalue modulus is one; hence there exist initial
+errors that do not converge to zero.
+
+\textbf{Step 3: Find the optimal parameter.}
+
+Let $s=\sigma_1=\|A\|_2$. Minimizing the nonnegative
+spectral radius is equivalent to minimizing its square,
+\[
+f(\mu)=\rho(J_\mu)^2
+=\frac{(\mu-1)^2+s^2}{\mu^2}
+=1-\frac2\mu+\frac{1+s^2}{\mu^2}.
+\]
+Differentiating,
+\[
+f'(\mu)=\frac2{\mu^2}-\frac{2(1+s^2)}{\mu^3}
+=\frac{2(\mu-1-s^2)}{\mu^3}.
+\]
+Since $\mu>0$, the derivative is negative for
+$\mu<1+s^2$ and positive for $\mu>1+s^2$.
+Thus the unique global minimum is attained at
+\[
+\boxed{\mu_{\mathrm{opt}}=1+s^2=1+\|A\|_2^2.}
+\]
+Substitution gives
+\begin{align*}
+\rho(J_{\mu_{\mathrm{opt}}})^2
+&=\frac{s^4+s^2}{(1+s^2)^2}
+=\frac{s^2}{1+s^2}.
+\end{align*}
+Therefore the best worst-case contraction factor is
+\[
+\boxed{\rho(J_{\mu_{\mathrm{opt}}})
+=\frac{\|A\|_2}{\sqrt{1+\|A\|_2^2}}<1.}
+\]
+The corresponding weight is
+\[
+\omega_{\mathrm{opt}}=\frac1{1+\|A\|_2^2}.
+\]
+
+\textbf{An illustrative example.}
+
+Take $m=1$, $n=2$, and $A=\begin{pmatrix}2&0\end{pmatrix}$.
+Then $s=2$. Ordinary Jacobi corresponds to $\mu=1$
+and has spectral radius $2$, so it diverges for
+some initial errors. The convergence condition for
+the relaxed method is
+\[
+\mu>\frac{1+4}{2}=\frac52.
+\]
+The optimal choice is $\mu=5$, with factor
+$2/\sqrt5\approx0.8944$.
+
+For $a=1$ and $b=(3,1)^T$, the exact solution is
+\[
+u_*=\frac{1+2(3)}{1+4}=\frac75,
+\qquad v_*=\begin{pmatrix}3\\1\end{pmatrix}
+-\begin{pmatrix}2\\0\end{pmatrix}\frac75
+=\begin{pmatrix}1/5\\1\end{pmatrix}.
+\]
+Thus relaxation can achieve convergence even when
+ordinary Jacobi fails.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [2 0];
+[m,n] = size(A);
+a = 1; b = [3;1];
+C = [eye(m) -A; A' eye(n)];
+d = [a;b];
+s = norm(A,2);
+mu = 1+s^2;
+J = eye(m+n)-C/mu;
+rho = max(abs(eig(J)))
+z = zeros(m+n,1);
+for k = 1:150
+    z = z + (d-C*z)/mu;
+end
+disp(z)
+norm(d-C*z)
+norm(z-(C\d))
+\end{verbatim}
+This example also illustrates a limitation: as $s$
+becomes very large, $s/\sqrt{1+s^2}$ approaches one,
+so even the optimally relaxed iteration can be slow.
+\end{solution}
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] Let $u\in\R^n$ be a nonzero vector, and
+consider the system
+\[
+(I+uu^T)x=b.
+\]
+Determine the maximum number of conjugate gradient (CG)
+iterations needed for convergence in exact arithmetic,
+and justify your answer.
+
+\item[(b)] Starting from $x_0=0$, apply the CG method to
+\[
+\begin{pmatrix}
+2&1&1&1\\
+1&2&1&1\\
+1&1&2&1\\
+1&1&1&2
+\end{pmatrix}x
+=\begin{pmatrix}2\\2\\1\\0\end{pmatrix}.
+\]
+Continue until the exact solution is obtained.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Analyze the rank-one perturbation.}
+
+Let $A=I+uu^T$. The matrix $uu^T$ is the outer
+product of $u$ with itself. Its action on any vector
+$v$ is
+\[
+uu^Tv=(u^Tv)u.
+\]
+Therefore its image is contained in
+$\operatorname{span}\{u\}$, and since
+$uu^Tu=\|u\|_2^2u\ne0$, its rank is exactly one.
+
+In particular,
+\[
+Au=(I+uu^T)u=(1+\|u\|_2^2)u.
+\]
+Thus $u$ is an eigenvector of $A$ corresponding to
+the eigenvalue $1+\|u\|_2^2$.
+
+Now take any nonzero $v\perp u$. Then $u^Tv=0$, so
+\[
+Av=v+u(u^Tv)=v.
+\]
+Every such vector is an eigenvector associated with
+the eigenvalue $1$.
+Since the orthogonal complement of $u$ has dimension
+$n-1$, we have accounted for all $n$ dimensions.
+When $n\geq2$, the spectrum consists of $1$ with
+multiplicity $n-1$ and $1+\|u\|_2^2$ with multiplicity one.
+
+Furthermore,
+\[
+v^TAv=\|v\|_2^2+(u^Tv)^2>0
+\qquad(v\ne0).
+\]
+Hence $A$ is symmetric positive definite, so CG is
+applicable.
+
+The finite termination theorem for CG states that
+an SPD matrix with $s$ distinct eigenvalues requires
+at most $s$ iterations in exact arithmetic.
+Since the present matrix has at most two distinct
+eigenvalues,
+\[
+\boxed{\text{CG converges in at most two iterations.}}
+\]
+If $n=1$, or if the nonzero initial residual belongs
+to a single eigenspace, one iteration suffices.
+If the initial residual is zero, no iteration is needed.
+
+\textbf{An alternative proof using the inverse.}
+
+It is helpful to see why the two-eigenvalue result
+implies that the exact solution lies in the second
+Krylov affine space. Let $d=\|u\|_2^2$.
+Since
+\[
+(uu^T)^2=u(u^Tu)u^T=d\,uu^T,
+\]
+we can verify directly that
+\[
+(I+uu^T)\left(I-\frac{uu^T}{1+d}\right)
+=I+uu^T-\frac{uu^T+d\,uu^T}{1+d}=I.
+\]
+Consequently,
+\[
+\boxed{A^{-1}=I-\frac{uu^T}{1+\|u\|_2^2}.}
+\]
+This is a special case of the Sherman--Morrison formula.
+Since $uu^T=A-I$,
+\[
+A^{-1}=\frac{d+2}{d+1}I-\frac1{d+1}A.
+\]
+Let $r_0=b-Ax_0$ and $x_*=A^{-1}b$. The exact
+correction is thus
+\[
+x_*-x_0=A^{-1}r_0
+=\frac{d+2}{d+1}r_0-\frac1{d+1}Ar_0.
+\]
+It belongs to the second Krylov space
+$\mathcal K_2(A,r_0)=\operatorname{span}\{r_0,Ar_0\}$.
+Since CG minimizes the error in the $A$-norm over
+$x_0+\mathcal K_2(A,r_0)$, it must find the exact
+solution by that step if it has not already done so.
+
+\textbf{Part (b): Carry out CG explicitly.}
+
+In the given example,
+$u=(1,1,1,1)^T$, so $A=I+uu^T$ and $d=4$.
+The two eigenvalues are $1$ and $5$.
+
+The CG iteration formulas are
+\begin{align*}
+\alpha_k&=\frac{r_k^Tr_k}{p_k^TAp_k},\\
+x_{k+1}&=x_k+\alpha_kp_k,\\
+r_{k+1}&=r_k-\alpha_kAp_k,\\
+\beta_k&=\frac{r_{k+1}^Tr_{k+1}}{r_k^Tr_k},\\
+p_{k+1}&=r_{k+1}+\beta_kp_k.
+\end{align*}
+We start with $r_0=b-Ax_0$ and $p_0=r_0$.
+As usual, stop as soon as the residual becomes zero.
+
+\textbf{First iteration ($k=0$).}
+
+Since $x_0=0$,
+\[
+r_0=p_0=\begin{pmatrix}2\\2\\1\\0\end{pmatrix}.
+\]
+Using $Ap_0=p_0+u(u^Tp_0)$ with $u^Tp_0=5$,
+\[
+Ap_0=\begin{pmatrix}7\\7\\6\\5\end{pmatrix}.
+\]
+The required inner products are
+\[
+r_0^Tr_0=4+4+1=9,
+\qquad
+p_0^TAp_0=14+14+6=34.
+\]
+Hence
+\[
+\alpha_0=\frac9{34},
+\qquad
+x_1=\frac9{34}\begin{pmatrix}2\\2\\1\\0\end{pmatrix}.
+\]
+The residual is
+\begin{align*}
+r_1
+&=\begin{pmatrix}2\\2\\1\\0\end{pmatrix}
+-\frac9{34}\begin{pmatrix}7\\7\\6\\5\end{pmatrix}\\
+&=\frac1{34}\begin{pmatrix}5\\5\\-20\\-45\end{pmatrix}
+=\frac5{34}\begin{pmatrix}1\\1\\-4\\-9\end{pmatrix}.
+\end{align*}
+Notice that
+\[
+r_0^Tr_1=\frac5{34}(2+2-4)=0.
+\]
+The squared residual norm is
+\[
+r_1^Tr_1=\frac{25}{1156}(1+1+16+81)
+=\frac{2475}{1156}.
+\]
+Thus
+\[
+\beta_0=\frac{2475/1156}{9}=\frac{275}{1156}.
+\]
+We obtain the next direction:
+\begin{align*}
+p_1
+&=\frac1{34}\begin{pmatrix}5\\5\\-20\\-45\end{pmatrix}
++\frac{275}{1156}\begin{pmatrix}2\\2\\1\\0\end{pmatrix}\\
+&=\frac1{1156}\begin{pmatrix}720\\720\\-405\\-1530\end{pmatrix}
+=\frac{45}{1156}\begin{pmatrix}16\\16\\-9\\-34\end{pmatrix}.
+\end{align*}
+
+\textbf{Second iteration ($k=1$).}
+
+Again use $Ap_1=p_1+u(u^Tp_1)$.
+Since
+\[
+u^Tp_1=\frac{45}{1156}(16+16-9-34)
+=-\frac{495}{1156},
+\]
+we obtain
+\[
+Ap_1=\frac{45}{1156}\begin{pmatrix}5\\5\\-20\\-45\end{pmatrix}.
+\]
+The search directions are indeed $A$-orthogonal:
+\[
+p_0^TAp_1=\frac{45}{1156}(10+10-20)=0.
+\]
+Furthermore,
+\begin{align*}
+p_1^TAp_1
+&=\left(\frac{45}{1156}\right)^2
+(80+80+180+1530)\\
+&=1870\left(\frac{45}{1156}\right)^2.
+\end{align*}
+Thus
+\begin{align*}
+\alpha_1
+&=\frac{2475/1156}{1870(45/1156)^2}
+=\frac{34}{45}.
+\end{align*}
+The second approximation is
+\begin{align*}
+x_2
+&=\frac9{34}\begin{pmatrix}2\\2\\1\\0\end{pmatrix}
++\frac{34}{45}\frac{45}{1156}\begin{pmatrix}16\\16\\-9\\-34\end{pmatrix}\\
+&=\frac1{34}\begin{pmatrix}18+16\\18+16\\9-9\\0-34\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}1\\1\\0\\-1\end{pmatrix}}.
+\end{align*}
+The final residual is
+\[
+r_2=r_1-\alpha_1Ap_1
+=\frac1{34}\begin{pmatrix}5\\5\\-20\\-45\end{pmatrix}
+-\frac1{34}\begin{pmatrix}5\\5\\-20\\-45\end{pmatrix}=0.
+\]
+This verifies exact termination in two iterations.
+
+\textbf{Check using the inverse formula.}
+
+Since $u^Tb=5$, the formula from part (a) gives
+\[
+x_*=b-\frac{u(u^Tb)}{1+u^Tu}
+=b-\frac55u
+=\begin{pmatrix}1\\1\\0\\-1\end{pmatrix}.
+\]
+This agrees with the CG computation.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+u = ones(4,1);
+A = eye(4)+u*u';
+b = [2;2;1;0];
+x = zeros(4,1);
+r = b-A*x;
+p = r;
+for k = 1:2
+    Ap = A*p;
+    alpha = (r'*r)/(p'*Ap);
+    x = x+alpha*p;
+    rn = r-alpha*Ap;
+    fprintf('Step %d: residual %.3e\n',k,norm(rn));
+    disp(x)
+    if norm(rn) < 1e-12
+        break
+    end
+    beta = (rn'*rn)/(r'*r);
+    p = rn+beta*p;
+    r = rn;
+end
+x_exact = b-u*(u'*b)/(1+u'*u);
+norm(x-x_exact)
+\end{verbatim}
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be nonsingular and consider the
+two linear systems
+\[
+Ax=b,\qquad \widetilde A\widetilde x=\widetilde b,
+\]
+where
+\[
+\widetilde A=QAQ^T,\qquad \widetilde b=Qb
+\]
+for an orthogonal matrix $Q\in\R^{n\times n}$.
+Let $x^{(k)}$ and $\widetilde x^{(k)}$ denote the
+$k$th unrestarted GMRES iterates for the two systems,
+both initialized at zero.
+
+Prove that
+\[
+\widetilde x^{(k)}=Qx^{(k)}.
+\]
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Orthogonal changes of coordinates.}
+
+An orthogonal matrix satisfies $Q^TQ=QQ^T=I$.
+In particular, it preserves Euclidean inner products
+and norms:
+\[
+(Qu)^T(Qv)=u^Tv,qquad\|Qu\|_2=\|u\|_2.
+\]
+The two systems in the problem are related by an
+orthogonal transformation. Indeed, if $Ax_*=b$, then
+\[
+\widetilde A(Qx_*)=QAQ^TQx_*=QAx_*=Qb=\widetilde b.
+\]
+Thus the exact solution of the second system is
+$\widetilde x_*=Qx_*$.
+
+The question is stronger, however. We are asked to
+show that not only the exact solutions, but also the
+intermediate GMRES iterates, are connected by exactly
+the same transformation.
+
+\textbf{Step 1: Recall the defining property of GMRES.}
+
+For an initial guess $x^{(0)}=0$, the initial residual
+is $r^{(0)}=b$. The $k$th Krylov space is
+\[
+\mathcal K_k(A,b)=\operatorname{span}\{b,Ab,\ldots,A^{k-1}b\}.
+\]
+GMRES chooses its iterate by minimizing the
+Euclidean norm of the residual in this space:
+\[
+x^{(k)}=\operatorname*{arg\,min}_{x\in\mathcal K_k(A,b)}
+\|b-Ax\|_2.
+\]
+For the transformed system, the corresponding space is
+\[
+\mathcal K_k(\widetilde A,\widetilde b)
+=\operatorname{span}\{\widetilde b,
+\widetilde A\widetilde b,\ldots,
+\widetilde A^{k-1}\widetilde b\},
+\]
+and the new iterate minimizes
+$\|\widetilde b-\widetilde A\widetilde x\|_2$ over
+that space.
+
+The assumption that $A$ is nonsingular ensures the
+minimizer is unique, even if the dimension of the Krylov
+space is smaller than $k$. To see this, let $W$ be a
+matrix whose columns form an orthonormal basis of the
+space. Writing $x=Wc$, the minimization becomes
+\[
+\min_c\|b-AWc\|_2^2.
+\]
+The matrix $AW$ has full column rank since $A$ is
+nonsingular and $W$ has independent columns.
+Consequently $(AW)^T(AW)$ is SPD and the
+least-squares minimizer is unique.
+
+\textbf{Step 2: Relate the powers of the two coefficient matrices.}
+
+Observe that
+\begin{align*}
+\widetilde A^2
+&=(QAQ^T)(QAQ^T)\\
+&=QA(Q^TQ)AQ^T=QA^2Q^T.
+\end{align*}
+By induction,
+\[
+\widetilde A^j=QA^jQ^T
+\qquad(j=0,1,2,\ldots).
+\]
+This also holds for $j=0$, since $QI Q^T=I$.
+Therefore,
+\[
+\widetilde A^j\widetilde b=QA^jQ^TQb=QA^jb.
+\]
+Taking the span of these transformed vectors gives
+\begin{align*}
+\mathcal K_k(\widetilde A,\widetilde b)
+&=\operatorname{span}\{Qb,QAb,\ldots,QA^{k-1}b\}\\
+&=\boxed{Q\mathcal K_k(A,b).}
+\end{align*}
+In other words, the two search spaces are exactly
+orthogonal transforms of one another.
+
+Every candidate $\widetilde x$ in the transformed
+search space may be written uniquely as $Qx$ with
+$x\in\mathcal K_k(A,b)$, because $Q$ is invertible.
+
+\textbf{Step 3: Compare the residual norms.}
+
+For any such pair $x$ and $\widetilde x=Qx$,
+\begin{align*}
+\widetilde b-\widetilde A\widetilde x
+&=Qb-QAQ^TQx\\
+&=Q(b-Ax).
+\end{align*}
+Taking Euclidean norms and using orthogonality,
+\[
+\|\widetilde b-\widetilde A\widetilde x\|_2
+=\|Q(b-Ax)\|_2=\|b-Ax\|_2.
+\]
+Thus the two minimization problems assign exactly the
+same residual norm to corresponding candidates.
+
+Since $x^{(k)}$ minimizes the original problem,
+$Qx^{(k)}$ minimizes the transformed problem.
+By uniqueness,
+\[
+\boxed{\widetilde x^{(k)}=Qx^{(k)}.}
+\]
+
+\textbf{An equivalent proof via the Petrov--Galerkin condition.}
+
+It is also instructive to see the characterization of
+GMRES in terms of orthogonality. If $x^{(k)}$ is a
+residual minimizer, then
+\[
+x^{(k)}\in\mathcal K_k(A,b),
+\qquad
+r^{(k)}=b-Ax^{(k)}\perp A\mathcal K_k(A,b).
+\]
+To derive the second condition, take any
+$w\in\mathcal K_k(A,b)$ and consider candidates
+$x^{(k)}+tw$ for real $t$. The squared residual norm is
+\[
+\|r^{(k)}-tAw\|_2^2
+=\|r^{(k)}\|_2^2-2t(r^{(k)})^TAw+t^2\|Aw\|_2^2.
+\]
+It has a minimum at $t=0$, so the derivative vanishes:
+$(r^{(k)})^TAw=0$. This holds for every $w$ in the
+Krylov space.
+
+For the transformed problem,
+\begin{align*}
+\widetilde A\mathcal K_k(\widetilde A,\widetilde b)
+&=QAQ^TQ\mathcal K_k(A,b)\\
+&=QA\mathcal K_k(A,b).
+\end{align*}
+Also, the residual of $Qx^{(k)}$ is $Qr^{(k)}$.
+For every $w\in\mathcal K_k(A,b)$,
+\[
+(Qr^{(k)})^T(QAw)=(r^{(k)})^TAw=0.
+\]
+So $Qx^{(k)}$ satisfies both GMRES conditions for the
+transformed system, proving the same result.
+
+\textbf{Consequences.}
+
+First, the residual vectors themselves transform as
+\[
+\widetilde r^{(k)}=Qr^{(k)}.
+\]
+Consequently,
+\[
+\boxed{\|\widetilde r^{(k)}\|_2=\|r^{(k)}\|_2}
+\]
+at every iteration. Since both systems have their
+exact solutions related by $Q$, the Euclidean error
+norms are identical as well.
+
+The result remains true for corresponding nonzero
+initial guesses $\widetilde x^{(0)}=Qx^{(0)}$; in that
+case one replaces $b$ in the Krylov space with the
+initial residual and works in the appropriate affine
+search space.
+
+Notice that the orthogonality assumption is essential:
+although general similarity transformations preserve
+eigenvalues and map Krylov spaces, a nonorthogonal
+transformation does not generally preserve residual
+norms. Thus GMRES behavior is not determined solely
+by the eigenvalues of a general nonsymmetric matrix.
+
+For singular $A$, the same proof shows that the
+sets of minimizing candidates are mapped into each
+other by $Q$, but uniqueness of the iterate requires
+an additional condition or a consistent
+tie-breaking rule. This is why the nonsingularity
+assumption is stated explicitly in the problem.
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [4 1 0; -2 3 1; 0 1 2];
+b = [1;2;3];
+[Q,~] = qr(randn(3));
+At = Q*A*Q';
+bt = Q*b;
+for k = 1:3
+    % One GMRES cycle of length k, starting at zero.
+    x = gmres(A,b,k,1e-14,1);
+    xt = gmres(At,bt,k,1e-14,1);
+    fprintf('k = %d: iterate discrepancy %.3e\n', ...
+        k,norm(xt-Q*x));
+    fprintf('Residual norms: %.8e  %.8e\n', ...
+        norm(b-A*x),norm(bt-At*xt));
+end
+\end{verbatim}
+The discrepancies should be near floating-point
+roundoff. The exact invariance is a mathematical
+statement about exact arithmetic; in finite precision,
+small differences in orthogonalization and rounding
+may occur.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric positive definite,
+and let $x_0$ be an initial guess for the system $Ax=b$.
+Suppose that the initial residual $r_0=b-Ax_0$ is nonzero.
+Denote by $x_{\mathrm{SD}}$ the result of one
+steepest descent step and by $x_{\mathrm{MR}}$ the result
+of one minimal residual (MR) step, both starting from
+$x_0$ and using $r_0$ as the search direction.
+
+Prove that if $x_{\mathrm{SD}}=x_{\mathrm{MR}}$,
+then $r_0$ is an eigenvector of $A$. Conclude that
+both methods have found the exact solution in one step.
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Two methods, two objectives.}
+
+Both steepest descent and minimal residual iteration
+search for an improved approximation along the
+current residual direction:
+\[
+x(\alpha)=x_0+\alpha r_0,
+\qquad r_0=b-Ax_0.
+\]
+The difference between them is how they choose
+the scalar step size $\alpha$.
+
+Steepest descent minimizes the quadratic function
+associated with an SPD system,
+\[
+f(x)=\frac12x^TAx-b^Tx.
+\]
+Minimal residual, on the other hand, chooses the step
+that minimizes the Euclidean norm of the new residual:
+\[
+\|b-Ax(\alpha)\|_2.
+\]
+These are different minimization problems. Hence,
+in general, their step sizes and new approximations
+are different.
+
+The SPD assumption is made explicit here to match the
+usual definition of steepest descent and to ensure
+that both step sizes are well defined. At the end we
+will indicate the weaker hypotheses under which the
+algebraic argument still works.
+
+\textbf{Step 1: Derive the steepest descent step.}
+
+Because $A$ is symmetric,
+$\nabla f(x)=Ax-b$. At the current point $x_0$,
+the negative gradient is $r_0=b-Ax_0$.
+We choose $\alpha$ to minimize
+$f(x_0+\alpha r_0)$.
+Expanding,
+\begin{align*}
+f(x_0+\alpha r_0)
+&=\frac12(x_0+\alpha r_0)^TA(x_0+\alpha r_0)
+-b^T(x_0+\alpha r_0)\\
+&=f(x_0)+\alpha r_0^T(Ax_0-b)
++\frac12\alpha^2r_0^TAr_0\\
+&=f(x_0)-\alpha r_0^Tr_0
++\frac12\alpha^2r_0^TAr_0.
+\end{align*}
+Differentiating with respect to $\alpha$ gives
+\[
+\frac{d}{d\alpha}f(x_0+\alpha r_0)
+=-r_0^Tr_0+\alpha r_0^TAr_0.
+\]
+Since $A$ is SPD and $r_0\ne0$, the second derivative
+$r_0^TAr_0$ is strictly positive. The unique optimal
+step is therefore
+\[
+\boxed{\alpha_{\mathrm{SD}}=\frac{r_0^Tr_0}{r_0^TAr_0},}
+\qquad x_{\mathrm{SD}}=x_0+\alpha_{\mathrm{SD}}r_0.
+\]
+
+Another way of interpreting this step is through
+the residual of the new approximation:
+\[
+r_{\mathrm{SD}}=r_0-\alpha_{\mathrm{SD}}Ar_0.
+\]
+The chosen step size satisfies
+\[
+r_0^Tr_{\mathrm{SD}}
+=r_0^Tr_0-\alpha_{\mathrm{SD}}r_0^TAr_0=0.
+\]
+Thus steepest descent makes the new residual
+orthogonal to the old residual.
+
+\textbf{Step 2: Derive the minimal residual step.}
+
+The residual after a step of length $\alpha$ is
+\begin{align*}
+r(\alpha)
+&=b-A(x_0+\alpha r_0)\\
+&=r_0-\alpha Ar_0.
+\end{align*}
+It is equivalent to minimize $\|r(\alpha)\|_2^2$,
+because the square root is increasing on nonnegative
+numbers. Expanding,
+\begin{align*}
+\|r(\alpha)\|_2^2
+&=(r_0-\alpha Ar_0)^T(r_0-\alpha Ar_0)\\
+&=r_0^Tr_0-2\alpha r_0^TAr_0
++\alpha^2(Ar_0)^T(Ar_0).
+\end{align*}
+Differentiating and setting the derivative to zero,
+\[
+-2r_0^TAr_0+2\alpha\|Ar_0\|_2^2=0.
+\]
+Since $A$ is nonsingular and $r_0\ne0$, the denominator
+is positive, and we obtain
+\[
+\boxed{\alpha_{\mathrm{MR}}
+=\frac{r_0^TAr_0}{\|Ar_0\|_2^2},}
+\qquad x_{\mathrm{MR}}=x_0+\alpha_{\mathrm{MR}}r_0.
+\]
+The new residual satisfies
+\[
+(Ar_0)^Tr_{\mathrm{MR}}=0.
+\]
+Thus MR makes the new residual orthogonal to $Ar_0$,
+rather than necessarily to $r_0$ itself.
+
+This is also the first GMRES step starting from $x_0$:
+its one-dimensional search space is
+$\operatorname{span}\{r_0\}$.
+
+\textbf{Step 3: Use the assumption that both iterates coincide.}
+
+We are given
+\[
+x_0+\alpha_{\mathrm{SD}}r_0
+=x_0+\alpha_{\mathrm{MR}}r_0.
+\]
+Subtracting the two sides gives
+\[
+(\alpha_{\mathrm{SD}}-\alpha_{\mathrm{MR}})r_0=0.
+\]
+Because $r_0\ne0$,
+\[
+\alpha_{\mathrm{SD}}=\alpha_{\mathrm{MR}}.
+\]
+Substituting the formulas,
+\[
+\frac{\|r_0\|_2^2}{r_0^TAr_0}
+=\frac{r_0^TAr_0}{\|Ar_0\|_2^2}.
+\]
+Both denominators are nonzero, so cross-multiplication
+gives
+\[
+\boxed{\|r_0\|_2^2\|Ar_0\|_2^2=(r_0^TAr_0)^2.}
+\]
+
+\textbf{Step 4: Recall the equality case of Cauchy--Schwarz.}
+
+The Cauchy--Schwarz inequality states that for any
+real vectors $u,v$,
+\[
+|u^Tv|\leq\|u\|_2\|v\|_2.
+\]
+Equality holds if and only if $u$ and $v$ are linearly
+dependent. For completeness, if $u\ne0$, write
+\[
+v=\frac{u^Tv}{u^Tu}u+w,
+\qquad u^Tw=0.
+\]
+The Pythagorean theorem gives
+\[
+\|v\|_2^2=\frac{(u^Tv)^2}{\|u\|_2^2}+\|w\|_2^2,
+\]
+so
+\[
+\|u\|_2^2\|v\|_2^2-(u^Tv)^2
+=\|u\|_2^2\|w\|_2^2\geq0.
+\]
+Equality holds precisely when $w=0$, namely when
+$v$ is a multiple of $u$.
+
+Apply this result with $u=r_0$ and $v=Ar_0$.
+The identity from Step 3 is exactly the equality case
+of Cauchy--Schwarz. Therefore
+\[
+Ar_0=\lambda r_0
+\]
+for some real scalar $\lambda$. Since $r_0\ne0$,
+this means that $r_0$ is an eigenvector of $A$.
+As $A$ is SPD, $\lambda>0$.
+
+\textbf{Step 5: Prove that the new approximation is exact.}
+
+Using $Ar_0=\lambda r_0$,
+\[
+r_0^TAr_0=\lambda r_0^Tr_0.
+\]
+Hence
+\[
+\alpha_{\mathrm{SD}}=\frac1\lambda.
+\]
+The new residual becomes
+\[
+r_{\mathrm{SD}}
+=r_0-\frac1\lambda Ar_0
+=r_0-\frac1\lambda\lambda r_0=0.
+\]
+Thus $Ax_{\mathrm{SD}}=b$. Since the two approximations
+are equal, the same conclusion holds for MR:
+\[
+\boxed{x_{\mathrm{SD}}=x_{\mathrm{MR}}=A^{-1}b.}
+\]
+
+The converse is also true. If the initial nonzero
+residual is an eigenvector of an SPD matrix, then
+\[
+\alpha_{\mathrm{MR}}
+=\frac{\lambda\|r_0\|_2^2}
+{\lambda^2\|r_0\|_2^2}=\frac1\lambda
+=\alpha_{\mathrm{SD}}.
+\]
+So both methods coincide and solve the system in
+one step.
+
+\textbf{Geometric interpretation.}
+
+The new residual $r_0-\alpha Ar_0$ can be made
+exactly zero by a scalar step precisely when $r_0$
+and $Ar_0$ point along the same line (with a nonzero
+proportionality constant). If these vectors are not
+parallel, one scalar cannot eliminate every component
+of the residual simultaneously.
+
+There is also a useful comparison between the step
+sizes for SPD matrices. Cauchy--Schwarz gives
+\[
+(r_0^TAr_0)^2\leq\|r_0\|_2^2\|Ar_0\|_2^2.
+\]
+Dividing by the positive quantity
+$(r_0^TAr_0)\|Ar_0\|_2^2$ yields
+\[
+\boxed{\alpha_{\mathrm{MR}}\leq\alpha_{\mathrm{SD}}.}
+\]
+Equality occurs precisely in the eigenvector case.
+
+\textbf{Example.}
+
+Take
+\[
+A=\begin{pmatrix}2&0\\0&5\end{pmatrix},\qquad
+b=\begin{pmatrix}1\\1\end{pmatrix},\qquad x_0=0.
+\]
+Then $r_0=(1,1)^T$ and $Ar_0=(2,5)^T$ are not
+parallel. Thus
+\[
+\alpha_{\mathrm{SD}}=\frac27,qquad
+\alpha_{\mathrm{MR}}=\frac7{29}.
+\]
+The two approximations differ, and neither is exact.
+If we instead choose $b=(1,0)^T$, then $r_0$ is
+an eigenvector for $\lambda=2$. Both methods choose
+$\alpha=1/2$ and obtain $(1/2,0)^T$ immediately.
+
+\textbf{Remark on assumptions.}
+If $r_0=0$, then $x_0$ is already a solution; the
+zero residual is not an eigenvector by definition.
+The original examination does not explicitly assume
+SPD or exclude the zero residual. For the algebraic
+residual-direction formulas, the argument actually
+requires only $r_0\ne0$ and $r_0^TAr_0\ne0$,
+which also guarantees $Ar_0\ne0$. The conclusion
+then remains valid even if $A$ is not symmetric
+(the resulting vector solves $Ax=b$, but uniqueness
+requires nonsingularity). The SPD hypothesis ensures
+the standard optimization interpretation of
+steepest descent as well.
+\end{solution}
+
+\begin{problem}
+Consider the matrix
+\[
+A=\begin{pmatrix}1&0.2&1&-0.2\\0.5&1.1&0.5&-1.1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Compute the reduced singular value decomposition
+of $A$.
+\item[(b)] Using the SVD, find the solution of
+\[
+\min_{x\in\R^4}\|x\|_2^2
+\qquad\text{subject to}\qquad
+Ax=\begin{pmatrix}1\\-2\end{pmatrix}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Part (a): Compute the reduced SVD.}
+
+Recall that for a matrix $A\in\R^{m\times n}$ of
+rank $r$, the reduced singular value decomposition
+is
+\[
+A=U_r\Sigma_r V_r^T,
+\]
+where $U_r$ is an $m\times r$ matrix with orthonormal
+columns, $V_r$ is an $n\times r$ matrix with
+orthonormal columns, and
+\[
+\Sigma_r=\operatorname{diag}(\sigma_1,\ldots,\sigma_r),
+\qquad\sigma_1\geq\cdots\geq\sigma_r>0.
+\]
+The nonzero eigenvalues of $AA^T$ and $A^TA$ are the
+squares of the positive singular values. We can use
+either matrix to compute them.
+
+Since the given matrix is $2\times4$, the matrix
+$AA^T$ is only $2\times2$, whereas $A^TA$ is
+$4\times4$. Therefore computing from $AA^T$ is
+the easier option for this hand calculation.
+In numerical software, however, forming a Gram
+matrix may magnify conditioning difficulties; stable
+SVD algorithms usually work directly with $A$.
+
+\textbf{Step 1: Compute $AA^T$.}
+
+Write the entries of $A$ as exact fractions:
+\[
+A=\frac1{10}\begin{pmatrix}10&2&10&-2\\5&11&5&-11\end{pmatrix}.
+\]
+Therefore
+\begin{align*}
+AA^T
+&=\frac1{100}
+\begin{pmatrix}10&2&10&-2\\5&11&5&-11\end{pmatrix}
+\begin{pmatrix}10&5\\2&11\\10&5\\-2&-11\end{pmatrix}\\
+&=\frac1{100}\begin{pmatrix}
+100+4+100+4&50+22+50+22\\
+50+22+50+22&25+121+25+121
+\end{pmatrix}\\
+&=\frac1{100}\begin{pmatrix}208&144\\144&292\end{pmatrix}\\
+&=\frac1{25}\begin{pmatrix}52&36\\36&73\end{pmatrix}.
+\end{align*}
+The trace and determinant are
+\[
+\operatorname{tr}(AA^T)=\frac{52+73}{25}=5,
+\qquad
+\det(AA^T)=\frac{52\cdot73-36^2}{625}=4.
+\]
+Hence the characteristic polynomial is
+\[
+p(\lambda)=\lambda^2-5\lambda+4
+=(\lambda-4)(\lambda-1).
+\]
+The two eigenvalues are $4$ and $1$, which implies
+$\rank(A)=2$. The singular values, in decreasing
+order, are
+\[
+\boxed{\sigma_1=2,\qquad \sigma_2=1.}
+\]
+Thus
+\[
+\Sigma=\begin{pmatrix}2&0\\0&1\end{pmatrix}.
+\]
+
+\textbf{Step 2: Find the left singular vectors.}
+
+For the eigenvalue $4$, solve
+\[
+(AA^T-4I)u=0.
+\]
+Since
+\[
+AA^T-4I=\frac1{25}\begin{pmatrix}-48&36\\36&-27\end{pmatrix},
+\]
+the first equation is
+\[
+-48x+36y=0\quad\Longleftrightarrow\quad4x=3y.
+\]
+Choosing $x=3$ and $y=4$, then normalizing, gives
+\[
+u_1=\frac15\begin{pmatrix}3\\4\end{pmatrix}.
+\]
+For the eigenvalue $1$,
+\[
+AA^T-I=\frac1{25}\begin{pmatrix}27&36\\36&48\end{pmatrix}.
+\]
+The first equation gives $3x+4y=0$.
+Choosing $x=4$ and $y=-3$, then normalizing, yields
+\[
+u_2=\frac15\begin{pmatrix}4\\-3\end{pmatrix}.
+\]
+The two vectors are orthogonal because
+$3(4)+4(-3)=0$, and both have unit norm.
+Hence
+\[
+\boxed{U=\frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix}.}
+\]
+
+\textbf{Step 3: Find the right singular vectors.}
+
+The identities
+\[
+Av_j=\sigma_j u_j,
+\qquad
+A^Tu_j=\sigma_jv_j
+\]
+give a convenient way to compute $v_j$ without solving
+a $4\times4$ eigenvalue problem:
+\[
+v_j=\frac1{\sigma_j}A^Tu_j.
+\]
+For $j=1$,
+\begin{align*}
+v_1
+&=\frac1{2}\frac1{10}
+\begin{pmatrix}10&5\\2&11\\10&5\\-2&-11\end{pmatrix}
+\frac15\begin{pmatrix}3\\4\end{pmatrix}\\
+&=\frac1{100}\begin{pmatrix}50\\50\\50\\-50\end{pmatrix}
+=\frac12\begin{pmatrix}1\\1\\1\\-1\end{pmatrix}.
+\end{align*}
+For $j=2$,
+\begin{align*}
+v_2
+&=\frac1{10}
+\begin{pmatrix}10&5\\2&11\\10&5\\-2&-11\end{pmatrix}
+\frac15\begin{pmatrix}4\\-3\end{pmatrix}\\
+&=\frac1{50}\begin{pmatrix}25\\-25\\25\\25\end{pmatrix}
+=\frac12\begin{pmatrix}1\\-1\\1\\1\end{pmatrix}.
+\end{align*}
+Thus
+\[
+\boxed{V=\frac12\begin{pmatrix}1&1\\1&-1\\1&1\\-1&1\end{pmatrix}.}
+\]
+We can check that
+\[
+v_1^Tv_1=v_2^Tv_2=1,
+\qquad
+v_1^Tv_2=\frac14(1-1+1-1)=0.
+\]
+Hence $V^TV=I_2$, as required.
+
+\textbf{Step 4: Verify the decomposition.}
+
+\begin{align*}
+U\Sigma V^T
+&=\frac1{10}\begin{pmatrix}3&4\\4&-3\end{pmatrix}
+\begin{pmatrix}2&0\\0&1\end{pmatrix}
+\begin{pmatrix}1&1&1&-1\\1&-1&1&1\end{pmatrix}\\
+&=\frac1{10}\begin{pmatrix}6&4\\8&-3\end{pmatrix}
+\begin{pmatrix}1&1&1&-1\\1&-1&1&1\end{pmatrix}\\
+&=\frac1{10}\begin{pmatrix}10&2&10&-2\\5&11&5&-11\end{pmatrix}
+=A.
+\end{align*}
+Therefore a reduced SVD is
+\[
+\boxed{
+A=\underbrace{\frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix}}_{U}
+\underbrace{\begin{pmatrix}2&0\\0&1\end{pmatrix}}_{\Sigma}
+\underbrace{\frac12\begin{pmatrix}1&1&1&-1\\1&-1&1&1\end{pmatrix}}_{V^T}.
+}
+\]
+The factors have dimensions $2\times2$, $2\times2$,
+and $2\times4$, respectively.
+
+\textbf{Part (b): Find the minimum-norm solution.}
+
+Let $b=(1,-2)^T$.
+Since $A$ has rank two and four columns, the rank--nullity
+theorem gives
+\[
+\dim\ker(A)=4-2=2.
+\]
+Furthermore $A$ maps onto $\R^2$, so the system $Ax=b$
+has infinitely many solutions. We want the one that
+is closest to the origin in Euclidean distance.
+
+\textbf{Step 1: Understand the SVD coordinates.}
+
+Let $V=(v_1\;v_2)$ be the reduced right singular vector
+matrix. Its range is the row space of $A$:
+\[
+\operatorname{Col}(V)=\operatorname{Col}(A^T)
+=\ker(A)^\perp.
+\]
+For example, this follows from
+$A^T=V\Sigma U^T$ and the fact that $\Sigma U^T$ is an invertible
+$2\times2$ matrix, so multiplication by this matrix
+on the right does not change the column space of $V$.
+
+Any $x\in\R^4$ can be expressed uniquely as
+\[
+x=Vy+z,\qquad y\in\R^2,\quad z\in\ker(A).
+\]
+Indeed, $Vy=VV^Tx$ is the orthogonal projection of
+$x$ onto the row space, with $y=V^Tx$, and
+$z=x-VV^Tx$ is the perpendicular component.
+Since $V^TV=I_2$, we have
+\[
+\|x\|_2^2=\|Vy\|_2^2+\|z\|_2^2=\|y\|_2^2+\|z\|_2^2.
+\]
+Also,
+\[
+Ax=AVy+Az=U\Sigma y.
+\]
+Thus the constraint uniquely determines the
+two-dimensional coefficient vector $y$:
+\[
+U\Sigma y=b\quad\Longrightarrow\quad
+y=\Sigma^{-1}U^Tb.
+\]
+The other component $z$ is unconstrained by $Ax=b$.
+Since adding a nonzero $z$ strictly increases the
+squared norm, the unique minimum-norm solution is
+obtained by taking $z=0$. Therefore,
+\[
+\boxed{x_\dagger=V\Sigma^{-1}U^Tb.}
+\]
+The matrix $A^\dagger=V\Sigma^{-1}U^T$ is the
+Moore--Penrose pseudoinverse of $A$.
+
+\textbf{Step 2: Apply the pseudoinverse.}
+
+First compute
+\[
+U^Tb=\frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix}
+\begin{pmatrix}1\\-2\end{pmatrix}
+=\frac15\begin{pmatrix}-5\\10\end{pmatrix}
+=\begin{pmatrix}-1\\2\end{pmatrix}.
+\]
+Next,
+\[
+\Sigma^{-1}U^Tb
+=\begin{pmatrix}1/2&0\\0&1\end{pmatrix}
+\begin{pmatrix}-1\\2\end{pmatrix}
+=\begin{pmatrix}-1/2\\2\end{pmatrix}.
+\]
+Finally,
+\begin{align*}
+x_\dagger
+&=\frac12\begin{pmatrix}1&1\\1&-1\\1&1\\-1&1\end{pmatrix}
+\begin{pmatrix}-1/2\\2\end{pmatrix}\\
+&=\boxed{\frac14\begin{pmatrix}3\\-5\\3\\5\end{pmatrix}}.
+\end{align*}
+
+\textbf{Step 3: Verify the constraint.}
+
+Using the integer representation of the original
+matrix,
+\begin{align*}
+Ax_\dagger
+&=\frac1{40}\begin{pmatrix}10&2&10&-2\\5&11&5&-11\end{pmatrix}
+\begin{pmatrix}3\\-5\\3\\5\end{pmatrix}\\
+&=\frac1{40}\begin{pmatrix}
+30-10+30-10\\15-55+15-55
+\end{pmatrix}\\
+&=\begin{pmatrix}1\\-2\end{pmatrix}=b.
+\end{align*}
+The minimum value of the objective is
+\[
+\boxed{\|x_\dagger\|_2^2
+=\frac{9+25+9+25}{16}=\frac{17}{4}.}
+\]
+This also follows from $\|y\|_2^2=1/4+4=17/4$.
+
+\textbf{Step 4: An alternative view using all solutions.}
+
+We can explicitly identify the null space from
+the original matrix. Its first and third columns
+coincide, while its fourth column is the negative
+of its second column. Therefore
+\[
+w_1=\frac1{\sqrt2}\begin{pmatrix}1\\0\\-1\\0\end{pmatrix},
+\qquad
+w_2=\frac1{\sqrt2}\begin{pmatrix}0\\1\\0\\1\end{pmatrix}
+\]
+are orthonormal null vectors: $Aw_1=Aw_2=0$.
+As the nullity is two, they form a basis for $\ker(A)$.
+Every solution has the form
+\[
+x=x_\dagger+c_1w_1+c_2w_2
+\qquad(c_1,c_2\in\R).
+\]
+The minimum-norm solution is orthogonal to both,
+because its first and third components agree,
+and its second and fourth components sum to zero:
+\[
+x_\dagger^Tw_1=x_\dagger^Tw_2=0.
+\]
+Consequently,
+\[
+\|x\|_2^2=\frac{17}{4}+c_1^2+c_2^2.
+\]
+This expression makes the minimization particularly
+transparent: its minimum is attained uniquely at
+$c_1=c_2=0$.
+
+The null vectors can also be appended to $V$ to
+construct a full SVD:
+\[
+A=U\begin{pmatrix}2&0&0&0\\0&1&0&0\end{pmatrix}
+\begin{pmatrix}v_1&v_2&w_1&w_2\end{pmatrix}^T.
+\]
+
+\textbf{MATLAB verification.}
+\begin{verbatim}
+A = [1 0.2 1 -0.2; 0.5 1.1 0.5 -1.1];
+U = [3 4; 4 -3]/5;
+S = diag([2 1]);
+V = [1 1; 1 -1; 1 1; -1 1]/2;
+norm(A-U*S*V','fro')
+norm(U'*U-eye(2),'fro')
+norm(V'*V-eye(2),'fro')
+b = [1;-2];
+x = V*(S\(U'*b));
+disp(x)
+norm(A*x-b)
+norm(x)^2
+norm(x-pinv(A)*b)
+\end{verbatim}
+The exact decomposition may differ in singular-vector
+signs from the factors returned by a numerical SVD,
+but the singular values and minimum-norm solution
+must agree to numerical precision.
+\end{solution}
