@@ -1,0 +1,1549 @@
+% !TeX root = main.tex
+\chapter[Advanced Topics V: QR, SVD, and PCG]{Advanced Topics V: Matrix Algorithms and Preconditioning}
+\label{chap:advanced-topics-v}
+
+{\raggedright\noindent\textit{Source: TMA4205 Numerical Linear Algebra,
+December 17, 2024, supplied in \texttt{tma4205\_h24.pdf}.
+All five problems are presented in their original order, with
+expanded derivations and corrected notation.}\par}
+
+\section{Advanced Numerical Linear Algebra}
+
+We continue our discussion of numerical algorithms for matrix
+factorizations, eigenvalue computations, and large linear systems.
+Throughout this chapter, the matrices are real unless otherwise
+specified, and $\|\cdot\|_2$ denotes the Euclidean norm or its
+induced matrix norm.
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] A Householder transformation is defined by
+\[
+P=I-2ww^T,\qquad w\in\R^n,\quad \|w\|_2=1.
+\]
+Prove that $P$ is orthogonal. Then find $\alpha\in\R$ and
+a unit vector $w\in\R^4$ such that
+\[
+P\begin{pmatrix}1\\2\\0\\2\end{pmatrix}
+=\begin{pmatrix}\alpha\\0\\0\\0\end{pmatrix}.
+\]
+\item[(b)] Use a Givens rotation
+\[
+G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},\qquad c^2+s^2=1,
+\]
+to find a QR factorization of
+\[
+A=\begin{pmatrix}4&2\\2&-2\end{pmatrix}.
+\]
+\item[(c)] Describe an algorithm for approximating the
+eigenvalues of a real $n\times n$ matrix using single-shift
+QR iterations and deflation. Initially suppose that all
+eigenvalues are real and satisfy
+\[
+|\lambda_1|>|\lambda_2|>\cdots>|\lambda_n|.
+\]
+Discuss what can happen when this assumption is not
+satisfied, and whether it alone guarantees convergence
+of a particular shifted iteration.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Householder transformations.}
+
+Recall the definition of an orthogonal matrix: a real square
+matrix $P$ is orthogonal if $P^TP=I$. Since
+$(ww^T)^T=ww^T$, the Householder matrix is symmetric:
+$P^T=P$. Consequently,
+\begin{align*}
+P^TP
+&=(I-2ww^T)(I-2ww^T)\\
+&=I-4ww^T+4ww^Tww^T\\
+&=I-4ww^T+4w(w^Tw)w^T\\
+&=I-4ww^T+4ww^T\\
+&=I.
+\end{align*}
+We have used the assumption $w^Tw=1$. This proves that
+$P$ is orthogonal, and also that $P^{-1}=P$.
+
+A useful consequence is that $P$ preserves the Euclidean
+norm:
+\[
+\|Px\|_2^2=x^TP^TPx=x^Tx=\|x\|_2^2.
+\]
+
+Let
+\[
+x=\begin{pmatrix}1\\2\\0\\2\end{pmatrix},\qquad
+y=\alpha e_1,
+\]
+where $e_1=(1,0,0,0)^T$. Since $Px=y$, norm preservation
+requires
+\[
+|\alpha|=\|x\|_2=\sqrt{1+4+0+4}=3.
+\]
+Therefore $\alpha=3$ or $\alpha=-3$.
+
+As discussed in the previous chapter, we can reflect $x$
+onto $y$ by choosing
+\[
+w=\frac{x-y}{\|x-y\|_2},\qquad x\ne y.
+\]
+For numerical stability, it is customary to choose the sign
+of $y$ so that the computation of its difference with $x$
+does not cause cancellation in the first component. Since
+$x_1=1$, take $\alpha=-3$. Then
+\[
+x-y=x+3e_1=\begin{pmatrix}4\\2\\0\\2\end{pmatrix},
+\qquad
+\|x-y\|_2=\sqrt{16+4+4}=2\sqrt6.
+\]
+Hence
+\[
+\boxed{\alpha=-3,\qquad
+w=\frac1{\sqrt6}\begin{pmatrix}2\\1\\0\\1\end{pmatrix}.}
+\]
+Let us explicitly verify the answer. We have
+\[
+w^Tx=\frac{2(1)+1(2)+0(0)+1(2)}{\sqrt6}
+=\frac6{\sqrt6}=\sqrt6.
+\]
+Thus
+\begin{align*}
+Px&=x-2w(w^Tx)\\
+&=\begin{pmatrix}1\\2\\0\\2\end{pmatrix}
+-2\begin{pmatrix}2\\1\\0\\1\end{pmatrix}
+=\begin{pmatrix}-3\\0\\0\\0\end{pmatrix}.
+\end{align*}
+There is no need to form the entire matrix $P$ to perform
+the transformation.
+
+\textbf{(b) QR factorization using a Givens rotation.}
+
+A Givens rotation is an orthogonal transformation that acts
+on two coordinates at a time. The two-dimensional form is
+\[
+G=\begin{pmatrix}c&s\\-s&c\end{pmatrix},
+\qquad c^2+s^2=1.
+\]
+To eliminate the second component of $(a,b)^T$, choose
+\[
+r=\sqrt{a^2+b^2},\qquad c=\frac{a}{r},\qquad s=\frac{b}{r}.
+\]
+Then, provided $(a,b)\ne(0,0)$,
+\[
+G\begin{pmatrix}a\\b\end{pmatrix}
+=\begin{pmatrix}ca+sb\\-sa+cb\end{pmatrix}
+=\begin{pmatrix}r\\0\end{pmatrix}.
+\]
+If both components are zero, one may simply choose $G=I$.
+
+For our matrix, the first column is $(4,2)^T$. Thus
+\[
+r=\sqrt{4^2+2^2}=2\sqrt5,\qquad
+c=\frac2{\sqrt5},\qquad s=\frac1{\sqrt5}.
+\]
+We take
+\[
+G=\frac1{\sqrt5}\begin{pmatrix}2&1\\-1&2\end{pmatrix}.
+\]
+Multiplying gives
+\begin{align*}
+GA
+&=\frac1{\sqrt5}
+\begin{pmatrix}2&1\\-1&2\end{pmatrix}
+\begin{pmatrix}4&2\\2&-2\end{pmatrix}\\
+&=\frac1{\sqrt5}
+\begin{pmatrix}10&2\\0&-6\end{pmatrix}
+=\frac2{\sqrt5}\begin{pmatrix}5&1\\0&-3\end{pmatrix}
+=R.
+\end{align*}
+Since $G^{-1}=G^T$, it follows that
+$A=G^TR=QR$, where
+\[
+\boxed{Q=\frac1{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix},
+\qquad R=\frac2{\sqrt5}\begin{pmatrix}5&1\\0&-3\end{pmatrix}.}
+\]
+The diagonal of $R$ need not be positive for a valid QR
+factorization. If a positive diagonal is desired, change
+the sign of the second column of $Q$ and the second row
+of $R$ simultaneously; their product is unchanged.
+
+\textbf{(c) QR eigenvalue iteration with shifts and deflation.}
+
+The underlying idea of the QR algorithm is to transform a
+matrix by a sequence of orthogonal similarity transformations.
+Similarity preserves the characteristic polynomial, so the
+eigenvalues do not change during the process.
+
+Suppose $A_k=Q_kR_k$ is a QR factorization. Then
+\[
+R_kQ_k=Q_k^TA_kQ_k.
+\]
+If we define $A_{k+1}=R_kQ_k$, the new matrix is similar
+to the original iterate. Under appropriate convergence
+conditions, this process produces a triangular matrix,
+whose eigenvalues are easily read from its diagonal.
+
+\textbf{Step 1: Reduce the matrix to upper Hessenberg form.}
+
+A matrix $H$ is upper Hessenberg if $h_{ij}=0$ whenever
+$i>j+1$. For example,
+\[
+H=\begin{pmatrix}
+*&*&*&*\\
+*&*&*&*\\
+0&*&*&*\\
+0&0&*&*
+\end{pmatrix}.
+\]
+Using orthogonal Householder similarity transformations,
+compute
+\[
+H=Q_0^TAQ_0,\qquad Q_0^TQ_0=I.
+\]
+This reduction does not change the eigenvalues.
+
+Why do we bother with this preprocessing step? A general
+dense QR factorization costs $O(n^3)$ operations, whereas
+a shifted QR step on an upper Hessenberg matrix can be
+performed using $O(n^2)$ operations. One initial reduction
+of cost $O(n^3)$ pays for itself when many QR iterations
+are needed. If $A$ is symmetric, the Hessenberg matrix is
+symmetric as well, hence tridiagonal. In that case, a QR
+step that does not accumulate eigenvectors can be
+implemented in $O(n)$ operations.
+
+\textbf{Step 2: Introduce a shift.}
+
+Let $H_k$ denote the current active Hessenberg matrix of
+order $m$. Choose a shift $\mu_k$, for example its
+bottom-right diagonal entry $(H_k)_{mm}$. Compute
+\[
+H_k-\mu_k I=Q_kR_k.
+\]
+Then set
+\[
+H_{k+1}=R_kQ_k+\mu_k I.
+\]
+This is still a similarity transformation, because
+\begin{align*}
+H_{k+1}&=Q_k^T(H_k-\mu_k I)Q_k+\mu_k I\\
+&=Q_k^TH_kQ_k.
+\end{align*}
+The eigenvalues are therefore preserved exactly in exact
+arithmetic. Choosing a shift close to an eigenvalue can
+accelerate convergence of the corresponding subdiagonal
+element toward zero.
+
+A Hessenberg QR factorization can be performed by a
+sequence of adjacent Givens rotations, annihilating its
+subdiagonal entries one by one. The resulting shifted
+iterate remains upper Hessenberg.
+
+\textbf{Step 3: Deflate a converged eigenvalue.}
+
+Since the matrix is upper Hessenberg, the only possible
+nonzero entry in the final row outside the diagonal is
+$h_{m,m-1}$. If this entry is zero, the active matrix has
+the block upper triangular form
+\[
+H=\begin{pmatrix}H_{11}&h\\0&h_{mm}\end{pmatrix}.
+\]
+Therefore
+\[
+\det(\lambda I-H)=
+\det(\lambda I_{m-1}-H_{11})(\lambda-h_{mm}).
+\]
+It follows that $h_{mm}$ is an eigenvalue and the remaining
+eigenvalues are precisely those of $H_{11}$.
+
+In floating-point arithmetic, we cannot wait for an
+entry to become exactly zero. For example, we may test
+\[
+|h_{m,m-1}|\leq
+\mathrm{tol}\bigl(|h_{m-1,m-1}|+|h_{mm}|\bigr),
+\]
+with suitable safeguards for very small scales in an
+actual implementation. Once the subdiagonal entry is
+sufficiently small, set it to zero, accept the current
+$h_{mm}$ as an approximate eigenvalue, and reduce the
+active dimension from $m$ to $m-1$. This process is called
+\emph{deflation}.
+
+Setting a subdiagonal entry to zero is a small perturbation
+of the matrix, rather than an exact similarity. For a
+highly nonnormal matrix, even a small backward perturbation
+can cause a comparatively large eigenvalue error, as
+discussed in the previous chapter.
+
+The essential algorithm can be written as follows:
+\begin{verbatim}
+H = upper Hessenberg form of A
+m = n
+while m > 1:
+    if abs(H(m,m-1)) <= deflation tolerance:
+        record H(m,m) as an eigenvalue
+        H = H(1:m-1,1:m-1)
+        m = m-1
+    else:
+        mu = H(m,m)
+        [Q,R] = qr(H-mu*I)
+        H = R*Q+mu*I
+        if iteration limit reached:
+            change shift strategy or report failure
+record H(1,1) as the final eigenvalue
+\end{verbatim}
+This is pseudocode illustrating scalar deflation, not
+a complete production eigensolver. A practical algorithm
+also needs an iteration limit and alternative shifts when
+convergence stalls, as well as $2\times2$ deflation for
+complex conjugate pairs. MATLAB provides \texttt{eig} and
+\texttt{schur} for reliable general-purpose computation.
+
+\textbf{What if the eigenvalues do not have distinct moduli?}
+
+The assumption of distinct eigenvalue magnitudes is a
+classical sufficient ingredient for convergence of ordinary
+unshifted QR iteration, under suitable conditions on the
+initial eigenvector alignment. The intuition is that
+repeated powers of $A$ separate eigenvector modes at
+different rates. When two eigenvalues have the same
+modulus, their components need not separate in that way.
+
+For example, consider
+\[
+A=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Its eigenvalues are $1$ and $-1$, both with modulus one.
+With the QR factorization $Q=A$ and $R=I$, the unshifted
+QR step returns $RQ=A$, and the iteration stagnates
+rather than approaching a diagonal matrix.
+
+A further difficulty occurs if a real matrix has nonreal
+eigenvalues. They occur in complex conjugate pairs and
+cannot both appear as real diagonal entries. Instead,
+the real Schur form is upper quasi-triangular, with
+$1\times1$ and $2\times2$ diagonal blocks. The eigenvalues
+of the latter blocks are computed as pairs. This is
+one reason real eigensolvers use double-shift methods
+and $2\times2$ deflation.
+
+Even distinct moduli alone do not guarantee convergence
+for an arbitrary shift strategy. For instance,
+\[
+A=\begin{pmatrix}2&1\\1&2\end{pmatrix}
+\]
+has eigenvalues $3$ and $1$, with distinct magnitudes.
+But choosing the bottom-right entry $2$ as the shift
+can cause the shifted QR iteration to stagnate: the
+shifted matrix is exactly the preceding example.
+A more appropriate shift, such as the Wilkinson shift
+for a symmetric tridiagonal matrix, can resolve this
+difficulty. This is why shift selection is an essential
+part of a numerical QR eigensolver.
+\end{solution}
+
+\begin{problem}
+Consider the matrix
+\[
+A=\begin{pmatrix}
+2&2\\-0.2&1.4\\1&1\\-0.4&2.8
+\end{pmatrix}.
+\]
+\begin{enumerate}
+\item[(a)] Compute its reduced singular value decomposition.
+\item[(b)] Use the SVD to compute its Moore--Penrose
+pseudoinverse $A^\dagger$ and solve
+\[
+\min_{x\in\R^2}\frac12\|Ax-b\|_2^2,\qquad
+b=\begin{pmatrix}2\\-1\\2\\1\end{pmatrix}.
+\]
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) How do we construct an SVD?}
+
+In the preceding chapter, the factors of an SVD were
+supplied and we were asked to verify them. In this
+problem, we will construct the factors ourselves.
+
+Suppose $A=U\Sigma V^T$ is a reduced SVD. Then
+\[
+A^TA=V\Sigma U^TU\Sigma V^T=V\Sigma^2V^T.
+\]
+Consequently, the right singular vectors are orthonormal
+eigenvectors of $A^TA$, and the singular values are
+the nonnegative square roots of its eigenvalues.
+Once these quantities are known, the corresponding
+left singular vectors can be recovered from
+\[
+Av_i=\sigma_i u_i
+\quad\Longrightarrow\quad
+u_i=\frac{Av_i}{\sigma_i},\qquad \sigma_i>0.
+\]
+
+\textbf{Step 1: Compute $A^TA$.}
+\begin{align*}
+A^TA&=
+\begin{pmatrix}2&-0.2&1&-0.4\\2&1.4&1&2.8\end{pmatrix}
+\begin{pmatrix}2&2\\-0.2&1.4\\1&1\\-0.4&2.8\end{pmatrix}\\
+&=\begin{pmatrix}
+4+0.04+1+0.16&4-0.28+1-1.12\\
+4-0.28+1-1.12&4+1.96+1+7.84
+\end{pmatrix}\\
+&=\begin{pmatrix}5.2&3.6\\3.6&14.8\end{pmatrix}.
+\end{align*}
+The characteristic polynomial is
+\begin{align*}
+\det(\lambda I-A^TA)
+&=(\lambda-5.2)(\lambda-14.8)-(3.6)^2\\
+&=\lambda^2-20\lambda+64\\
+&=(\lambda-16)(\lambda-4).
+\end{align*}
+Thus the singular values are
+\[
+\boxed{\sigma_1=4,\qquad\sigma_2=2.}
+\]
+
+\textbf{Step 2: Find the right singular vectors.}
+
+For the eigenvalue $\lambda_1=16$ of $A^TA$, the system
+$(A^TA-16I)v=0$ gives
+\[
+-10.8v_x+3.6v_y=0
+\quad\Longrightarrow\quad v_y=3v_x.
+\]
+Hence a normalized eigenvector is
+\[
+v_1=\frac1{\sqrt{10}}\begin{pmatrix}1\\3\end{pmatrix}.
+\]
+For $\lambda_2=4$, the equation gives
+$1.2v_x+3.6v_y=0$, so $v_x=-3v_y$.
+Choose
+\[
+v_2=\frac1{\sqrt{10}}\begin{pmatrix}3\\-1\end{pmatrix}.
+\]
+Either sign of an eigenvector is acceptable, provided
+the corresponding left singular vector is computed with
+the same sign. Therefore
+\[
+V=\frac1{\sqrt{10}}\begin{pmatrix}1&3\\3&-1\end{pmatrix},
+\qquad \Sigma=\begin{pmatrix}4&0\\0&2\end{pmatrix}.
+\]
+We can check directly that $V^TV=I_2$.
+
+\textbf{Step 3: Compute the left singular vectors.}
+\begin{align*}
+Av_1
+&=\frac1{\sqrt{10}}\begin{pmatrix}
+2+6\\-0.2+4.2\\1+3\\-0.4+8.4
+\end{pmatrix}
+=\frac4{\sqrt{10}}\begin{pmatrix}2\\1\\1\\2\end{pmatrix},\\
+Av_2
+&=\frac1{\sqrt{10}}\begin{pmatrix}
+6-2\\-0.6-1.4\\3-1\\-1.2-2.8
+\end{pmatrix}
+=\frac2{\sqrt{10}}\begin{pmatrix}2\\-1\\1\\-2\end{pmatrix}.
+\end{align*}
+Dividing each vector by its singular value gives
+\[
+U=\frac1{\sqrt{10}}\begin{pmatrix}
+2&2\\1&-1\\1&1\\2&-2
+\end{pmatrix}.
+\]
+The squared norms of both unnormalized columns equal
+$10$ and their inner product is $4-1+1-4=0$.
+Thus $U^TU=I_2$.
+
+Collecting the results,
+\[
+\boxed{
+A=
+\underbrace{\frac1{\sqrt{10}}\begin{pmatrix}
+2&2\\1&-1\\1&1\\2&-2
+\end{pmatrix}}_{U}
+\underbrace{\begin{pmatrix}4&0\\0&2\end{pmatrix}}_{\Sigma}
+\underbrace{\frac1{\sqrt{10}}\begin{pmatrix}1&3\\3&-1\end{pmatrix}}_{V^T}.
+}
+\]
+Here $V^T=V$ for the particular sign choices made above.
+Since both singular values are positive, $A$ has full
+column rank.
+
+Notice that this is a useful method for a small hand
+calculation, but explicitly forming $A^TA$ is not the
+preferred way to compute a general numerical SVD.
+Indeed, $\kappa_2(A^TA)=\kappa_2(A)^2$ when $A$ has
+full column rank. Direct SVD algorithms avoid that
+unnecessary squaring of the condition number.
+
+\textbf{(b) Computing the pseudoinverse and solving least squares.}
+
+Unlike a square nonsingular matrix, a rectangular matrix
+does not possess an ordinary two-sided inverse. The
+Moore--Penrose pseudoinverse provides a natural replacement
+that is valid even for rectangular or rank-deficient
+matrices.
+
+For our reduced SVD, both singular values are positive,
+so
+\[
+A^\dagger=V\Sigma^{-1}U^T.
+\]
+Multiplying explicitly,
+\begin{align*}
+A^\dagger
+&=\frac1{10}
+\begin{pmatrix}1&3\\3&-1\end{pmatrix}
+\begin{pmatrix}1/4&0\\0&1/2\end{pmatrix}
+\begin{pmatrix}2&1&1&2\\2&-1&1&-2\end{pmatrix}\\
+&=\frac1{10}
+\begin{pmatrix}1/4&3/2\\3/4&-1/2\end{pmatrix}
+\begin{pmatrix}2&1&1&2\\2&-1&1&-2\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}
+0.35&-0.125&0.175&-0.25\\
+0.05&0.125&0.025&0.25
+\end{pmatrix}.}
+\end{align*}
+For a full-column-rank matrix,
+\[
+A^\dagger A=V\Sigma^{-1}U^TU\Sigma V^T=I_2,
+\]
+whereas $AA^\dagger=UU^T$ is the orthogonal projector
+onto the column space of $A$.
+
+Why does the pseudoinverse solve the least-squares problem?
+The minimizer of $\frac12\|Ax-b\|_2^2$ satisfies
+$A^T(Ax-b)=0$. Substituting the SVD, we obtain
+\[
+V\Sigma^2V^Tx=V\Sigma U^Tb.
+\]
+Because $\Sigma$ is invertible,
+\[
+x_*=V\Sigma^{-1}U^Tb=A^\dagger b.
+\]
+This solution is unique because $A$ has full column rank.
+Now,
+\begin{align*}
+x_*&=
+\begin{pmatrix}
+0.35&-0.125&0.175&-0.25\\
+0.05&0.125&0.025&0.25
+\end{pmatrix}
+\begin{pmatrix}2\\-1\\2\\1\end{pmatrix}\\
+&=\begin{pmatrix}
+0.70+0.125+0.35-0.25\\
+0.10-0.125+0.05+0.25
+\end{pmatrix}\\
+&=\boxed{\begin{pmatrix}0.925\\0.275\end{pmatrix}.}
+\end{align*}
+To verify that we really have the closest point, calculate
+\[
+Ax_*=\begin{pmatrix}2.4\\0.2\\1.2\\0.4\end{pmatrix},
+\qquad
+r_*=b-Ax_*=\begin{pmatrix}-0.4\\-1.2\\0.8\\0.6\end{pmatrix}.
+\]
+The residual is orthogonal to both columns of $A$:
+\begin{align*}
+A^Tr_*&=\begin{pmatrix}
+-0.8+0.24+0.8-0.24\\
+-0.8-1.68+0.8+1.68
+\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}.
+\end{align*}
+Thus
+\[
+\frac12\|r_*\|_2^2=\frac12(0.16+1.44+0.64+0.36)
+=\boxed{1.30}.
+\]
+
+The following MATLAB commands verify the answer:
+\begin{verbatim}
+A = [2 2; -0.2 1.4; 1 1; -0.4 2.8];
+b = [2; -1; 2; 1];
+[U,S,V] = svd(A,'econ');
+Aplus = V*(S\U');
+x = Aplus*b;
+fmin = 0.5*norm(A*x-b)^2
+norm(A'* (A*x-b))
+\end{verbatim}
+In a numerical implementation, if singular values are
+zero or sufficiently small, one must handle those values
+appropriately instead of dividing blindly by them.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be symmetric positive definite
+(SPD), and let $x$ be an approximation to the solution
+of $Ax=b$. Define the residual and displacement error by
+\[
+r=b-Ax,\qquad d=A^{-1}b-x.
+\]
+\begin{enumerate}
+\item[(a)] Let $v\ne0$ and consider a one-dimensional
+projection method with search and test spaces
+$\mathcal K=\mathcal L=\operatorname{span}\{v\}$.
+Find the updated approximation $x_{\mathrm{new}}$ and
+prove that the resulting error satisfies
+\[
+d_{\mathrm{new}}^TAd_{\mathrm{new}}
+=d^TAd-\frac{(r^Tv)^2}{v^TAv}.
+\]
+\item[(b)] Does $\|d_{\mathrm{new}}\|_A\leq\|d\|_A$
+alone guarantee convergence of repeated projection steps?
+Justify your answer.
+\item[(c)] At each step, choose $v=e_i$, where $e_i$ is the
+$i$th standard basis vector and $|r_i|=\|r\|_\infty$.
+Show that
+\[
+d_{\mathrm{new}}^TAd_{\mathrm{new}}
+=d^TAd-\frac{\|r\|_\infty^2}{a_{ii}}.
+\]
+Use this identity to prove
+\[
+\|d_{\mathrm{new}}\|_A^2
+\leq\left(1-\frac1{n\kappa_2(A)}\right)\|d\|_A^2.
+\]
+Does this inequality guarantee convergence?
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{Preliminary discussion: Residual, error, and energy.}
+
+These three concepts are closely related, but they should
+not be confused. Denote the exact solution by $x_*=A^{-1}b$.
+Then
+\[
+d=x_*-x,\qquad r=b-Ax=A(x_*-x)=Ad.
+\]
+We generally cannot compute the error $d$, because the
+exact solution is unknown. However, the residual is
+readily computable from the current approximation $x$.
+
+An SPD matrix induces the energy inner product
+\[
+\langle u,v\rangle_A=u^TAv
+\]
+and its associated norm $\|u\|_A=\sqrt{u^TAu}$.
+By the spectral theorem, if $\lambda_{\min}$ and
+$\lambda_{\max}$ are the extreme eigenvalues of $A$, then
+\[
+\lambda_{\min}\|u\|_2^2\leq\|u\|_A^2
+\leq\lambda_{\max}\|u\|_2^2.
+\]
+Thus the energy norm is equivalent to the Euclidean norm,
+and convergence of the error in the energy norm implies
+convergence in the Euclidean norm as well.
+
+\textbf{(a) One-dimensional Galerkin projection.}
+
+A projection method selects a correction in a prescribed
+search space and imposes orthogonality of the new residual
+to a test space:
+\[
+x_{\mathrm{new}}-x\in\mathcal K,\qquad
+r_{\mathrm{new}}=b-Ax_{\mathrm{new}}\perp\mathcal L.
+\]
+Since both spaces equal $\operatorname{span}\{v\}$,
+there is a scalar $\alpha$ such that
+\[
+x_{\mathrm{new}}=x+\alpha v.
+\]
+The new residual is
+\[
+r_{\mathrm{new}}=r-\alpha Av.
+\]
+Requiring orthogonality to $v$ gives
+\[
+0=v^Tr_{\mathrm{new}}=v^Tr-\alpha v^TAv.
+\]
+Because $A$ is SPD and $v\ne0$, the denominator
+$v^TAv$ is strictly positive. Thus
+\[
+\boxed{\alpha=\frac{v^Tr}{v^TAv},\qquad
+x_{\mathrm{new}}=x+\frac{v^Tr}{v^TAv}v.}
+\]
+
+Now the displacement error becomes
+\[
+d_{\mathrm{new}}=x_*-x_{\mathrm{new}}=d-\alpha v.
+\]
+Expanding its squared energy norm, and using symmetry of
+$A$, we obtain
+\begin{align*}
+\|d_{\mathrm{new}}\|_A^2
+&=(d-\alpha v)^TA(d-\alpha v)\\
+&=d^TAd-2\alpha v^TAd+\alpha^2 v^TAv\\
+&=\|d\|_A^2-2\alpha v^Tr+\alpha^2v^TAv.
+\end{align*}
+Here we have used $Ad=r$. Substituting the expression
+for $\alpha$ yields
+\begin{align*}
+\|d_{\mathrm{new}}\|_A^2
+&=\|d\|_A^2-
+2\frac{(v^Tr)^2}{v^TAv}
++\frac{(v^Tr)^2}{v^TAv}\\
+&=\|d\|_A^2-\frac{(v^Tr)^2}{v^TAv}.
+\end{align*}
+Therefore
+\[
+\boxed{d_{\mathrm{new}}^TAd_{\mathrm{new}}
+=d^TAd-\frac{(r^Tv)^2}{v^TAv}.}
+\]
+
+\textbf{Another interpretation: Minimizing a quadratic function.}
+
+Solving an SPD linear system is equivalent to minimizing the
+strictly convex quadratic function
+\[
+f(x)=\frac12x^TAx-b^Tx,
+\]
+because its gradient is $\nabla f(x)=Ax-b=-r$,
+and its Hessian is the positive definite matrix $A$.
+
+Suppose we restrict our search to the line $x+\alpha v$.
+Substituting into $f$ gives
+\[
+f(x+\alpha v)=f(x)-\alpha v^Tr
++\frac12\alpha^2v^TAv.
+\]
+Differentiating with respect to $\alpha$ and setting the
+derivative equal to zero gives
+\[
+-v^Tr+\alpha v^TAv=0.
+\]
+Thus the projection method chooses exactly the step size
+that minimizes the quadratic along the given direction.
+The energy norm and objective function are linked by
+\[
+f(x)-f(x_*)=\frac12(x-x_*)^TA(x-x_*)
+=\frac12\|d\|_A^2.
+\]
+Minimizing the quadratic along a line is therefore also
+minimizing the energy error along that line.
+
+\textbf{(b) Does monotonic error reduction guarantee convergence?}
+
+No. The identity in part (a) shows that the error cannot
+increase; it does not show that the error must approach
+zero. In fact, if $v^Tr=0$ but $r\ne0$, then the
+optimal step length is $\alpha=0$, and the iteration
+does nothing.
+
+For a concrete counterexample, take
+\[
+A=I_2,\qquad b=\begin{pmatrix}1\\0\end{pmatrix},\qquad
+x_0=\begin{pmatrix}0\\0\end{pmatrix}.
+\]
+The exact solution is $x_*=b$. Suppose we always choose
+$v=e_2=(0,1)^T$. At the initial point,
+\[
+r_0=b-Ax_0=\begin{pmatrix}1\\0\end{pmatrix},
+\qquad v^Tr_0=0.
+\]
+Therefore $\alpha_0=0$ and $x_1=x_0$. The same argument
+holds at every subsequent iteration, so
+\[
+x_k=0,\qquad \|x_*-x_k\|_A=1,\qquad k=0,1,\ldots.
+\]
+The sequence of error norms never increases, yet the
+iterates do not converge to the solution.
+
+Even strict decreases in a nonnegative sequence alone
+would not show that its limit is zero. For example,
+$1+1/(k+1)$ decreases strictly but converges to one.
+A uniform contraction factor smaller than one, or another
+sufficient progress argument, is needed.
+
+\textbf{(c) Choose the coordinate with largest residual.}
+
+The previous counterexample suggests that we should select
+our search direction intelligently. Instead of choosing
+an arbitrary coordinate, choose $i$ satisfying
+\[
+|r_i|=\max_{1\leq j\leq n}|r_j|=\|r\|_\infty.
+\]
+Let $v=e_i$. Then
+\[
+v^Tr=e_i^Tr=r_i,\qquad
+v^TAv=e_i^TAe_i=a_{ii}>0.
+\]
+Thus the update becomes
+\[
+\boxed{x_{\mathrm{new}}=x+\frac{r_i}{a_{ii}}e_i.}
+\]
+In other words, we change only the $i$th component of
+$x$, by the amount needed to make the $i$th residual
+component zero. The other components of the residual may
+change because $r_{\mathrm{new}}=r-(r_i/a_{ii})Ae_i$.
+
+Substituting into part (a),
+\[
+\boxed{\|d_{\mathrm{new}}\|_A^2
+=\|d\|_A^2-\frac{\|r\|_\infty^2}{a_{ii}}.}
+\]
+This is also known as a greedy coordinate descent method
+(or a Gauss--Southwell selection rule) for the quadratic
+function $f$.
+
+To establish convergence, we need a lower bound for the
+amount of error reduction in terms of the current error.
+
+\textbf{Step 1: Relate the infinity and Euclidean norms.}
+Since each of the $n$ components of $r$ is at most
+$\|r\|_\infty$ in magnitude,
+\[
+\|r\|_2^2=\sum_{j=1}^n r_j^2\leq n\|r\|_\infty^2.
+\]
+Hence
+\[
+\|r\|_\infty^2\geq\frac1n\|r\|_2^2.
+\]
+
+\textbf{Step 2: Bound the diagonal element.}
+The unit vector $e_i$ satisfies
+\[
+a_{ii}=e_i^TAe_i\leq\lambda_{\max}(A)=\|A\|_2.
+\]
+The inequality follows directly from the Rayleigh quotient
+bounds for symmetric matrices. Since the diagonal
+entry is positive,
+\[
+\frac{\|r\|_\infty^2}{a_{ii}}
+\geq\frac{\|r\|_2^2}{n\lambda_{\max}(A)}.
+\]
+
+\textbf{Step 3: Relate residual norm to energy error.}
+Because $r=Ad$, we have $d=A^{-1}r$, so
+\[
+\|d\|_A^2=d^TAd=r^TA^{-1}r.
+\]
+The largest eigenvalue of $A^{-1}$ is
+$1/\lambda_{\min}(A)$. Applying the Rayleigh quotient
+bound to $A^{-1}$ yields
+\[
+\|d\|_A^2\leq\frac1{\lambda_{\min}(A)}\|r\|_2^2,
+\]
+or equivalently,
+\[
+\|r\|_2^2\geq\lambda_{\min}(A)\|d\|_A^2.
+\]
+
+Combining the three steps,
+\[
+\frac{\|r\|_\infty^2}{a_{ii}}
+\geq\frac{\lambda_{\min}(A)}
+{n\lambda_{\max}(A)}\|d\|_A^2
+=\frac1{n\kappa_2(A)}\|d\|_A^2.
+\]
+We have used
+$\kappa_2(A)=\lambda_{\max}(A)/\lambda_{\min}(A)$ for
+an SPD matrix. It follows that
+\[
+\boxed{\|d_{\mathrm{new}}\|_A^2\leq
+\left(1-\frac1{n\kappa_2(A)}\right)\|d\|_A^2.}
+\]
+
+\textbf{Step 4: Establish convergence.}
+Let $\theta=1-1/(n\kappa_2(A))$. Since $n\geq1$ and
+$\kappa_2(A)\geq1$, we have $0\leq\theta<1$. Repeated
+application gives
+\[
+\|d_k\|_A^2\leq\theta^k\|d_0\|_A^2,
+\qquad
+\|d_k\|_A\leq\theta^{k/2}\|d_0\|_A.
+\]
+Since $\theta<1$, the right-hand side tends to zero.
+Therefore $d_k\to0$ in the energy norm and hence in the
+Euclidean norm. We have proved convergence from every
+initial approximation in exact arithmetic.
+
+The bound also explains why the method can be slow when
+$n$ or $\kappa_2(A)$ is large. In that case, $\theta$
+is close to one, so our worst-case convergence guarantee
+allows very little progress per coordinate update.
+
+A simple MATLAB implementation illustrates the method:
+\begin{verbatim}
+A = [4 -1 0; -1 4 -1; 0 -1 4];
+b = [1; 2; 3];
+x = zeros(3,1);
+r = b-A*x;
+tol = 1e-10*norm(b);
+for k = 1:1000
+    if norm(r) <= tol
+        break
+    end
+    [~,i] = max(abs(r));
+    alpha = r(i)/A(i,i);
+    x(i) = x(i)+alpha;
+    r = r-alpha*A(:,i);
+end
+norm(b-A*x)
+\end{verbatim}
+Only one component of $x$ is changed at a time, and
+the residual can be updated using one column of $A$.
+The final residual is recomputed explicitly to check for
+roundoff accumulated in the updates.
+\end{solution}
+
+\begin{problem}
+Let $A\in\R^{n\times n}$ be skew-symmetric, that is,
+$A^T=-A$. Describe the structure of the Hessenberg matrix
+$H_m$ produced by the Arnoldi process, and explain how
+that structure can be exploited to obtain a more efficient
+implementation.
+\end{problem}
+\begin{solution}
+\textbf{Step 1: Recall the Arnoldi relation.}
+
+The Arnoldi process constructs orthonormal vectors
+$v_1,\ldots,v_m$ spanning the Krylov subspace
+$\mathcal K_m(A,v_1)$, provided the process has not
+terminated prematurely. Let
+\[
+V_m=(v_1\ v_2\ \cdots\ v_m),\qquad V_m^TV_m=I_m.
+\]
+As derived in the preceding chapter,
+\[
+AV_m=V_mH_m+h_{m+1,m}v_{m+1}e_m^T
+\]
+and
+\[
+\boxed{H_m=V_m^TAV_m.}
+\]
+Here $H_m$ is upper Hessenberg, meaning that $h_{ij}=0$
+whenever $i>j+1$. The entries computed by Arnoldi are
+$h_{ij}=v_i^TAv_j$ for $i\leq j$, together with the
+subdiagonal entries obtained by normalization.
+
+\textbf{Step 2: Show that $H_m$ is skew-symmetric.}
+
+Using the defining assumption on $A$,
+\begin{align*}
+H_m^T&=(V_m^TAV_m)^T\\
+&=V_m^TA^TV_m\\
+&=-V_m^TAV_m\\
+&=-H_m.
+\end{align*}
+Thus $H_m$ inherits the skew-symmetry of the original
+matrix.
+
+This has two consequences. First, each diagonal entry
+satisfies $h_{ii}=-h_{ii}$, so $h_{ii}=0$.
+Second, $h_{ij}=-h_{ji}$. If $j>i+1$, then
+$h_{ji}=0$ because $H_m$ is upper Hessenberg.
+Consequently $h_{ij}=0$ for $j>i+1$ as well.
+The only possibly nonzero entries are immediately above
+and below the main diagonal:
+\[
+H_m=\begin{pmatrix}
+0&-h_{21}&0&\cdots&0\\
+h_{21}&0&-h_{32}&\ddots&\vdots\\
+0&h_{32}&0&\ddots&0\\
+\vdots&\ddots&\ddots&\ddots&-h_{m,m-1}\\
+0&\cdots&0&h_{m,m-1}&0
+\end{pmatrix}.
+\]
+This is a skew-symmetric tridiagonal matrix, not an
+arbitrary upper Hessenberg matrix.
+
+\textbf{Step 3: Derive the short recurrence.}
+
+In the ordinary Arnoldi algorithm, at step $j$ we compute
+\[
+w_j=Av_j-\sum_{i=1}^{j}h_{ij}v_i.
+\]
+The sum requires orthogonalization against all previous
+basis vectors. In the skew-symmetric case, the only
+possibly nonzero coefficient in this sum is
+$h_{j-1,j}=-h_{j,j-1}$, because the diagonal entry
+$h_{jj}$ is zero. Hence
+\begin{align*}
+w_j&=Av_j-h_{j-1,j}v_{j-1}\\
+&=Av_j+h_{j,j-1}v_{j-1}.
+\end{align*}
+Normalizing the new vector gives
+\[
+h_{j+1,j}=\|w_j\|_2,\qquad
+v_{j+1}=\frac{w_j}{h_{j+1,j}}
+\]
+whenever $h_{j+1,j}\ne0$. Equivalently,
+\[
+\boxed{Av_j=h_{j+1,j}v_{j+1}-h_{j,j-1}v_{j-1}.}
+\]
+This is a three-vector recurrence, involving the current
+vector and its two immediate neighbors. However, unlike
+the symmetric Lanczos recurrence, the two neighbor
+coefficients have opposite signs.
+
+For the first iteration, define $v_0=0$ and $h_{1,0}=0$.
+The complete recurrence becomes
+\[
+\begin{aligned}
+w_j&=Av_j+h_{j,j-1}v_{j-1},\\
+h_{j+1,j}&=\|w_j\|_2,\\
+v_{j+1}&=w_j/h_{j+1,j},
+\end{aligned}
+\]
+stopping before division if $h_{j+1,j}=0$. In that
+case, no new direction is generated and the current
+Krylov space is invariant under $A$.
+
+We can also understand orthogonality directly. Since $A$
+is skew-symmetric, every real vector $x$ satisfies
+$x^TAx=0$: the scalar equals its own transpose, which
+is $-x^TAx$. Thus $v_j^TAv_j=0$. For $i<j$,
+\[
+v_i^TAv_j=-v_j^TAv_i.
+\]
+By the earlier Arnoldi relations, $Av_i$ belongs to the
+span of $v_1,\ldots,v_{i+1}$. If $i<j-1$, all these
+vectors are orthogonal to $v_j$, so $v_i^TAv_j=0$.
+For $i=j-1$, the coefficient is $-h_{j,j-1}$,
+which is exactly canceled by the correction in $w_j$.
+
+\textbf{Step 4: Computational advantages.}
+
+At iteration $j$, full Arnoldi requires $j$ projection
+coefficients and updates against the first $j$ basis
+vectors. Over $m$ iterations, this entails $O(nm^2)$
+orthogonalization work in addition to the matrix-vector
+products. It also requires storing $O(nm)$ entries of the
+basis when all previous vectors are needed.
+
+The skew-symmetric short recurrence uses only a constant
+number of vector operations per iteration. The recurrence
+work over $m$ steps is therefore $O(nm)$, apart from the
+matrix-vector products. If only the projected matrix is
+required, we need retain only the two most recent basis
+vectors and the sequence of subdiagonal coefficients.
+If the full basis is needed for reconstructing Ritz vectors
+or other approximations, it must still be stored or
+recomputed.
+
+This saving is particularly important for large sparse
+matrices. However, in floating-point arithmetic, rounding
+errors can cause a loss of orthogonality among the computed
+vectors. Reorthogonalization may be necessary when high
+accuracy is required, reducing some of the computational
+savings.
+
+For illustration, the following MATLAB fragment constructs
+the tridiagonal projected matrix using the short recurrence:
+\begin{verbatim}
+% A is real skew-symmetric; v is nonzero.
+vprev = zeros(size(v));
+vcur = v/norm(v);
+beta = 0;
+H = zeros(m);
+for j = 1:m
+    w = A*vcur + beta*vprev;
+    beta_new = norm(w);
+    if j < m
+        H(j+1,j) = beta_new;
+        H(j,j+1) = -beta_new;
+    end
+    if beta_new <= tol
+        H = H(1:j,1:j);
+        break
+    end
+    vprev = vcur;
+    vcur = w/beta_new;
+    beta = beta_new;
+end
+\end{verbatim}
+Here \texttt{tol} should be chosen according to the scale
+of the matrix and the desired numerical accuracy.
+The nonzero entries of \texttt{H} could also be stored
+as a single vector rather than a dense matrix.
+\end{solution}
+
+\begin{problem}
+\begin{enumerate}
+\item[(a)] Explain the purpose of preconditioning a linear
+system $Ax=b$ before applying an iterative method such as
+CG or GMRES. When is preconditioning useful, what properties
+should a good preconditioner have, and what are some examples?
+Include examples related to discretizations of partial
+differential equations (PDEs), as well as general matrices.
+\item[(b)] Suppose $A$ and the preconditioner $M$ are both
+real SPD matrices. Derive the preconditioned conjugate
+gradient (PCG) method from the ordinary CG algorithm,
+using a Cholesky factorization $M=LL^T$. Explain why simply
+applying ordinary Euclidean CG to $M^{-1}A$ is generally
+not justified.
+\end{enumerate}
+\end{problem}
+\begin{solution}
+\textbf{(a) Why do we need preconditioning?}
+
+Recall that the spectral condition number of an SPD matrix
+is
+\[
+\kappa_2(A)=\frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}.
+\]
+For ordinary conjugate gradients in exact arithmetic,
+the energy error satisfies the familiar bound
+\[
+\|x_*-x_k\|_A\leq
+2\left(\frac{\sqrt{\kappa_2(A)}-1}
+{\sqrt{\kappa_2(A)}+1}\right)^k
+\|x_*-x_0\|_A.
+\]
+This estimate follows from the Chebyshev polynomial
+argument discussed earlier in our book. It does not
+predict the exact convergence history, since eigenvalue
+clustering can result in much faster convergence than
+the bound suggests. Nevertheless, as the condition number
+increases, the factor in the bound approaches one, and
+the worst-case guarantee deteriorates.
+
+The idea of preconditioning is to transform the system
+into an algebraically equivalent one that is more suitable
+for the iterative method. Let $M$ be an invertible matrix
+that is chosen to approximate the action of $A$ in some
+useful sense. We want $M^{-1}$ to act approximately like
+$A^{-1}$, but to be much cheaper to apply.
+
+\textbf{Left preconditioning.}
+Multiply both sides of the system by $M^{-1}$:
+\[
+\boxed{M^{-1}Ax=M^{-1}b.}
+\]
+The solution $x_*$ remains unchanged. The residual of
+the transformed system is
+\[
+M^{-1}(b-Ax)=M^{-1}r,
+\]
+which is different from the original residual. For
+example, left-preconditioned GMRES minimizes the norm of
+this preconditioned residual over its search space.
+It is therefore useful to monitor the original residual
+as well when assessing convergence.
+
+\textbf{Right preconditioning.}
+Introduce a new unknown $y=Mx$, so that $x=M^{-1}y$.
+The system becomes
+\[
+\boxed{AM^{-1}y=b,\qquad x=M^{-1}y.}
+\]
+For right-preconditioned GMRES, the residual of the
+transformed system is exactly $b-Ax$ after converting back.
+
+Why not simply choose $M=A$? Mathematically, that choice
+would transform the system into $Ix=A^{-1}b$. However,
+applying $M^{-1}$ would then be just as difficult as
+solving the original problem. The art of preconditioning
+is to find a compromise between the cost of applying
+the preconditioner and the reduction in iteration count.
+
+A useful preconditioner should have the following
+properties:
+\begin{enumerate}
+\item The preconditioned operator should have spectral
+properties favorable to the chosen iteration. For SPD
+problems, a small effective condition number and clusters
+of eigenvalues are desirable.
+\item The system $Mz=r$ should be inexpensive to solve,
+because it must be solved at every iteration.
+\item Constructing and storing $M$ should not be more
+expensive than the work it saves.
+\item The preconditioner should respect the relevant
+structure of the method. In particular, standard
+preconditioned CG requires an SPD preconditioner.
+\end{enumerate}
+For a general nonsymmetric problem solved by GMRES,
+condition numbers and eigenvalue clustering are useful
+indicators, but neither alone determines convergence.
+Nonnormality and the orientation of the initial residual
+also matter.
+
+\textbf{Examples of preconditioners.}
+
+\emph{Jacobi or diagonal preconditioning.}
+Choose
+\[
+M=\operatorname{diag}(a_{11},\ldots,a_{nn}).
+\]
+Applying $M^{-1}$ just divides each component by the
+corresponding diagonal entry. For an SPD matrix this
+preconditioner is SPD and is useful when the variables
+have very different scales. It requires almost no setup.
+
+\emph{Incomplete LU (ILU).}
+Compute approximate triangular factors $L_I,U_I$ such
+that $A\approx L_IU_I$, dropping selected entries to
+retain sparsity. The preconditioner $M=L_IU_I$ is
+applied using two triangular solves. ILU is widely used
+for nonsymmetric sparse systems, although a general
+ILU preconditioner is not necessarily SPD.
+
+\emph{Incomplete Cholesky (IC).}
+For an SPD matrix, one can seek an approximate Cholesky
+factorization $A\approx L_IL_I^T$ with controlled fill-in.
+Then $M=L_IL_I^T$ is SPD if $L_I$ is nonsingular, and
+applying $M^{-1}$ requires two triangular solves.
+Appropriate dropping or shifting strategies may be needed
+to avoid breakdown while constructing the incomplete factor.
+
+\emph{Symmetric successive over-relaxation (SSOR).}
+If $A=D+L_A+L_A^T$, with $D$ diagonal and $L_A$
+strictly lower triangular, an SPD preconditioner for
+$0<\omega<2$ is
+\[
+M_{\mathrm{SSOR}}=
+\frac1{\omega(2-\omega)}
+(D+\omega L_A)D^{-1}(D+\omega L_A^T).
+\]
+The two triangular factors reflect a forward and backward
+sweep. A one-sided Gauss--Seidel or SOR preconditioner
+is generally not symmetric; the symmetric version is
+appropriate for CG.
+
+\emph{Multigrid preconditioning.}
+Consider a finite-difference or finite-element discretization
+of an elliptic PDE. Simple relaxation schemes are often
+effective at damping oscillatory components of the error,
+but smooth error components can decay slowly. Multigrid
+transfers smooth errors to coarser grids, where they can
+be corrected more economically. One multigrid cycle can
+serve as an approximate inverse in a Krylov method.
+A symmetric multigrid construction with appropriate
+smoothers and coarse solvers can be used in PCG.
+
+\emph{Other PDE-based and block preconditioners.}
+Domain decomposition, block diagonal methods, and
+approximate Schur complements exploit information about
+the physical model, mesh, or coupled variables. They can
+be much more effective than a preconditioner that ignores
+the problem's structure.
+
+\textbf{(b) Derivation of the preconditioned CG method.}
+
+Before deriving PCG, let us recall the ordinary conjugate
+gradient iteration for an SPD system $Ax=b$.
+Given $x_0$, initialize
+\[
+r_0=b-Ax_0,\qquad p_0=r_0.
+\]
+If the residual is nonzero, set
+\[
+\begin{aligned}
+\alpha_j&=\frac{r_j^Tr_j}{p_j^TAp_j},\\
+x_{j+1}&=x_j+\alpha_jp_j,\\
+r_{j+1}&=r_j-\alpha_jAp_j,\\
+\beta_j&=\frac{r_{j+1}^Tr_{j+1}}{r_j^Tr_j},\\
+p_{j+1}&=r_{j+1}+\beta_jp_j.
+\end{aligned}
+\]
+Notice that the new direction uses the \emph{new} residual
+$r_{j+1}$. The method chooses mutually $A$-conjugate
+search directions (in exact arithmetic), and minimizes
+the energy error over successively larger Krylov spaces.
+
+\textbf{Step 1: Preserve symmetry through a change of variables.}
+
+We wish to apply CG to a preconditioned system.
+At first, it might seem natural to use the left-preconditioned
+equation $M^{-1}Ax=M^{-1}b$. However,
+\[
+(M^{-1}A)^T=A^TM^{-T}=AM^{-1},
+\]
+which is not generally equal to $M^{-1}A$. Hence
+$M^{-1}A$ need not be symmetric, even though both $M$
+and $A$ are SPD. Ordinary CG depends on symmetry and
+positive definiteness of the coefficient matrix in its
+inner product, so we cannot simply substitute $M^{-1}A$
+into the ordinary Euclidean CG algorithm.
+
+Because $M$ is SPD, it has a Cholesky factorization
+$M=LL^T$, where $L$ is nonsingular lower triangular.
+Introduce
+\[
+u=L^Tx,\qquad x=L^{-T}u.
+\]
+Substitute this expression into $Ax=b$ and multiply
+on the left by $L^{-1}$:
+\[
+AL^{-T}u=b
+\quad\Longleftrightarrow\quad
+\boxed{\widehat A u=\widehat b,\qquad
+\widehat A=L^{-1}AL^{-T},\quad \widehat b=L^{-1}b.}
+\]
+This is called symmetric or split preconditioning.
+
+We must verify that $\widehat A$ is SPD. First,
+\[
+\widehat A^T=(L^{-1}AL^{-T})^T
+=L^{-1}A^TL^{-T}=\widehat A.
+\]
+Next, for any $u\ne0$,
+\[
+u^T\widehat Au=(L^{-T}u)^TA(L^{-T}u)>0,
+\]
+since $L^{-T}u\ne0$ and $A$ is positive definite.
+Therefore $\widehat A$ is SPD, and ordinary CG can be
+applied to the transformed system.
+
+The eigenvalues of $\widehat A$ are also the eigenvalues
+of $M^{-1}A$, since
+\[
+L^T(M^{-1}A)L^{-T}
+=L^TL^{-T}L^{-1}AL^{-T}=\widehat A.
+\]
+Thus $M^{-1}A$ is similar to an SPD matrix, even though
+it is generally not symmetric in the ordinary Euclidean
+inner product. Equivalently, it is self-adjoint in the
+$M$-inner product $\langle u,v\rangle_M=u^TMv$.
+
+\textbf{Step 2: Apply ordinary CG in transformed coordinates.}
+
+Denote the residual and search direction in these coordinates
+by $\widehat r_j$ and $\widehat p_j$. Ordinary CG gives
+\[
+\begin{aligned}
+\alpha_j&=\frac{\widehat r_j^T\widehat r_j}
+{\widehat p_j^T\widehat A\widehat p_j},\\
+u_{j+1}&=u_j+\alpha_j\widehat p_j,\\
+\widehat r_{j+1}&=\widehat r_j-\alpha_j\widehat A\widehat p_j,\\
+\beta_j&=\frac{\widehat r_{j+1}^T\widehat r_{j+1}}
+{\widehat r_j^T\widehat r_j},\\
+\widehat p_{j+1}&=\widehat r_{j+1}+\beta_j\widehat p_j.
+\end{aligned}
+\]
+Our objective is to rewrite every quantity in terms of
+the original variables, so that neither the transformed
+matrix $\widehat A$ nor its factors have to be explicitly
+formed.
+
+\textbf{Step 3: Relate the original and transformed residuals.}
+
+Since $u_j=L^Tx_j$, we have
+\begin{align*}
+\widehat r_j
+&=\widehat b-\widehat A u_j\\
+&=L^{-1}b-L^{-1}AL^{-T}L^Tx_j\\
+&=L^{-1}(b-Ax_j)\\
+&=L^{-1}r_j.
+\end{align*}
+Hence
+\[
+\widehat r_j^T\widehat r_j
+=r_j^TL^{-T}L^{-1}r_j=r_j^TM^{-1}r_j.
+\]
+Define the \emph{preconditioned residual} $z_j$ by
+\[
+\boxed{Mz_j=r_j,\qquad z_j=M^{-1}r_j.}
+\]
+Then $\widehat r_j^T\widehat r_j=r_j^Tz_j$.
+Notice that we do not need to compute $M^{-1}$ explicitly;
+we only need the solution of a linear system with
+coefficient matrix $M$.
+
+\textbf{Step 4: Relate the search directions.}
+
+Define $p_j=L^{-T}\widehat p_j$, or equivalently
+$\widehat p_j=L^Tp_j$. Then
+\begin{align*}
+\widehat p_j^T\widehat A\widehat p_j
+&=(L^Tp_j)^T(L^{-1}AL^{-T})(L^Tp_j)\\
+&=p_j^TLL^{-1}AL^{-T}L^Tp_j\\
+&=p_j^TAp_j.
+\end{align*}
+Therefore the CG step length becomes
+\[
+\boxed{\alpha_j=\frac{r_j^Tz_j}{p_j^TAp_j}.}
+\]
+From $u_{j+1}=u_j+\alpha_j\widehat p_j$, multiplication
+by $L^{-T}$ gives
+\[
+\boxed{x_{j+1}=x_j+\alpha_jp_j.}
+\]
+It immediately follows from the definition of the residual
+that
+\[
+\boxed{r_{j+1}=r_j-\alpha_jAp_j.}
+\]
+The preconditioned residual is then updated by solving
+$Mz_{j+1}=r_{j+1}$.
+
+\textbf{Step 5: Derive the recurrence for the new search direction.}
+
+The transformed CG coefficient is
+\[
+\beta_j=\frac{\widehat r_{j+1}^T\widehat r_{j+1}}
+{\widehat r_j^T\widehat r_j}
+=\boxed{\frac{r_{j+1}^Tz_{j+1}}{r_j^Tz_j}.}
+\]
+Now multiply the transformed search-direction equation
+by $L^{-T}$:
+\begin{align*}
+p_{j+1}
+&=L^{-T}\widehat p_{j+1}\\
+&=L^{-T}\widehat r_{j+1}+\beta_jL^{-T}\widehat p_j\\
+&=L^{-T}L^{-1}r_{j+1}+\beta_jp_j\\
+&=M^{-1}r_{j+1}+\beta_jp_j.
+\end{align*}
+Thus the correct recurrence is
+\[
+\boxed{p_{j+1}=z_{j+1}+\beta_jp_j.}
+\]
+Observe carefully that it contains $z_{j+1}$, not $z_j$.
+Using the old preconditioned residual would not give the
+standard PCG algorithm and would lose the conjugacy
+property in general.
+
+\textbf{Step 6: Assemble the algorithm.}
+
+Given an initial vector $x_0$, compute
+\[
+r_0=b-Ax_0,\qquad Mz_0=r_0,\qquad p_0=z_0.
+\]
+Stop immediately if $r_0=0$. Otherwise, at step $j$,
+perform
+\[
+\boxed{
+\begin{aligned}
+\alpha_j&=\frac{r_j^Tz_j}{p_j^TAp_j},\\
+x_{j+1}&=x_j+\alpha_jp_j,\\
+r_{j+1}&=r_j-\alpha_jAp_j,\\
+Mz_{j+1}&=r_{j+1},\\
+\beta_j&=\frac{r_{j+1}^Tz_{j+1}}{r_j^Tz_j},\\
+p_{j+1}&=z_{j+1}+\beta_jp_j.
+\end{aligned}
+}
+\]
+In practice, we check the stopping criterion after the
+residual update, before performing unnecessary calculations.
+Since $M$ is SPD, $r_j^Tz_j=r_j^TM^{-1}r_j>0$ for
+$r_j\ne0$. Since $A$ is SPD, $p_j^TAp_j>0$ whenever
+$p_j\ne0$. These positive denominators are an important
+part of the theoretical foundation of PCG.
+
+If $M=I$, then $z_j=r_j$ and every equation reduces
+to ordinary CG, as it should.
+
+\textbf{Why does preconditioning accelerate convergence?}
+
+The CG convergence estimate for the transformed system
+involves
+\[
+\kappa_{\mathrm{eff}}=
+\kappa_2(L^{-1}AL^{-T}),
+\]
+rather than $\kappa_2(A)$. Furthermore, the energy norm
+in transformed coordinates is exactly the original energy
+norm:
+\[
+\|u_*-u_j\|_{\widehat A}^2
+=(x_*-x_j)^TA(x_*-x_j).
+\]
+Applying the ordinary CG bound therefore yields
+\[
+\boxed{
+\|x_*-x_j\|_A\leq
+2\left(\frac{\sqrt{\kappa_{\mathrm{eff}}}-1}
+{\sqrt{\kappa_{\mathrm{eff}}}+1}\right)^j
+\|x_*-x_0\|_A.
+}
+\]
+This is why we aim to choose $M$ so that the eigenvalues
+of the symmetrically preconditioned operator are well
+clustered. Note that $\kappa_{\mathrm{eff}}$ is the
+condition number of the SPD matrix $\widehat A$, and is
+not generally the same as the Euclidean singular-value
+condition number of the nonsymmetric matrix $M^{-1}A$.
+
+For example, suppose there exist positive constants
+$c_1,c_2$ independent of the problem size such that
+\[
+c_1x^TMx\leq x^TAx\leq c_2x^TMx
+\quad\text{for every }x.
+\]
+Substituting $x=L^{-T}u$ yields
+\[
+c_1u^Tu\leq u^T\widehat Au\leq c_2u^Tu.
+\]
+It follows from Rayleigh quotient bounds that
+\[
+c_1\leq\lambda_{\min}(\widehat A)
+\leq\lambda_{\max}(\widehat A)\leq c_2,
+\qquad
+\kappa_{\mathrm{eff}}\leq\frac{c_2}{c_1}.
+\]
+This property is called spectral equivalence of $A$ and $M$.
+It explains why preconditioners motivated by the underlying
+PDE can remain effective as the mesh is refined.
+
+\textbf{MATLAB implementation.}
+
+The following code illustrates PCG using diagonal
+preconditioning. We construct a sparse SPD matrix with
+a wide range of variable scales to demonstrate the
+purpose of a diagonal preconditioner:
+\begin{verbatim}
+n = 150;
+e = ones(n,1);
+T = spdiags([-e 4*e -e],-1:1,n,n);
+D = spdiags(logspace(0,2,n)',0,n,n);
+A = D*T*D;
+b = ones(n,1);
+
+% Jacobi preconditioner: M = diag(diag(A)).
+dM = diag(A);
+x = zeros(n,1);
+r = b-A*x;
+z = r./dM;
+p = z;
+rho = r'*z;
+tol = 1e-10*norm(b);
+maxit = 1000;
+k = 0;
+
+while norm(r) > tol && k < maxit
+    Ap = A*p;
+    alpha = rho/(p'*Ap);
+    x = x+alpha*p;
+    r = r-alpha*Ap;
+    k = k+1;
+    if norm(r) <= tol
+        break
+    end
+    z = r./dM;
+    rho_new = r'*z;
+    beta = rho_new/rho;
+    p = z+beta*p;
+    rho = rho_new;
+end
+
+fprintf('Iterations: %d\n',k);
+fprintf('Relative residual: %.3e\n', ...
+        norm(b-A*x)/norm(b));
+
+% Compare against MATLAB's built-in methods.
+M = spdiags(dM,0,n,n);
+[x_cg,flag_cg,rel_cg,it_cg] = pcg(A,b,1e-10,maxit);
+[x_pc,flag_pc,rel_pc,it_pc] = ...
+    pcg(A,b,1e-10,maxit,M);
+fprintf('CG iterations: %d, flag: %d\n',it_cg,flag_cg);
+fprintf('PCG iterations: %d, flag: %d\n',it_pc,flag_pc);
+\end{verbatim}
+For the constructed matrix, $M=4D^2$ and
+\[
+M^{-1/2}AM^{-1/2}=\tfrac14 T.
+\]
+The eigenvalues of $T$ are
+$4-2\cos(j\pi/(n+1))$, $j=1,\ldots,n$. They lie between
+two and six. Thus the effective condition number is
+bounded by three, independently of the large scaling
+variations in $D$. This gives a mathematical explanation
+for the effectiveness of the diagonal preconditioner
+in this example.
+
+For general $M$, one replaces componentwise division by
+a suitable routine solving $Mz=r$. It is usually best
+to construct or factor the preconditioner once and reuse
+it at every iteration. The central idea is to improve
+the convergence of an iterative solver without creating
+a more expensive problem in the process.
+\end{solution}
